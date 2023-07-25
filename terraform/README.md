@@ -33,7 +33,8 @@ following main resources are created:
 
 - **S3 bucket**: a `aws_s3_bucket` is created to store certain resources.
 - **S3 bucket object**: a `aws_s3_bucket_object` is created to store the hero
-  video in the previously created S3 bucket.
+  videos and the featured KPI tokens mapping in the previously created S3
+  bucket.
 - **Cloudfront distribution**: a `aws_cloudfront_distribution` is created to
   serve contents from the previously created S3 bucket.
 - **Cluster VPC**: a `digitalocean_vpc` for the cluster.

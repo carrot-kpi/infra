@@ -92,6 +92,28 @@ resource "aws_s3_bucket_public_access_block" "main" {
   restrict_public_buckets = false
 }
 
+resource "aws_cloudfront_response_headers_policy" "cors" {
+  name = "cors"
+
+  cors_config {
+    access_control_allow_credentials = false
+
+    access_control_allow_methods {
+      items = ["GET"]
+    }
+
+    access_control_allow_headers {
+      items = ["*"]
+    }
+
+    access_control_allow_origins {
+      items = ["*"]
+    }
+
+    origin_override = true
+  }
+}
+
 resource "aws_cloudfront_distribution" "main" {
   origin {
     domain_name = aws_s3_bucket.main.bucket_domain_name
@@ -118,6 +140,7 @@ resource "aws_cloudfront_distribution" "main" {
       }
     }
 
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.cors.id
     viewer_protocol_policy = "redirect-to-https"
     default_ttl            = 86400
     max_ttl                = 31536000

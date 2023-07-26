@@ -11,8 +11,8 @@ resource "aws_s3_bucket" "main" {
 }
 
 locals {
-  featured_kpi_tokens_name = "featured-kpi-tokens.json"
-  featured_kpi_tokens_path = "${path.module}/resources/${local.featured_kpi_tokens_name}"
+  featured_blacklisted_tokens_name = "featured-blacklisted-kpi-tokens.json"
+  featured_blacklisted_tokens_path = "${path.module}/resources/${local.featured_blacklisted_tokens_name}"
 
   hero_video_webm_name = "hero-video.webm"
   hero_video_webm_path = "${path.module}/resources/${local.hero_video_webm_name}"
@@ -21,10 +21,10 @@ locals {
   hero_video_mp4_path = "${path.module}/resources/${local.hero_video_mp4_name}"
 }
 
-resource "aws_s3_bucket_object" "featured_kpi_tokens" {
+resource "aws_s3_bucket_object" "featured_blacklisted_tokens" {
   bucket = aws_s3_bucket.main.id
-  key    = local.featured_kpi_tokens_name
-  source = local.featured_kpi_tokens_path
+  key    = local.featured_blacklisted_tokens_name
+  source = local.featured_blacklisted_tokens_path
   etag   = filemd5(local.featured_kpi_tokens_path)
 }
 

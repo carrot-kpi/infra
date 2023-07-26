@@ -22,10 +22,11 @@ locals {
 }
 
 resource "aws_s3_bucket_object" "featured_blacklisted_tokens" {
-  bucket = aws_s3_bucket.main.id
-  key    = local.featured_blacklisted_tokens_name
-  source = local.featured_blacklisted_tokens_path
-  etag   = filemd5(local.featured_blacklisted_tokens_path)
+  bucket       = aws_s3_bucket.main.id
+  key          = local.featured_blacklisted_tokens_name
+  source       = local.featured_blacklisted_tokens_path
+  content_type = "application/json"
+  etag         = filemd5(local.featured_blacklisted_tokens_path)
 }
 
 resource "aws_s3_bucket_object" "hero_video_webm" {

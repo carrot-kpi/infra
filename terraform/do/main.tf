@@ -36,14 +36,14 @@ resource "digitalocean_domain" "main" {
 resource "digitalocean_record" "ipfs_gateway" {
   domain = digitalocean_domain.main.name
   type   = "A"
-  name   = "gateway"
+  name   = "gateway."
   value  = var.cluster_ingress_ip
 }
 
 resource "digitalocean_record" "token_list" {
   domain = digitalocean_domain.main.name
   type   = "A"
-  name   = "tokens"
+  name   = "tokens."
   value  = var.cluster_ingress_ip
 }
 
@@ -52,4 +52,26 @@ resource "digitalocean_record" "pinning_proxy" {
   type   = "A"
   name   = "pinning-proxy."
   value  = var.cluster_ingress_ip
+}
+
+resource "digitalocean_record" "static" {
+  domain = digitalocean_domain.main.name
+  type   = "CNAME"
+  name   = "static."
+  value  = "${var.aws_cloudfront_distribution_domain}."
+}
+
+resource "digitalocean_record" "certificate_verification" {
+  for_each = {
+    for dvo in var.aws_static_carrot_kpi_certificate_dns_records : dvo.domain_name => {
+      name   = dvo.resource_record_name
+      record = dvo.resource_record_value
+      type   = dvo.resource_record_type
+    }
+  }
+
+  domain = digitalocean_domain.main.name
+  type   = each.value.type
+  name   = each.value.name
+  value  = each.value.record
 }

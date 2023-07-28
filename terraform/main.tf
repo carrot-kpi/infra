@@ -34,9 +34,11 @@ provider "digitalocean" {
 module "do" {
   source = "./do"
 
-  do_token           = var.do_token
-  cluster_ingress_ip = module.k8s.cluster_ingress_ip
-  base_api_domain    = var.base_api_domain
+  do_token                                      = var.do_token
+  cluster_ingress_ip                            = module.k8s.cluster_ingress_ip
+  base_api_domain                               = var.base_api_domain
+  aws_cloudfront_distribution_domain            = module.aws.cloudfront_distribution_domain
+  aws_static_carrot_kpi_certificate_dns_records = module.aws.static_carrot_kpi_certificate_dns_records
 }
 
 provider "kubernetes" {

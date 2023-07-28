@@ -19,6 +19,12 @@ locals {
 
   hero_video_mp4_name = "hero-video.mp4"
   hero_video_mp4_path = "${path.module}/resources/${local.hero_video_mp4_name}"
+
+  token_list_name = "token-list.json"
+  token_list_path = "${path.module}/resources/${local.token_list_name}"
+
+  token_list_logo_name = "token-list-logo.png"
+  token_list_logo_path = "${path.module}/resources/${local.token_list_logo_name}"
 }
 
 resource "aws_s3_bucket_object" "featured_blacklisted_tokens" {
@@ -41,6 +47,20 @@ resource "aws_s3_bucket_object" "hero_video_mp4" {
   key    = local.hero_video_mp4_name
   source = local.hero_video_mp4_path
   etag   = filemd5(local.hero_video_mp4_path)
+}
+
+resource "aws_s3_bucket_object" "token_list" {
+  bucket = aws_s3_bucket.main.id
+  key    = local.token_list_name
+  source = local.token_list_path
+  etag   = filemd5(local.token_list_path)
+}
+
+resource "aws_s3_bucket_object" "token_list_logo" {
+  bucket = aws_s3_bucket.main.id
+  key    = local.token_list_logo_name
+  source = local.token_list_logo_path
+  etag   = filemd5(local.token_list_logo_path)
 }
 
 resource "aws_cloudfront_origin_access_identity" "main" {
@@ -92,6 +112,15 @@ resource "aws_s3_bucket_public_access_block" "main" {
   restrict_public_buckets = false
 }
 
+resource "aws_acm_certificate" "static_carrot_kpi" {
+  domain_name       = "static.carrot-kpi.dev"
+  validation_method = "DNS"
+}
+
+resource "aws_acm_certificate_validation" "static_carrot_kpi" {
+  certificate_arn = aws_acm_certificate.static_carrot_kpi.arn
+}
+
 resource "aws_cloudfront_response_headers_policy" "cors" {
   name = "cors"
 
@@ -115,6 +144,11 @@ resource "aws_cloudfront_response_headers_policy" "cors" {
 }
 
 resource "aws_cloudfront_distribution" "main" {
+  enabled         = true
+  is_ipv6_enabled = true
+  price_class     = "PriceClass_100"
+  aliases         = ["static.carrot-kpi.dev"]
+
   origin {
     domain_name = aws_s3_bucket.main.bucket_domain_name
     origin_id   = aws_s3_bucket.main.id
@@ -123,10 +157,6 @@ resource "aws_cloudfront_distribution" "main" {
       origin_access_identity = aws_cloudfront_origin_access_identity.main.cloudfront_access_identity_path
     }
   }
-
-  enabled         = true
-  is_ipv6_enabled = true
-  price_class     = "PriceClass_100"
 
   default_cache_behavior {
     allowed_methods  = ["GET", "HEAD", "OPTIONS"]
@@ -141,13 +171,14 @@ resource "aws_cloudfront_distribution" "main" {
     }
 
     response_headers_policy_id = aws_cloudfront_response_headers_policy.cors.id
-    viewer_protocol_policy = "redirect-to-https"
-    default_ttl            = 86400
-    max_ttl                = 31536000
+    viewer_protocol_policy     = "redirect-to-https"
+    default_ttl                = 86400
+    max_ttl                    = 31536000
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    acm_certificate_arn      = aws_acm_certificate.static_carrot_kpi.arn
+    ssl_support_method       = "sni-only"
   }
 
   restrictions {

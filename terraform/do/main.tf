@@ -40,7 +40,6 @@ resource "digitalocean_record" "ipfs_gateway" {
   value  = var.cluster_ingress_ip
 }
 
-
 resource "digitalocean_record" "pinning_proxy" {
   domain = digitalocean_domain.main.name
   type   = "A"

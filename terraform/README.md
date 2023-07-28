@@ -32,8 +32,12 @@ bootstrap the needed infrastructure (ignore the `./local` folder for now). The
 following main resources are created:
 
 - **S3 bucket**: a `aws_s3_bucket` is created to store certain resources.
-- **S3 bucket object**: a `aws_s3_bucket_object` is created to store the hero
-  videos and the featured KPI tokens mapping in the previously created S3
+- **S3 bucket objects**: various `aws_s3_bucket_object`s are created to store
+  static files such as the hero videos, the featured and blacklisted KPI tokens
+  and the token list and token list logo. These objects are stored in the
+  previously mentioned S3 bucket.
+- **AWS issued certificate**: an AWS issued certificate for the domain that will
+  be used to point to the cloudfront distribution serving data from the S3
   bucket.
 - **Cloudfront distribution**: a `aws_cloudfront_distribution` is created to
   serve contents from the previously created S3 bucket.
@@ -49,10 +53,9 @@ following main resources are created:
   A record to the API domain to correctly point to the cluster's ingress load
   balancer, once deployed. The A record's hostname is `gateway` (it will access
   the IPFS gateway API).
-- **Token list domain A record setting**: a `digitalocean_record` that will add
-  an A record to the API domain to correctly point to the cluster's ingress load
-  balancer, once deployed. The A record's hostname is `tokens` (it will access
-  the token list served through the static server).
+- **Static domain A record setting**: a `digitalocean_record` that will add a
+  CNAME record to the API domain to correctly point to the cloudfront
+  distribution serving static data from the S3 bucket.
 - **Initizalization scripts config map**: a config map to mount initialization
   scripts into the IPFS node pods so that both Kubo and IPFS cluster can
   correctly be set up.
@@ -96,19 +99,6 @@ following main resources are created:
   be picked up by the `nginx` container. Static files can be served by it.
 - **Build token list null resource**: an empty resource used to trigger a build
   of the token list in the token list repo submodule and nothing else.
-- **Static files config map**: this config map is used to mount static files in
-  the `nginx` static server under `/usr/share/nginx/html` so that static files
-  can be served by it.
-- **Static server deployment**: a deployment for a `nginx` server used to serve
-  static files. The configuration is mounted through the `nginx` configuration
-  config map mentioned above and static files through the static files config
-  map mentioned above.
-- **Static server service**: an internal service used to communicate with the
-  static server.
-- **Token list ingress**: an ingress that allows calls to the
-  `tokens.<base-api-domain>` host to be redirected to the backend static server
-  service. It leverages the NGINX ingress controller and the Let's Encrypt prod
-  certificate issuer.
 
 It's worth noting that even the Kubernetes cluster configuration is managed
 through Terraform thanks to the Kubernetes provider provided by Hashicorp. This

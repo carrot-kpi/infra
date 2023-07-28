@@ -479,6 +479,11 @@ resource "helm_release" "nginx_ingress" {
     value = "k8s-ingress"
   }
 
+  set {
+    name  = "controller.publishService.enabled"
+    value = true
+  }
+
   values = [
     file("${path.module}/charts/nginx-ingress-values.yaml")
   ]

@@ -36,21 +36,21 @@ resource "digitalocean_domain" "main" {
 resource "digitalocean_record" "ipfs_gateway" {
   domain = digitalocean_domain.main.name
   type   = "A"
-  name   = "gateway."
+  name   = "gateway"
   value  = var.cluster_ingress_ip
 }
 
 resource "digitalocean_record" "pinning_proxy" {
   domain = digitalocean_domain.main.name
   type   = "A"
-  name   = "pinning-proxy."
+  name   = "pinning-proxy"
   value  = var.cluster_ingress_ip
 }
 
 resource "digitalocean_record" "static" {
   domain = digitalocean_domain.main.name
   type   = "CNAME"
-  name   = "static."
+  name   = "static"
   value  = "${var.aws_cloudfront_distribution_domain}."
 }
 

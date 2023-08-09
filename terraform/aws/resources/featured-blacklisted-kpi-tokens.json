@@ -1,12 +1,6 @@
 {
     "100": {
-        "featured": [
-            "0x67e55bADa1db91745fbe9740f24ab5991f9380aE",
-            "0xF953a44f3520241A790a12a7D88b7B85a99eaC78",
-            "0xdE74E4aB10192bBeE2E543Ac9B222196A9b64B45",
-            "0x7b45191292d9119591f3749821B725f6F79D9fB9",
-            "0x51C9810Af342ff5eDc4c16d0757A5E768c5f1576"
-        ],
+        "featured": [],
         "blacklisted": []
     },
     "11155111": {

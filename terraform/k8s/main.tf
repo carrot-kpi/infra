@@ -13,12 +13,6 @@ resource "kubernetes_namespace" "api" {
   }
 }
 
-resource "kubernetes_namespace" "loki-stack" {
-  metadata {
-    name = "loki-stack"
-  }
-}
-
 resource "kubernetes_secret" "pinning_proxy" {
   metadata {
     name      = "pinning-proxy"
@@ -477,7 +471,7 @@ resource "helm_release" "loki" {
   name       = "loki"
   repository = "https://grafana.github.io/helm-charts"
   chart      = "loki-stack"
-  namespace  = kubernetes_namespace.loki-stack.metadata.0.name
+  namespace  = kubernetes_namespace.api.metadata.0.name
 
   set {
     name  = "loki.persistence.size"
@@ -498,7 +492,7 @@ resource "helm_release" "grafana" {
   name       = "grafana"
   repository = "https://grafana.github.io/helm-charts"
   chart      = "grafana"
-  namespace  = kubernetes_namespace.loki-stack.metadata.0.name
+  namespace  = kubernetes_namespace.api.metadata.0.name
 
   set {
     name  = "persistence.enabled"
@@ -750,7 +744,7 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
   }
   spec {
     tls {
-      hosts       = [local.pinning_proxy_domain]
+      hosts       = [local.pinning_proxy_domain, local.grafana_dashboard_domain]
       secret_name = "pinning-proxy-ingress-tls"
     }
     rule {

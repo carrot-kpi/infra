@@ -272,8 +272,8 @@ If you now go to
 `http://gateway.carrot-kpi.local/ipfs/QmQPeNsJPyVWPFDVHb77w8G42Fvo15z4bG2X8D2GhfbSXc/readme`,
 you should see the page correctly in the browser, as pulled from IPFS.
 
-To gain access to the grafana dashboard you can run
-`kubectl -n loki-stack get ingress`, and then in the `/etc/hosts` file:
+To gain access to the grafana dashboard you can run the same command
+`kubectl -n api get ingress`, and then in the `/etc/hosts` file:
 
 ```
 <ingress-ip-address> grafana-dashboard.carrot-kpi.local
@@ -285,5 +285,5 @@ secret; the user is `admin` while the password can be retrieved with the
 following command:
 
 ```sh
-kubectl get secret --namespace loki-stack grafana -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
+kubectl get secret --namespace api grafana -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
 ```

@@ -106,9 +106,9 @@ is exposed under `/documentation`, so you can easily test the API that way.
 
 ## Docker build
 
-To build a Docker image of the service, run the following command from
-`pinning-proxy` package.
+To build a Docker image of the service, run the following command from the root
+of the monorepo.
 
 ```
-docker build .
+docker build . -f packages/pinning-proxy/Dockerfile
 ```

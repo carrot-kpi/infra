@@ -47,6 +47,13 @@ resource "digitalocean_record" "pinning_proxy" {
   value  = var.cluster_ingress_ip
 }
 
+resource "digitalocean_record" "grafana_dashboard" {
+  domain = digitalocean_domain.main.name
+  type   = "A"
+  name   = "grafana-dashboard"
+  value  = var.cluster_ingress_ip
+}
+
 resource "digitalocean_record" "static" {
   domain = digitalocean_domain.main.name
   type   = "CNAME"

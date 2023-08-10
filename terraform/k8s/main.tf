@@ -13,6 +13,12 @@ resource "kubernetes_namespace" "api" {
   }
 }
 
+resource "kubernetes_namespace" "loki-stack" {
+  metadata {
+    name = "loki-stack"
+  }
+}
+
 resource "kubernetes_secret" "pinning_proxy" {
   metadata {
     name      = "pinning-proxy"
@@ -330,8 +336,9 @@ resource "kubernetes_stateful_set" "pinning-proxy" {
       }
       spec {
         container {
-          name              = "pinning-proxy"
-          image             = "luzzif/carrot-kpi-pinning-proxy:v0.5.0"
+          name = "pinning-proxy"
+          # FIXME: revert
+          image             = "local-pinning-proxy-test:v0.0.2"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "HOST"
@@ -465,6 +472,44 @@ resource "kubernetes_stateful_set" "pinning-proxy" {
     kubernetes_stateful_set.ipfs_node,
     kubernetes_deployment.ipfs_pinner,
   ]
+}
+
+resource "helm_release" "loki" {
+  name       = "loki"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "loki-stack"
+  namespace  = kubernetes_namespace.loki-stack.metadata.0.name
+
+  set {
+    name  = "loki.persistence.size"
+    value = var.loki_storage_volume_size
+  }
+
+  set {
+    name  = "config.table_manager.retention_period"
+    value = var.loki_retention_period
+  }
+
+  values = [
+    file("${path.module}/charts/loki-stack.yaml")
+  ]
+}
+
+resource "helm_release" "grafana" {
+  name       = "grafana"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "grafana"
+  namespace  = kubernetes_namespace.loki-stack.metadata.0.name
+
+  set {
+    name  = "persistence.enabled"
+    value = true
+  }
+
+  set {
+    name  = "persistence.size"
+    value = var.grafana_storage_volume_size
+  }
 }
 
 resource "helm_release" "nginx_ingress" {
@@ -643,8 +688,9 @@ resource "kubernetes_service_v1" "pinning_proxy" {
 }
 
 locals {
-  ipfs_gateway_domain  = "gateway.${var.base_api_domain}"
-  pinning_proxy_domain = "pinning-proxy.${var.base_api_domain}"
+  ipfs_gateway_domain      = "gateway.${var.base_api_domain}"
+  pinning_proxy_domain     = "pinning-proxy.${var.base_api_domain}"
+  grafana_dashboard_domain = "grafana-dashboard.${var.base_api_domain}"
 }
 
 resource "kubernetes_ingress_v1" "ipfs_gateway" {
@@ -735,3 +781,47 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
   ]
 }
 
+resource "kubernetes_ingress_v1" "grafana_dashboard" {
+  wait_for_load_balancer = true
+  metadata {
+    name      = "grafana-dashboard"
+    namespace = kubernetes_namespace.loki-stack.metadata.0.name
+    annotations = {
+      "kubernetes.io/ingress.class"                       = "nginx"
+      "cert-manager.io/issuer"                            = "letsencrypt-prod"
+      "nginx.ingress.kubernetes.io/limit-rps"             = 20
+      "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
+    }
+  }
+  spec {
+    tls {
+      hosts       = [local.grafana_dashboard_domain]
+      secret_name = "grafana-dashboard-ingress-tls"
+    }
+    rule {
+      host = local.grafana_dashboard_domain
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = helm_release.grafana.name
+              port {
+                number = 80
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    helm_release.nginx_ingress,
+    helm_release.cert_manager,
+    helm_release.grafana,
+    kubectl_manifest.letsencrypt_issuer_staging,
+    kubectl_manifest.letsencrypt_issuer_prod
+  ]
+}

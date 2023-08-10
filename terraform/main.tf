@@ -82,4 +82,7 @@ module "k8s" {
   ipfs_storage_volume_size        = var.ipfs_storage_volume_size
   cluster_storage_volume_size     = var.cluster_storage_volume_size
   persistent_volume_storage_class = "do-block-storage-retain"
+  loki_retention_period           = var.loki_retention_period
+  grafana_storage_volume_size     = var.grafana_storage_volume_size
+  loki_storage_volume_size        = var.loki_storage_volume_size
 }

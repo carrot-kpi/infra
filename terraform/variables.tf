@@ -26,6 +26,12 @@ variable "postgres_user" {}
 
 variable "postgres_password" {}
 
+variable "loki_retention_period" {}
+
+variable "loki_storage_volume_size" {}
+
+variable "grafana_storage_volume_size" {}
+
 variable "postgres_storage_volume_size" {
   default = "500M"
 }

@@ -770,33 +770,6 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
         }
       }
     }
-  }
-
-  depends_on = [
-    helm_release.nginx_ingress,
-    helm_release.cert_manager,
-    kubectl_manifest.letsencrypt_issuer_staging,
-    kubectl_manifest.letsencrypt_issuer_prod
-  ]
-}
-
-resource "kubernetes_ingress_v1" "grafana_dashboard" {
-  wait_for_load_balancer = true
-  metadata {
-    name      = "grafana-dashboard"
-    namespace = kubernetes_namespace.loki-stack.metadata.0.name
-    annotations = {
-      "kubernetes.io/ingress.class"                       = "nginx"
-      "cert-manager.io/issuer"                            = "letsencrypt-prod"
-      "nginx.ingress.kubernetes.io/limit-rps"             = 20
-      "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
-    }
-  }
-  spec {
-    tls {
-      hosts       = [local.grafana_dashboard_domain]
-      secret_name = "grafana-dashboard-ingress-tls"
-    }
     rule {
       host = local.grafana_dashboard_domain
       http {

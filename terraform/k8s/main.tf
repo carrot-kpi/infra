@@ -336,9 +336,8 @@ resource "kubernetes_stateful_set" "pinning-proxy" {
       }
       spec {
         container {
-          name = "pinning-proxy"
-          # FIXME: revert
-          image             = "local-pinning-proxy-test:v0.0.2"
+          name              = "pinning-proxy"
+          image             = "luzzif/carrot-kpi-pinning-proxy:v0.5.0"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "HOST"

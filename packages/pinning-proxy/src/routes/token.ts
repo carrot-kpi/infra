@@ -78,9 +78,9 @@ export const getTokenRoute = ({
                     address: checksummedAddress,
                 });
             } catch (error) {
-                console.error(
-                    `Could not get nonce for address ${checksummedAddress}`,
-                    error
+                request.logger.error(
+                    error,
+                    `Could not get nonce for address ${checksummedAddress}`
                 );
                 return badRequest(
                     `Could not get nonce for address ${checksummedAddress}`
@@ -97,7 +97,7 @@ export const getTokenRoute = ({
                     signature,
                 });
             } catch (error) {
-                console.error("Error while recovering signer", error);
+                request.logger.error(error, "Error while recovering signer");
                 return badRequest("Error while recovering signer");
             }
 
@@ -108,16 +108,16 @@ export const getTokenRoute = ({
             try {
                 token = generateJWT({ jwtSecretKey });
             } catch (error) {
-                console.error("Error while generating JWT", error);
+                request.logger.error(error, "Error while generating JWT");
                 return internal("Error while generating JWT");
             }
 
             try {
                 await deleteNonce({ client: dbClient, address });
             } catch (error) {
-                console.error(
-                    "Error while deleting nonce from database",
-                    error
+                request.logger.error(
+                    error,
+                    "Error while deleting nonce from database"
                 );
                 return internal("Error while generating JWT");
             }

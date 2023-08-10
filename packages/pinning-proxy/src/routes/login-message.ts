@@ -69,9 +69,9 @@ export const getLoginMessageRoute = ({
                     address: checksummedAddress,
                 });
             } catch (error) {
-                console.error(
-                    `Could not update or insert nonce for address ${checksummedAddress}`,
-                    error
+                request.logger.error(
+                    error,
+                    `Could not update or insert nonce for address ${checksummedAddress}`
                 );
                 return internal("could not update or create nonce");
             }

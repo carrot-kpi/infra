@@ -1,5 +1,6 @@
 import { server as createServer } from "@hapi/hapi";
 import type { RegisterOptions } from "hapi-swagger";
+import type { Options } from "hapi-pino";
 import { initializeDatabase } from "./db";
 import { getLoginMessageRoute } from "./routes/login-message";
 import { getTokenRoute } from "./routes/token";
@@ -47,6 +48,7 @@ const start = async () => {
     const server = createServer({
         host: HOST,
         port: PORT,
+        debug: false,
         routes: {
             cors: true,
         },
@@ -55,6 +57,19 @@ const start = async () => {
     await server.register([
         require("@hapi/inert"),
         require("@hapi/vision"),
+        {
+            plugin: require("hapi-pino"),
+            options: <Options>{
+                formatters: {
+                    level(label, _number) {
+                        return { label };
+                    },
+                },
+                logRequestComplete(request) {
+                    return request.route.settings.tags?.includes("api");
+                },
+            },
+        },
         {
             plugin: require("hapi-swagger"),
             options: <RegisterOptions>{
@@ -91,9 +106,9 @@ const start = async () => {
 
     try {
         await server.start();
-        console.log(`Server running on ${server.info.uri}`);
+        server.logger.info(`Server running on ${server.info.uri}`);
     } catch (error) {
-        console.error(`Could not start server`, error);
+        server.logger.error(`Server running on ${server.info.uri}`);
     }
 };
 

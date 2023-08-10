@@ -72,7 +72,10 @@ export const getPinsRoute = ({
                     password: ipfsClusterPassword,
                 });
             } catch (error) {
-                console.error("Could not authenticate to IPFS cluster", error);
+                request.logger.error(
+                    error,
+                    "Could not authenticate to IPFS cluster"
+                );
                 return badGateway("Could not upload file");
             }
 
@@ -89,7 +92,7 @@ export const getPinsRoute = ({
                     content,
                 });
             } catch (error) {
-                console.error("Could not upload to IPFS cluster", error);
+                request.logger.error(error, "Could not upload to IPFS cluster");
                 return badGateway("Could not upload file");
             }
 

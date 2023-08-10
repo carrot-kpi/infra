@@ -467,6 +467,44 @@ resource "kubernetes_stateful_set" "pinning-proxy" {
   ]
 }
 
+resource "helm_release" "loki" {
+  name       = "loki"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "loki-stack"
+  namespace  = kubernetes_namespace.api.metadata.0.name
+
+  set {
+    name  = "loki.persistence.size"
+    value = var.loki_storage_volume_size
+  }
+
+  set {
+    name  = "config.table_manager.retention_period"
+    value = var.loki_retention_period
+  }
+
+  values = [
+    file("${path.module}/charts/loki-stack.yaml")
+  ]
+}
+
+resource "helm_release" "grafana" {
+  name       = "grafana"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "grafana"
+  namespace  = kubernetes_namespace.api.metadata.0.name
+
+  set {
+    name  = "persistence.enabled"
+    value = true
+  }
+
+  set {
+    name  = "persistence.size"
+    value = var.grafana_storage_volume_size
+  }
+}
+
 resource "helm_release" "nginx_ingress" {
   name             = "nginx-ingress"
   repository       = "https://kubernetes.github.io/ingress-nginx"
@@ -643,8 +681,9 @@ resource "kubernetes_service_v1" "pinning_proxy" {
 }
 
 locals {
-  ipfs_gateway_domain  = "gateway.${var.base_api_domain}"
-  pinning_proxy_domain = "pinning-proxy.${var.base_api_domain}"
+  ipfs_gateway_domain      = "gateway.${var.base_api_domain}"
+  pinning_proxy_domain     = "pinning-proxy.${var.base_api_domain}"
+  grafana_dashboard_domain = "grafana-dashboard.${var.base_api_domain}"
 }
 
 resource "kubernetes_ingress_v1" "ipfs_gateway" {
@@ -705,7 +744,7 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
   }
   spec {
     tls {
-      hosts       = [local.pinning_proxy_domain]
+      hosts       = [local.pinning_proxy_domain, local.grafana_dashboard_domain]
       secret_name = "pinning-proxy-ingress-tls"
     }
     rule {
@@ -725,13 +764,30 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
         }
       }
     }
+    rule {
+      host = local.grafana_dashboard_domain
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = helm_release.grafana.name
+              port {
+                number = 80
+              }
+            }
+          }
+        }
+      }
+    }
   }
 
   depends_on = [
     helm_release.nginx_ingress,
     helm_release.cert_manager,
+    helm_release.grafana,
     kubectl_manifest.letsencrypt_issuer_staging,
     kubectl_manifest.letsencrypt_issuer_prod
   ]
 }
-

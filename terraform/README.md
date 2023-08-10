@@ -76,6 +76,11 @@ following main resources are created:
   theough which the main ingress load balancer is bootstrapped. A few custom
   annotations are applied to govern DigitalOcean's behavior when instantiating
   the load balancer cloud resource.
+- **Loki**: a `helm_release` that installs the Loki stack with its components.
+  Loki stack is used to collect and aggregate the application logs produced by
+  the services.
+- **Grafana**: a `helm_release` that installs Grafana. Grafana provides a
+  dashboard that can be used to visualize and query the logs aggregated by Loki.
 - **Cert manager**: a `helm_release` that installs Cert Manager and its custom
   resource definitions on the cluster. Cert manager helps managing SSL
   certificates for ingresses.
@@ -94,6 +99,10 @@ following main resources are created:
   `pinning-proxy.<base-api-domain>` host to be redirected to the backend pinning
   proxy service. It leverages the NGINX ingress controller and the Let's Encrypt
   prod certificate issuer.
+- **Grafana ingress**: an ingress that allows calls to the
+  `grafana-dashboard.<base-api-domain>` host to be redirected to the backend
+  Grafana dashboard service. It leverages the NGINX ingress controller and the
+  Let's Encrypt prod certificate issuer.
 - **NGINX configuration config map**: this config map is used to mount the
   `nginx` static server configuration under `/etc/nginx/conf.d` so that it can
   be picked up by the `nginx` container. Static files can be served by it.
@@ -149,6 +158,12 @@ are:
 - `cluster_storage_volume_size (optional)`: self-describing, this instructs K8s
   on the size of the cluster sidecar storage volume to assign to each IPFS node
   (defaults to 100Mb for local deployment and 5Gb for remote deployment).
+- `loki_storage_volume_size (optional)`: self-describing, this instructs K8s on
+  the size of the storage volume to assign to the loki instance.
+- `loki_retention_period (optional)`: the maximum age at which logs stored by
+  Loki are retained before being deleted.
+- `grafana_storage_volume_size (optional)`: self-describing, this instructs K8s
+  on the size of the storage volume to assign to the grafana instance.
 
 The other group of variables is strictly related to IPFS and IPFS cluster's
 setup, and all of them can be generated using
@@ -246,13 +261,29 @@ If and when you want to destroy the resources inside the cluster, just run
 
 The default ingress through which you can get access to all the APIs has by
 default a host of `carrot-kpi.local`, so in order to correctly communicate with
-it run `kubectl get ingress` and take note of the IP address of the ingress. You
-can then add an entry to the `/etc/hosts` file as follows:
+it run `kubectl -n api get ingress` and take note of the IP address of the
+ingress. You can then add an entry to the `/etc/hosts` file as follows:
 
 ```
-gateway.carrot-kpi.local  <ingress-ip-address>
+<ingress-ip-address> gateway.carrot-kpi.local
 ```
 
 If you now go to
 `http://gateway.carrot-kpi.local/ipfs/QmQPeNsJPyVWPFDVHb77w8G42Fvo15z4bG2X8D2GhfbSXc/readme`,
 you should see the page correctly in the browser, as pulled from IPFS.
+
+To gain access to the grafana dashboard you can run the same command
+`kubectl -n api get ingress`, and then in the `/etc/hosts` file:
+
+```
+<ingress-ip-address> grafana-dashboard.carrot-kpi.local
+```
+
+If you now go to `http://grafana-dashboard.carrot-kpi.local`, you should the the
+grafana login page. The default user and password are stored in a dedicated
+secret; the user is `admin` while the password can be retrieved with the
+following command:
+
+```sh
+kubectl get secret --namespace api grafana -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
+```

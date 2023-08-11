@@ -9,12 +9,12 @@ loki:
     readinessProbe:
         httpGet:
             path: /ready
-            port: http-metrics
+            port: 3100
         initialDelaySeconds: 45
     livenessProbe:
         httpGet:
             path: /ready
-            port: http-metrics
+            port: 3100
         initialDelaySeconds: 45
     datasource:
         jsonData: "{}"

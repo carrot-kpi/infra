@@ -284,7 +284,7 @@ resource "kubernetes_deployment" "ipfs_pinner" {
       spec {
         container {
           name              = "pinner"
-          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.6.1"
+          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.7.0"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"

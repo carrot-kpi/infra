@@ -689,8 +689,9 @@ resource "kubernetes_service_v1" "pinning_proxy" {
 }
 
 locals {
-  ipfs_gateway_domain  = "gateway.${var.base_api_domain}"
-  pinning_proxy_domain = "pinning-proxy.${var.base_api_domain}"
+  ipfs_gateway_domain      = "gateway.${var.base_api_domain}"
+  pinning_proxy_domain     = "pinning-proxy.${var.base_api_domain}"
+  grafana_dashboard_domain = "grafana-dashboard.${var.base_api_domain}"
 }
 
 resource "kubernetes_ingress_v1" "ipfs_gateway" {
@@ -707,7 +708,7 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
   }
   spec {
     tls {
-      hosts       = [local.ipfs_gateway_domain]
+      hosts       = [local.ipfs_gateway_domain, local.grafana_dashboard_domain]
       secret_name = "ipfs-gateway-ingress-tls"
     }
     rule {
@@ -727,11 +728,29 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
         }
       }
     }
+    rule {
+      host = local.grafana_dashboard_domain
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = helm_release.grafana.name
+              port {
+                number = 80
+              }
+            }
+          }
+        }
+      }
+    }
   }
 
   depends_on = [
     helm_release.nginx_ingress,
     helm_release.cert_manager,
+    helm_release.grafana,
     kubectl_manifest.letsencrypt_issuer
   ]
 }

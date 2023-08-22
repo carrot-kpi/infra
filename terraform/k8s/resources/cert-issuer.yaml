@@ -1,14 +1,14 @@
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
-  name: letsencrypt-staging
+  name: letsencrypt
   namespace: ${namespace}
 spec:
   acme:
-    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    server: https://acme-v02.api.letsencrypt.org/directory
     email: info@carrot-kpi.dev
     privateKeySecretRef:
-      name: letsencrypt-staging
+      name: letsencrypt
     solvers:
       - http01:
           ingress:

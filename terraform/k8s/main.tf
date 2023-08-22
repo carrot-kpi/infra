@@ -348,7 +348,7 @@ resource "kubernetes_stateful_set" "pinning-proxy" {
       spec {
         container {
           name              = "pinning-proxy"
-          image             = "luzzif/carrot-kpi-pinning-proxy:v0.5.0"
+          image             = "luzzif/carrot-kpi-pinning-proxy:v0.5.1"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "HOST"
@@ -481,6 +481,59 @@ resource "kubernetes_stateful_set" "pinning-proxy" {
   depends_on = [
     kubernetes_stateful_set.ipfs_node,
     kubernetes_deployment.ipfs_pinner,
+  ]
+}
+
+resource "helm_release" "promtail" {
+  name       = "promtail"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "promtail"
+  namespace  = kubernetes_namespace.api.metadata.0.name
+
+  values = [
+    file("${path.module}/charts/promtail.yaml")
+  ]
+}
+
+resource "helm_release" "loki" {
+  name       = "loki"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "loki"
+  namespace  = kubernetes_namespace.api.metadata.0.name
+
+  set {
+    name  = "tableManager.retention_period"
+    value = var.loki_retention_period
+  }
+
+  set {
+    name  = "singleBinary.persistence.size"
+    value = var.loki_storage_volume_size
+  }
+
+  values = [
+    file("${path.module}/charts/loki.yaml")
+  ]
+}
+
+resource "helm_release" "grafana" {
+  name       = "grafana"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "grafana"
+  namespace  = kubernetes_namespace.api.metadata.0.name
+
+  set {
+    name  = "persistence.enabled"
+    value = true
+  }
+
+  set {
+    name  = "persistence.size"
+    value = var.grafana_storage_volume_size
+  }
+
+  values = [
+    file("${path.module}/charts/grafana.yaml")
   ]
 }
 
@@ -636,8 +689,9 @@ resource "kubernetes_service_v1" "pinning_proxy" {
 }
 
 locals {
-  ipfs_gateway_domain  = "gateway.${var.base_api_domain}"
-  pinning_proxy_domain = "pinning-proxy.${var.base_api_domain}"
+  ipfs_gateway_domain      = "gateway.${var.base_api_domain}"
+  pinning_proxy_domain     = "pinning-proxy.${var.base_api_domain}"
+  grafana_dashboard_domain = "grafana-dashboard.${var.base_api_domain}"
 }
 
 resource "kubernetes_ingress_v1" "ipfs_gateway" {
@@ -654,7 +708,7 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
   }
   spec {
     tls {
-      hosts       = [local.ipfs_gateway_domain]
+      hosts       = [local.ipfs_gateway_domain, local.grafana_dashboard_domain]
       secret_name = "ipfs-gateway-ingress-tls"
     }
     rule {
@@ -674,11 +728,29 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
         }
       }
     }
+    rule {
+      host = local.grafana_dashboard_domain
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = helm_release.grafana.name
+              port {
+                number = 80
+              }
+            }
+          }
+        }
+      }
+    }
   }
 
   depends_on = [
     helm_release.nginx_ingress,
     helm_release.cert_manager,
+    helm_release.grafana,
     kubectl_manifest.letsencrypt_issuer
   ]
 }

@@ -1,0 +1,24 @@
+loki:
+  auth_enabled: false
+  server:
+    http_listen_port: 3100
+    grpc_listen_port: 9095
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 3100
+      scheme: HTTP
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 30
+    failureTreasure: 10
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: 'filesystem'
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+tableManager:
+  retention_deletes_enabled: true

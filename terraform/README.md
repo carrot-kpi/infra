@@ -76,9 +76,10 @@ following main resources are created:
   theough which the main ingress load balancer is bootstrapped. A few custom
   annotations are applied to govern DigitalOcean's behavior when instantiating
   the load balancer cloud resource.
+- **Promtail**: a `helm_release` that installs the Promtail component. Promtail
+  is a logs collector agent that collects, (re)labels and ships logs to Loki.
 - **Loki**: a `helm_release` that installs the Loki stack with its components.
-  Loki stack is used to collect and aggregate the application logs produced by
-  the services.
+  Loki stack is used to aggregate the application logs produced by the services.
 - **Grafana**: a `helm_release` that installs Grafana. Grafana provides a
   dashboard that can be used to visualize and query the logs aggregated by Loki.
 - **Cert manager**: a `helm_release` that installs Cert Manager and its custom

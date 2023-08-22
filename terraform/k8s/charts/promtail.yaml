@@ -1,21 +1,29 @@
 server:
   http_listen_port: 9080
   grpc_listen_port: 0
-
 config:
   logFormat: json
-
 positions:
   filename: /tmp/positions.yaml
-
 clients:
   - url: http://loki:3100/loki/api/v1/push
     tentant: loki
-
 scrape_configs:
 - job_name: system
-  pipeline-config:
+  pipeline_stages:
     - cri: {}
+    - json:
+        expressions:
+          output: log
+          timestamp: time
+    - labels:
+        timestamp:
+        stream:
+    - timestamp:
+        source: timestamp
+        format: RFC3339Nano
+    - output:
+        source: output
   static_configs:
   - targets:
       - localhost

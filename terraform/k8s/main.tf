@@ -42,6 +42,13 @@ resource "kubernetes_secret" "ipfs_node" {
   }
 }
 
+data "kubernetes_ingress_v1" "pinning_proxy" {
+  metadata {
+    name      = kubernetes_ingress_v1.pinning_proxy.metadata.0.name
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+}
+
 resource "kubernetes_config_map" "init_scripts" {
   metadata {
     name      = "init-scripts"
@@ -49,9 +56,15 @@ resource "kubernetes_config_map" "init_scripts" {
   }
 
   data = {
-    "init-kubo.sh"    = "${file("${path.module}/scripts/init-kubo.sh")}"
+    "init-kubo.sh" = templatefile("${path.module}/scripts/init-kubo.sh", {
+      cluster_ingress_ip = data.kubernetes_ingress_v1.pinning_proxy.status.0.load_balancer.0.ingress.0.ip
+    })
     "init-cluster.sh" = "${file("${path.module}/scripts/init-cluster.sh")}"
   }
+
+  depends_on = [
+    kubernetes_ingress_v1.ipfs_gateway
+  ]
 }
 
 resource "kubernetes_secret" "pinner_config" {
@@ -97,6 +110,10 @@ resource "kubernetes_stateful_set" "ipfs_node" {
           volume_mount {
             name       = "init-scripts"
             mount_path = "/custom"
+          }
+          volume_mount {
+            name       = "ipfs-storage"
+            mount_path = "/data/ipfs"
           }
         }
         container {
@@ -284,7 +301,7 @@ resource "kubernetes_deployment" "ipfs_pinner" {
       spec {
         container {
           name              = "pinner"
-          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.6.1"
+          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.7.0"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"
@@ -467,60 +484,12 @@ resource "kubernetes_stateful_set" "pinning-proxy" {
   ]
 }
 
-resource "helm_release" "loki" {
-  name       = "loki"
-  repository = "https://grafana.github.io/helm-charts"
-  chart      = "loki-stack"
-  namespace  = kubernetes_namespace.api.metadata.0.name
-
-  set {
-    name  = "loki.persistence.size"
-    value = var.loki_storage_volume_size
-  }
-
-  set {
-    name  = "config.table_manager.retention_period"
-    value = var.loki_retention_period
-  }
-
-  values = [
-    file("${path.module}/charts/loki-stack.yaml")
-  ]
-}
-
-resource "helm_release" "grafana" {
-  name       = "grafana"
-  repository = "https://grafana.github.io/helm-charts"
-  chart      = "grafana"
-  namespace  = kubernetes_namespace.api.metadata.0.name
-
-  set {
-    name  = "persistence.enabled"
-    value = true
-  }
-
-  set {
-    name  = "persistence.size"
-    value = var.grafana_storage_volume_size
-  }
-}
-
 resource "helm_release" "nginx_ingress" {
   name             = "nginx-ingress"
   repository       = "https://kubernetes.github.io/ingress-nginx"
   chart            = "ingress-nginx"
   namespace        = kubernetes_namespace.api.metadata.0.name
   create_namespace = true
-
-  set {
-    name  = "controller.service.annotations.service\\.beta\\.kubernetes\\.io/do-loadbalancer-name"
-    value = "k8s-ingress"
-  }
-
-  set {
-    name  = "controller.publishService.enabled"
-    value = true
-  }
 
   values = [
     file("${path.module}/charts/nginx-ingress-values.yaml")
@@ -542,22 +511,10 @@ resource "helm_release" "cert_manager" {
   }
 }
 
-resource "kubectl_manifest" "letsencrypt_issuer_staging" {
+resource "kubectl_manifest" "letsencrypt_issuer" {
   count = var.local ? 0 : 1
 
-  yaml_body = templatefile("${path.module}/resources/cert-issuer-staging.yaml", {
-    namespace = kubernetes_namespace.api.metadata.0.name
-  })
-
-  depends_on = [
-    helm_release.cert_manager
-  ]
-}
-
-resource "kubectl_manifest" "letsencrypt_issuer_prod" {
-  count = var.local ? 0 : 1
-
-  yaml_body = templatefile("${path.module}/resources/cert-issuer-prod.yaml", {
+  yaml_body = templatefile("${path.module}/resources/cert-issuer.yaml", {
     namespace = kubernetes_namespace.api.metadata.0.name
   })
 
@@ -616,7 +573,6 @@ resource "kubernetes_service_v1" "ipfs_node_0_swarm" {
     namespace = kubernetes_namespace.api.metadata.0.name
   }
   spec {
-    type = "LoadBalancer"
     selector = {
       app = "node"
       "statefulset.kubernetes.io/pod-name" : "ipfs-node-0"
@@ -625,13 +581,13 @@ resource "kubernetes_service_v1" "ipfs_node_0_swarm" {
       name        = "kubo-swarm-udp"
       port        = 4001
       protocol    = "UDP"
-      target_port = "kubo-swarm-udp"
+      target_port = 4001
     }
     port {
       name        = "kubo-swarm-tcp"
       port        = 4001
       protocol    = "TCP"
-      target_port = "kubo-swarm-tcp"
+      target_port = 4001
     }
   }
 }
@@ -642,7 +598,6 @@ resource "kubernetes_service_v1" "ipfs_node_1_swarm" {
     namespace = kubernetes_namespace.api.metadata.0.name
   }
   spec {
-    type = "LoadBalancer"
     selector = {
       app = "node"
       "statefulset.kubernetes.io/pod-name" : "ipfs-node-1"
@@ -651,13 +606,13 @@ resource "kubernetes_service_v1" "ipfs_node_1_swarm" {
       name        = "kubo-swarm-udp"
       port        = 4001
       protocol    = "UDP"
-      target_port = "kubo-swarm-udp"
+      target_port = 4001
     }
     port {
       name        = "kubo-swarm-tcp"
       port        = 4001
       protocol    = "TCP"
-      target_port = "kubo-swarm-tcp"
+      target_port = 4001
     }
   }
 }
@@ -681,9 +636,8 @@ resource "kubernetes_service_v1" "pinning_proxy" {
 }
 
 locals {
-  ipfs_gateway_domain      = "gateway.${var.base_api_domain}"
-  pinning_proxy_domain     = "pinning-proxy.${var.base_api_domain}"
-  grafana_dashboard_domain = "grafana-dashboard.${var.base_api_domain}"
+  ipfs_gateway_domain  = "gateway.${var.base_api_domain}"
+  pinning_proxy_domain = "pinning-proxy.${var.base_api_domain}"
 }
 
 resource "kubernetes_ingress_v1" "ipfs_gateway" {
@@ -693,7 +647,7 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
     namespace = kubernetes_namespace.api.metadata.0.name
     annotations = {
       "kubernetes.io/ingress.class"                       = "nginx"
-      "cert-manager.io/issuer"                            = "letsencrypt-prod"
+      "cert-manager.io/issuer"                            = "letsencrypt"
       "nginx.ingress.kubernetes.io/limit-rps"             = 50
       "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
     }
@@ -725,8 +679,7 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
   depends_on = [
     helm_release.nginx_ingress,
     helm_release.cert_manager,
-    kubectl_manifest.letsencrypt_issuer_staging,
-    kubectl_manifest.letsencrypt_issuer_prod
+    kubectl_manifest.letsencrypt_issuer
   ]
 }
 
@@ -737,14 +690,14 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
     namespace = kubernetes_namespace.api.metadata.0.name
     annotations = {
       "kubernetes.io/ingress.class"                       = "nginx"
-      "cert-manager.io/issuer"                            = "letsencrypt-prod"
+      "cert-manager.io/issuer"                            = "letsencrypt"
       "nginx.ingress.kubernetes.io/limit-rps"             = 20
       "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
     }
   }
   spec {
     tls {
-      hosts       = [local.pinning_proxy_domain, local.grafana_dashboard_domain]
+      hosts       = [local.pinning_proxy_domain]
       secret_name = "pinning-proxy-ingress-tls"
     }
     rule {
@@ -764,30 +717,11 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
         }
       }
     }
-    rule {
-      host = local.grafana_dashboard_domain
-      http {
-        path {
-          path      = "/"
-          path_type = "Prefix"
-          backend {
-            service {
-              name = helm_release.grafana.name
-              port {
-                number = 80
-              }
-            }
-          }
-        }
-      }
-    }
   }
 
   depends_on = [
     helm_release.nginx_ingress,
     helm_release.cert_manager,
-    helm_release.grafana,
-    kubectl_manifest.letsencrypt_issuer_staging,
-    kubectl_manifest.letsencrypt_issuer_prod
+    kubectl_manifest.letsencrypt_issuer
   ]
 }

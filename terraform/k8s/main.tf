@@ -20,10 +20,20 @@ resource "kubernetes_secret" "pinning_proxy" {
   }
 
   data = {
-    pinning_proxy_jwt_secret   = var.pinning_proxy_jwt_secret
-    postgres_user              = var.postgres_user
-    postgres_password          = var.postgres_password
+    jwt_secret   = var.pinning_proxy_jwt_secret
     postgres_connection_string = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/pinning-proxy"
+  }
+}
+
+resource "kubernetes_secret" "postgres" {
+  metadata {
+    name      = "postgres"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+
+  data = {
+    user     = var.postgres_user
+    password = var.postgres_password
   }
 }
 
@@ -323,8 +333,8 @@ resource "kubernetes_stateful_set" "postgres" {
             name = "POSTGRES_USER"
             value_from {
               secret_key_ref {
-                name = kubernetes_secret.pinning_proxy.metadata.0.name
-                key  = "postgres_user"
+                name = kubernetes_secret.postgres.metadata.0.name
+                key  = "user"
               }
             }
           }
@@ -332,8 +342,8 @@ resource "kubernetes_stateful_set" "postgres" {
             name = "POSTGRES_PASSWORD"
             value_from {
               secret_key_ref {
-                name = kubernetes_secret.pinning_proxy.metadata.0.name
-                key  = "postgres_password"
+                name = kubernetes_secret.postgres.metadata.0.name
+                key  = "password"
               }
             }
           }
@@ -470,7 +480,7 @@ resource "kubernetes_deployment" "pinning-proxy" {
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.pinning_proxy.metadata.0.name
-                key  = "pinning_proxy_jwt_secret"
+                key  = "jwt_secret"
               }
             }
           }

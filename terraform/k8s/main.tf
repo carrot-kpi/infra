@@ -23,7 +23,7 @@ resource "kubernetes_secret" "pinning_proxy" {
     pinning_proxy_jwt_secret   = var.pinning_proxy_jwt_secret
     postgres_user              = var.postgres_user
     postgres_password          = var.postgres_password
-    postgres_connection_string = "postgresql://${var.postgres_user}:${var.postgres_password}@127.0.0.1:5432/pinning-proxy"
+    postgres_connection_string = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/pinning-proxy"
   }
 }
 
@@ -49,9 +49,9 @@ data "kubernetes_ingress_v1" "pinning_proxy" {
   }
 }
 
-resource "kubernetes_config_map" "init_scripts" {
+resource "kubernetes_config_map" "ipfs_init_scripts" {
   metadata {
-    name      = "init-scripts"
+    name      = "ipfs-init-scripts"
     namespace = kubernetes_namespace.api.metadata.0.name
   }
 
@@ -65,6 +65,17 @@ resource "kubernetes_config_map" "init_scripts" {
   depends_on = [
     kubernetes_ingress_v1.ipfs_gateway
   ]
+}
+
+resource "kubernetes_config_map" "postgres_init_scripts" {
+  metadata {
+    name      = "postgres-init-scripts"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+
+  data = {
+    "init-databases.sh" = "${path.module}/scripts/init-postgres.sh"
+  }
 }
 
 resource "kubernetes_secret" "pinner_config" {
@@ -243,7 +254,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
         volume {
           name = "init-scripts"
           config_map {
-            name = "init-scripts"
+            name = "ipfs-init-scripts"
           }
         }
       }
@@ -274,6 +285,103 @@ resource "kubernetes_stateful_set" "ipfs_node" {
         resources {
           requests = {
             storage = var.ipfs_storage_volume_size
+          }
+        }
+      }
+    }
+  }
+}
+
+resource "kubernetes_stateful_set" "postgres" {
+  metadata {
+    name      = "postgres"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+  spec {
+    service_name = "postgres"
+    selector {
+      match_labels = {
+        app = "postgres"
+      }
+    }
+    replicas = 1
+    template {
+      metadata {
+        labels = {
+          app = "postgres"
+        }
+      }
+      spec {
+        container {
+          name  = "postgres"
+          image = "postgres:latest"
+          volume_mount {
+            name       = "postgres-init-scripts"
+            mount_path = "/docker-entrypoint-initdb.d"
+          }
+          env {
+            name = "POSTGRES_USER"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.pinning_proxy.metadata.0.name
+                key  = "postgres_user"
+              }
+            }
+          }
+          env {
+            name = "POSTGRES_PASSWORD"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret.pinning_proxy.metadata.0.name
+                key  = "postgres_password"
+              }
+            }
+          }
+          env {
+            name  = "PGDATA"
+            value = "/var/lib/postgresql/data/pgdata"
+          }
+          env {
+            name  = "POSTGRES_DATABASES"
+            value = "pinning-proxy,defillama-answerer"
+          }
+          port {
+            name           = "postgres"
+            protocol       = "TCP"
+            container_port = 5432
+          }
+          liveness_probe {
+            tcp_socket {
+              port = "postgres"
+            }
+            initial_delay_seconds = 5
+            timeout_seconds       = 5
+            period_seconds        = 10
+          }
+          volume_mount {
+            name       = "storage"
+            mount_path = "/var/lib/postgresql/data"
+          }
+        }
+        volume {
+          name = "postgres-init-scripts"
+          config_map {
+            name = "postgres-init-scripts"
+          }
+        }
+      }
+    }
+    volume_claim_template {
+      metadata {
+        name      = "storage"
+        namespace = kubernetes_namespace.api.metadata.0.name
+      }
+      spec {
+        storage_class_name = var.persistent_volume_storage_class
+        access_modes       = ["ReadWriteOnce"]
+        resources {
+          requests = {
+            storage = var.postgres_storage_volume_size
           }
         }
       }
@@ -327,13 +435,12 @@ resource "kubernetes_deployment" "ipfs_pinner" {
   ]
 }
 
-resource "kubernetes_stateful_set" "pinning-proxy" {
+resource "kubernetes_deployment" "pinning-proxy" {
   metadata {
     name      = "pinning-proxy"
     namespace = kubernetes_namespace.api.metadata.0.name
   }
   spec {
-    service_name = "pinning-proxy"
     selector {
       match_labels = {
         app = "pinning-proxy"
@@ -410,68 +517,6 @@ resource "kubernetes_stateful_set" "pinning-proxy" {
             initial_delay_seconds = 5
             timeout_seconds       = 5
             period_seconds        = 15
-          }
-        }
-        container {
-          name  = "postgres"
-          image = "postgres:latest"
-          env {
-            name = "POSTGRES_USER"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.pinning_proxy.metadata.0.name
-                key  = "postgres_user"
-              }
-            }
-          }
-          env {
-            name = "POSTGRES_PASSWORD"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.pinning_proxy.metadata.0.name
-                key  = "postgres_password"
-              }
-            }
-          }
-          env {
-            name  = "POSTGRES_DB"
-            value = "pinning-proxy"
-          }
-          env {
-            name  = "PGDATA"
-            value = "/var/lib/postgresql/data/pgdata"
-          }
-          port {
-            name           = "postgres"
-            protocol       = "TCP"
-            container_port = 5432
-          }
-          liveness_probe {
-            tcp_socket {
-              port = "postgres"
-            }
-            initial_delay_seconds = 5
-            timeout_seconds       = 5
-            period_seconds        = 10
-          }
-          volume_mount {
-            name       = "db-storage"
-            mount_path = "/var/lib/postgresql/data"
-          }
-        }
-      }
-    }
-    volume_claim_template {
-      metadata {
-        name      = "db-storage"
-        namespace = kubernetes_namespace.api.metadata.0.name
-      }
-      spec {
-        storage_class_name = var.persistent_volume_storage_class
-        access_modes       = ["ReadWriteOnce"]
-        resources {
-          requests = {
-            storage = var.postgres_storage_volume_size
           }
         }
       }
@@ -616,6 +661,23 @@ resource "kubernetes_service_v1" "ipfs_node" {
       name        = "cluster-rest"
       port        = 9094
       target_port = "cluster-rest"
+    }
+  }
+}
+
+resource "kubernetes_service_v1" "postgres" {
+  metadata {
+    name      = "postgres"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+  spec {
+    selector = {
+      app = "postgres"
+    }
+    port {
+      name        = "postgres"
+      port        = 5432
+      target_port = "postgres"
     }
   }
 }

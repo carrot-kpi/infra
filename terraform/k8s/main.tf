@@ -467,24 +467,35 @@ resource "kubernetes_stateful_set" "pinning-proxy" {
   ]
 }
 
+resource "helm_release" "promtail" {
+  name       = "promtail"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "promtail"
+  namespace  = kubernetes_namespace.api.metadata.0.name
+
+  values = [
+    file("${path.module}/charts/promtail.yaml")
+  ]
+}
+
 resource "helm_release" "loki" {
   name       = "loki"
   repository = "https://grafana.github.io/helm-charts"
-  chart      = "loki-stack"
+  chart      = "loki"
   namespace  = kubernetes_namespace.api.metadata.0.name
 
   set {
-    name  = "loki.persistence.size"
-    value = var.loki_storage_volume_size
-  }
-
-  set {
-    name  = "config.table_manager.retention_period"
+    name  = "tableManager.retention_period"
     value = var.loki_retention_period
   }
 
+  set {
+    name  = "singleBinary.persistence.size"
+    value = var.loki_storage_volume_size
+  }
+
   values = [
-    file("${path.module}/charts/loki-stack.yaml")
+    file("${path.module}/charts/loki.yaml")
   ]
 }
 
@@ -503,6 +514,10 @@ resource "helm_release" "grafana" {
     name  = "persistence.size"
     value = var.grafana_storage_volume_size
   }
+
+  values = [
+    file("${path.module}/charts/grafana.yaml")
+  ]
 }
 
 resource "helm_release" "nginx_ingress" {

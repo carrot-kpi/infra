@@ -61,6 +61,55 @@ resource "digitalocean_record" "static" {
   value  = "${var.aws_cloudfront_distribution_domain}."
 }
 
+resource "digitalocean_record" "landing_page" {
+  domain = digitalocean_domain.main.name
+  type   = "A"
+  name   = "@"
+  value  = "76.76.21.21"
+}
+
+resource "digitalocean_record" "landing_page_www" {
+  domain = digitalocean_domain.main.name
+  type   = "CNAME"
+  name   = "www"
+  value  = "cname.vercel-dns.com."
+}
+
+resource "digitalocean_record" "ui" {
+  domain = digitalocean_domain.main.name
+  type   = "CNAME"
+  name   = "ui"
+  value  = "cname.vercel-dns.com."
+}
+
+resource "digitalocean_record" "app" {
+  domain = digitalocean_domain.main.name
+  type   = "CNAME"
+  name   = "app"
+  value  = "cname.vercel-dns.com."
+}
+
+resource "digitalocean_record" "docs" {
+  domain = digitalocean_domain.main.name
+  type   = "CNAME"
+  name   = "docs"
+  value  = "cname.vercel-dns.com."
+}
+
+resource "digitalocean_record" "teaser" {
+  domain = digitalocean_domain.main.name
+  type   = "CNAME"
+  name   = "teaser"
+  value  = "cname.vercel-dns.com."
+}
+
+resource "digitalocean_record" "alpha" {
+  domain = digitalocean_domain.main.name
+  type   = "CNAME"
+  name   = "alpha"
+  value  = "cname.vercel-dns.com."
+}
+
 resource "digitalocean_record" "certificate_verification" {
   for_each = {
     for dvo in var.aws_static_carrot_kpi_certificate_dns_records : dvo.domain_name => {

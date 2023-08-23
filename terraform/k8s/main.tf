@@ -20,7 +20,7 @@ resource "kubernetes_secret" "pinning_proxy" {
   }
 
   data = {
-    jwt_secret   = var.pinning_proxy_jwt_secret
+    jwt_secret                 = var.pinning_proxy_jwt_secret
     postgres_connection_string = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/pinning-proxy"
   }
 }
@@ -558,6 +558,11 @@ resource "helm_release" "loki" {
 
   set {
     name  = "tableManager.retention_period"
+    value = var.loki_retention_period
+  }
+
+  set {
+    name  = "loki.querier.engine.max_look_back_period"
     value = var.loki_retention_period
   }
 

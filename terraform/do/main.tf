@@ -33,6 +33,15 @@ resource "digitalocean_domain" "main" {
   name = var.base_api_domain
 }
 
+resource "digitalocean_record" "vercel_caa" {
+  domain = digitalocean_domain.main.name
+  type   = "CAA"
+  name   = "@"
+  flags  = 0
+  tag    = "issue"
+  value  = "letsencrypt.org."
+}
+
 resource "digitalocean_record" "ipfs_gateway" {
   domain = digitalocean_domain.main.name
   type   = "A"

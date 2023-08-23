@@ -3,30 +3,24 @@ server:
   grpc_listen_port: 0
 config:
   logFormat: json
-positions:
-  filename: /tmp/positions.yaml
-clients:
-  - url: http://loki:3100/loki/api/v1/push
-    tentant: loki
-scrape_configs:
-- job_name: system
-  pipeline_stages:
-    - cri: {}
-    - json:
-        expressions:
-          output: log
-          timestamp: time
-    - labels:
-        timestamp:
-        stream:
-    - timestamp:
-        source: timestamp
-        format: RFC3339Nano
-    - output:
-        source: output
-  static_configs:
-  - targets:
-      - localhost
-    labels:
-      job: varlogs
-      __path__: /var/log/*log
+  clients:
+    - url: http://loki-gateway/loki/api/v1/push
+      tenant_id: loki
+  snippets:
+    pipelineStages:
+      - json:
+          expressions:
+            output: log
+            timestamp: time
+      - match:
+          selector: '{app!~"pinning-proxy|pinner"}'
+          action: drop
+          drop_counter_reason: non_essential_log
+      - labels:
+          timestamp:
+          stream:
+      - timestamp:
+          source: timestamp
+          format: RFC3339Nano
+      - output:
+          source: output

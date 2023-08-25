@@ -12,6 +12,8 @@ loki:
     periodSeconds: 30
     timeoutSeconds: 30
     failureTreasure: 10
+  limits_config:
+    max_query_series: 5000
   commonConfig:
     replication_factor: 1
   storage:

@@ -31,7 +31,7 @@ variable "loki_storage_volume_size" {
 }
 
 variable "loki_retention_period" {
-  default = "1h"
+  default = "24h"
 }
 
 variable "grafana_storage_volume_size" {

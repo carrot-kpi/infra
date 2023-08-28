@@ -577,10 +577,12 @@ resource "helm_release" "loki" {
 }
 
 resource "helm_release" "grafana" {
-  name       = "grafana"
-  repository = "https://grafana.github.io/helm-charts"
-  chart      = "grafana"
-  namespace  = kubernetes_namespace.api.metadata.0.name
+  name              = "grafana"
+  repository        = "https://grafana.github.io/helm-charts"
+  chart             = "grafana"
+  namespace         = kubernetes_namespace.api.metadata.0.name
+  dependency_update = true
+  version           = "6.59.0"
 
   set {
     name  = "persistence.enabled"
@@ -593,7 +595,7 @@ resource "helm_release" "grafana" {
   }
 
   values = [
-    file("${path.module}/charts/grafana.yaml")
+    file("${path.module}/charts/grafana/grafana.yaml")
   ]
 }
 

@@ -163,21 +163,21 @@ ipfs config --json Peering.Peers '[
   }
 ]'
 
-if [ "$(cat /proc/sys/kernel/hostname)" == "ipfs-node-0" ]; then
-  ipfs config --json Addresses.AppendAnnounce '[
-    "/ip4/${cluster_ingress_ip}/tcp/40001",
-    "/ip4/${cluster_ingress_ip}/udp/40000/quic",
-    "/ip4/${cluster_ingress_ip}/udp/40000/quic-v1",
-    "/ip4/${cluster_ingress_ip}/udp/40000/quic-v1/webtransport"
-  ]'
-else
-  ipfs config --json Addresses.AppendAnnounce '[
-    "/ip4/${cluster_ingress_ip}/tcp/41001",
-    "/ip4/${cluster_ingress_ip}/udp/41000/quic",
-    "/ip4/${cluster_ingress_ip}/udp/41000/quic-v1",
-    "/ip4/${cluster_ingress_ip}/udp/41000/quic-v1/webtransport"
-  ]'
-fi
+# if [ "$(cat /proc/sys/kernel/hostname)" == "ipfs-node-0" ]; then
+#   ipfs config --json Addresses.AppendAnnounce '[
+#     "/ip4/${cluster_ingress_ip}/tcp/40001",
+#     "/ip4/${cluster_ingress_ip}/udp/40000/quic",
+#     "/ip4/${cluster_ingress_ip}/udp/40000/quic-v1",
+#     "/ip4/${cluster_ingress_ip}/udp/40000/quic-v1/webtransport"
+#   ]'
+# else
+#   ipfs config --json Addresses.AppendAnnounce '[
+#     "/ip4/${cluster_ingress_ip}/tcp/41001",
+#     "/ip4/${cluster_ingress_ip}/udp/41000/quic",
+#     "/ip4/${cluster_ingress_ip}/udp/41000/quic-v1",
+#     "/ip4/${cluster_ingress_ip}/udp/41000/quic-v1/webtransport"
+#   ]'
+# fi
 
 ipfs config --json Swarm.AddrFilters '["/ip4/10.244.0.0/ipcidr/16"]'
 

@@ -165,17 +165,17 @@ ipfs config --json Peering.Peers '[
 
 if [ "$(cat /proc/sys/kernel/hostname)" == "ipfs-node-0" ]; then
   ipfs config --json Addresses.AppendAnnounce '[
-    "/ip4/${cluster_ingress_ip}/tcp/40001",
-    "/ip4/${cluster_ingress_ip}/udp/40000/quic",
-    "/ip4/${cluster_ingress_ip}/udp/40000/quic-v1",
-    "/ip4/${cluster_ingress_ip}/udp/40000/quic-v1/webtransport"
+    "/ip4/${node_0_ip}/tcp/4001",
+    "/ip4/${node_0_ip}/udp/4001/quic",
+    "/ip4/${node_0_ip}/udp/4001/quic-v1",
+    "/ip4/${node_0_ip}/udp/4001/quic-v1/webtransport"
   ]'
 else
   ipfs config --json Addresses.AppendAnnounce '[
-    "/ip4/${cluster_ingress_ip}/tcp/41001",
-    "/ip4/${cluster_ingress_ip}/udp/41000/quic",
-    "/ip4/${cluster_ingress_ip}/udp/41000/quic-v1",
-    "/ip4/${cluster_ingress_ip}/udp/41000/quic-v1/webtransport"
+    "/ip4/${node_1_ip}/tcp/4001",
+    "/ip4/${node_1_ip}/udp/4001/quic",
+    "/ip4/${node_1_ip}/udp/4001/quic-v1",
+    "/ip4/${node_1_ip}/udp/4001/quic-v1/webtransport"
   ]'
 fi
 

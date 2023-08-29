@@ -7,19 +7,19 @@ controller:
   service:
     annotations:
       "service.beta.kubernetes.io/do-loadbalancer-name": "k8s-ingress"
-    ports:
-      ipfs-node-0-swarm-udp: 40000
-      ipfs-node-1-swarm-udp: 41000
-      ipfs-node-0-swarm-tcp: 40001
-      ipfs-node-1-swarm-tcp: 41001
-    targetPorts:
-      ipfs-node-0-swarm-udp: 40000
-      ipfs-node-1-swarm-udp: 41000
-      ipfs-node-0-swarm-tcp: 40001
-      ipfs-node-1-swarm-tcp: 41001
-udp:
-  40000: "api/ipfs-node-0-swarm:4001"
-  41000: "api/ipfs-node-1-swarm:4001"
-tcp:
-  40001: "api/ipfs-node-0-swarm:4001"
-  41001: "api/ipfs-node-1-swarm:4001"
+#     ports:
+#       ipfs-node-0-swarm-udp: 40000
+#       ipfs-node-1-swarm-udp: 41000
+#       ipfs-node-0-swarm-tcp: 40001
+#       ipfs-node-1-swarm-tcp: 41001
+#     targetPorts:
+#       ipfs-node-0-swarm-udp: 40000
+#       ipfs-node-1-swarm-udp: 41000
+#       ipfs-node-0-swarm-tcp: 40001
+#       ipfs-node-1-swarm-tcp: 41001
+# udp:
+#   40000: "api/ipfs-node-0-swarm:4001"
+#   41000: "api/ipfs-node-1-swarm:4001"
+# tcp:
+#   40001: "api/ipfs-node-0-swarm:4001"
+#   41001: "api/ipfs-node-1-swarm:4001"

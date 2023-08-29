@@ -8,6 +8,7 @@ config:
       tenant_id: loki
   snippets:
     pipelineStages:
+      - cri: {}
       - json:
           expressions:
             output: log

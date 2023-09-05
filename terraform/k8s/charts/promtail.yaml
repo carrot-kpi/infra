@@ -17,11 +17,5 @@ config:
           selector: '{app!~"pinning-proxy|pinner"}'
           action: drop
           drop_counter_reason: non_essential_log
-      - labels:
-          timestamp:
-          stream:
-      - timestamp:
-          source: timestamp
-          format: RFC3339Nano
       - output:
           source: output

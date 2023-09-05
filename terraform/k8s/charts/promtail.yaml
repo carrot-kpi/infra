@@ -14,7 +14,7 @@ config:
             output: log
             timestamp: time
       - match:
-          selector: '{app!~"pinning-proxy|pinner"}'
+          selector: '{container!~"pinning-proxy|pinner"}'
           action: drop
           drop_counter_reason: non_essential_log
       - output:

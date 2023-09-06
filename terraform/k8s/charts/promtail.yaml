@@ -12,6 +12,7 @@ config:
         regex: '^true$'
         action: keep
     pipelineStages:
+      - cri: {}
       - json:
           expressions:
             output: log

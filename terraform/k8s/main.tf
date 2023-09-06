@@ -424,7 +424,8 @@ resource "kubernetes_deployment" "ipfs_pinner" {
     template {
       metadata {
         labels = {
-          app = "pinner"
+          app            = "pinner"
+          indexable_logs = true
         }
       }
       spec {
@@ -470,7 +471,8 @@ resource "kubernetes_deployment" "pinning-proxy" {
     template {
       metadata {
         labels = {
-          app = "pinning-proxy"
+          app            = "pinning-proxy"
+          indexable_logs = true
         }
       }
       spec {

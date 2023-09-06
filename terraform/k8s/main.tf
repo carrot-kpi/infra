@@ -424,7 +424,8 @@ resource "kubernetes_deployment" "ipfs_pinner" {
     template {
       metadata {
         labels = {
-          app = "pinner"
+          app            = "pinner"
+          indexable_logs = true
         }
       }
       spec {
@@ -470,7 +471,8 @@ resource "kubernetes_deployment" "pinning-proxy" {
     template {
       metadata {
         labels = {
-          app = "pinning-proxy"
+          app            = "pinning-proxy"
+          indexable_logs = true
         }
       }
       spec {
@@ -567,23 +569,11 @@ resource "helm_release" "loki" {
   chart      = "loki"
   namespace  = kubernetes_namespace.api.metadata.0.name
 
-  set {
-    name  = "tableManager.retention_period"
-    value = var.loki_retention_period
-  }
-
-  set {
-    name  = "loki.querier.engine.max_look_back_period"
-    value = var.loki_retention_period
-  }
-
-  set {
-    name  = "singleBinary.persistence.size"
-    value = var.loki_storage_volume_size
-  }
-
   values = [
-    file("${path.module}/charts/loki.yaml")
+    templatefile("${path.module}/charts/loki.yaml", {
+      loki_retention_period    = var.loki_retention_period
+      loki_storage_volume_size = var.loki_storage_volume_size
+    })
   ]
 }
 
@@ -595,18 +585,10 @@ resource "helm_release" "grafana" {
   dependency_update = true
   version           = "6.59.0"
 
-  set {
-    name  = "persistence.enabled"
-    value = true
-  }
-
-  set {
-    name  = "persistence.size"
-    value = var.grafana_storage_volume_size
-  }
-
   values = [
-    file("${path.module}/charts/grafana/grafana.yaml")
+    templatefile("${path.module}/charts/grafana/grafana.yaml", {
+      grafana_storage_volume_size = var.grafana_storage_volume_size
+    })
   ]
 }
 

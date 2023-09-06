@@ -16,19 +16,38 @@ loki:
     max_outstanding_requests_per_tenant: 4096
   frontend:
     max_outstanding_per_tenant: 4096
+  querier:
+    engine:
+      max_look_back_period: ${loki_retention_period}
   query_range:
     parallelise_shardable_queries: true
   limits_config:
     split_queries_by_interval: 15m
     max_query_parallelism: 32
     max_query_series: 5000
+    retention_period: ${loki_retention_period}
   commonConfig:
     replication_factor: 1
+  compactor:
+    working_directory: /var/loki/retention
+    shared_store: filesystem
+    compaction_interval: 30m
+    retention_enabled: true
+    retention_delete_delay: 2h
   storage:
-    type: 'filesystem'
+    type: filesystem
+  storage_config:
+    filesystem:
+      directory: /var/loki/chunks
+    boltdb_shipper:
+      active_index_directory: /var/loki/indexes
+      shared_store: filesystem
+      cache_location: /var/loki/boltdb-cache
 singleBinary:
   replicas: 1
   persistence:
     enabled: true
+    size: ${loki_storage_volume_size}
 tableManager:
+  retention_period: ${loki_retention_period}
   retention_deletes_enabled: true

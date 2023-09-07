@@ -43,6 +43,13 @@ loki:
       active_index_directory: /var/loki/indexes
       shared_store: filesystem
       cache_location: /var/loki/boltdb-cache
+# disable helm test
+test:
+  enabled: false
+# disable loki canary monitoring since it generates and pushes logs directly to loki
+monitoring:
+  lokiCanary:
+    enabled: false
 singleBinary:
   replicas: 1
   persistence:

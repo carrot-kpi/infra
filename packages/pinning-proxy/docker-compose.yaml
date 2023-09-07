@@ -8,7 +8,6 @@ services:
         environment:
             POSTGRES_USER: user
             POSTGRES_PASSWORD: password
-            POSTGRES_DB: pinning-proxy
     kubo:
         container_name: kubo
         image: ipfs/kubo:latest
@@ -28,5 +27,4 @@ services:
             CLUSTER_SECRET: "7d839dc3d865ac01198819f12b65bcc700b2a7ba415ca58015601aad75abb5f3"
             CLUSTER_IPFSHTTP_NODEMULTIADDRESS: "/dns4/kubo/tcp/5001"
             CLUSTER_RESTAPI_HTTPLISTENMULTIADDRESS: /ip4/0.0.0.0/tcp/9094
-            CLUSTER_RESTAPI_BASICAUTHCREDENTIALS:
-                "$IPFS_CLUSTER_AUTH_USER:$IPFS_CLUSTER_AUTH_PASSWORD"
+            CLUSTER_RESTAPI_BASICAUTHCREDENTIALS: "$IPFS_CLUSTER_AUTH_USER:$IPFS_CLUSTER_AUTH_PASSWORD"

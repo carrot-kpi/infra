@@ -19,21 +19,40 @@ export const initializeDatabase = async ({
         try {
             await newClient.connect();
         } catch (error) {
-            console.log(`error connecting to ${connectionString} - ${error}`);
+            console.log("error connecting to database", error);
+
             const parsedConnectionString = new URL(connectionString);
-            const { pathname: database, username } = parsedConnectionString;
-            await newClient.query(`CREATE DATABASE "${database}";`);
-            await newClient.query(
+            const { pathname, username } = parsedConnectionString;
+            const database = pathname.slice(1, pathname.length);
+
+            parsedConnectionString.pathname = "/postgres";
+            const postgresDatabaseClient = new Client({
+                connectionString: parsedConnectionString.toString(),
+            });
+            await postgresDatabaseClient.connect();
+
+            console.log(`creating database ${database}`);
+            await postgresDatabaseClient.query(
+                `CREATE DATABASE "${database}";`
+            );
+            await postgresDatabaseClient.query(
                 `GRANT ALL PRIVILEGES ON DATABASE "${database}" TO "${username}";`
             );
+
+            newClient = new Client({ connectionString });
+            await newClient.connect();
+
             return initializeDatabase({ connectionString, client: newClient });
         }
     }
+
+    console.log("creating tables if not existing");
     await newClient.query(
         `CREATE TABLE IF NOT EXISTS nonces (address VARCHAR(42) PRIMARY KEY, value VARCHAR(${
             NONCE_LENGTH_BYTES * 2
         }))`
     );
+
     return newClient;
 };
 

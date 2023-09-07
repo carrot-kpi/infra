@@ -72,7 +72,6 @@ module "k8s" {
   base_api_domain                 = var.base_api_domain
   ws_rpc_url_sepolia              = var.ws_rpc_url_sepolia
   ws_rpc_url_gnosis               = var.ws_rpc_url_gnosis
-  ws_rpc_url_scroll_testnet       = var.ws_rpc_url_scroll_testnet
   web3_storage_api_key            = var.web3_storage_api_key
   pinning_proxy_jwt_secret        = var.pinning_proxy_jwt_secret
   postgres_user                   = var.postgres_user

@@ -27,16 +27,4 @@ chain_configs:
     oracles_manager:
       address: "0x940d1D2F5c5724a37593D323bFde54F81D6f11C0"
       deployment_block: 3784917
-  # scroll testnet
-  534353:
-    ws_rpc_endpoint: "${ws_rpc_url_scroll_testnet}"
-    logs_blocks_range: 7000
-    factory:
-      address: "0xDDD3e99f11488290Ff07BAe128Bd6D23362f2455"
-      deployment_block: 3398468
-    kpi_tokens_manager:
-      address: "0xe0D8CcAa64e8C88DD97f442109d591A7e4F57244"
-      deployment_block: 3398470
-    oracles_manager:
-      address: "0x8d98758EfF88Dc944035B0618a8412C400E71C72"
-      deployment_block: 3398473
+

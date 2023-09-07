@@ -12,9 +12,11 @@ variable "base_api_domain" {}
 
 variable "ws_rpc_url_sepolia" {}
 
+variable "answerer_private_key_sepolia" {}
+
 variable "ws_rpc_url_gnosis" {}
 
-variable "ws_rpc_url_scroll_testnet" {}
+variable "answerer_private_key_gnosis" {}
 
 variable "ipfs_storage_volume_size" {}
 

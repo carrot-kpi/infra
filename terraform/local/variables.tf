@@ -18,6 +18,10 @@ variable "ws_rpc_url_gnosis" {}
 
 variable "answerer_private_key_gnosis" {}
 
+variable "ws_rpc_url_scroll_sepolia" {}
+
+variable "answerer_private_key_scroll_sepolia" {}
+
 variable "web3_storage_api_key" {}
 
 variable "pinning_proxy_jwt_secret" {}

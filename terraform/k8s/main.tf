@@ -96,9 +96,10 @@ resource "kubernetes_secret" "pinner_config" {
 
   data = {
     "config.yaml" = templatefile("${path.module}/resources/pinner-config.yaml", {
-      web3_storage_api_key = var.web3_storage_api_key,
-      ws_rpc_url_gnosis    = var.ws_rpc_url_gnosis,
-      ws_rpc_url_sepolia   = var.ws_rpc_url_sepolia,
+      web3_storage_api_key      = var.web3_storage_api_key,
+      ws_rpc_url_gnosis         = var.ws_rpc_url_gnosis,
+      ws_rpc_url_sepolia        = var.ws_rpc_url_sepolia,
+      ws_rpc_url_scroll_sepolia = var.ws_rpc_url_scroll_sepolia
     })
   }
 }
@@ -124,6 +125,9 @@ resource "kubernetes_secret" "defillama_answerer_config" {
 
       ws_rpc_url_sepolia           = var.ws_rpc_url_sepolia,
       answerer_private_key_sepolia = var.answerer_private_key_sepolia
+
+      ws_rpc_url_scroll_sepolia           = var.ws_rpc_url_scroll_sepolia
+      answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
     })
   }
 }

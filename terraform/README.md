@@ -147,6 +147,11 @@ are:
 - `answerer_private_key_sepolia`: a private key that the DefiLlama oracle
   answerer will use to post transactions on Sepolia. Needless to say, the
   private key should give access to a funded account.
+- `ws_rpc_url_scroll_sepolia`: a websocket RPC URL to index contract events on
+  Scroll Sepolia (needed by the IPFS pinner and DefiLlama answerer).
+- `answerer_private_key_scroll_sepolia`: a private key that the DefiLlama oracle
+  answerer will use to post transactions on Scroll Sepolia. Needless to say, the
+  private key should give access to a funded account.
 - `web3_storage_api_key`: a web3.storage API key to let the pinner back up data
   to Filecoin through web3.storage.
 - `pinning_proxy_jwt_secret`: a random value used to issue and check JWT tokens

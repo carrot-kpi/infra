@@ -63,6 +63,13 @@ resource "digitalocean_record" "grafana_dashboard" {
   value  = var.cluster_ingress_ip
 }
 
+resource "digitalocean_record" "defillama_answerer" {
+  domain = digitalocean_domain.main.name
+  type   = "A"
+  name   = "defillama-answerer"
+  value  = var.cluster_ingress_ip
+}
+
 resource "digitalocean_record" "static" {
   domain = digitalocean_domain.main.name
   type   = "CNAME"

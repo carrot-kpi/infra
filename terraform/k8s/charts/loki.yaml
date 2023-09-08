@@ -46,8 +46,9 @@ loki:
 # disable helm test
 test:
   enabled: false
-# disable loki canary monitoring since it generates and pushes logs directly to loki
 monitoring:
+  selfMonitoring:
+    enabled: false
   lokiCanary:
     enabled: false
 singleBinary:

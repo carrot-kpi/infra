@@ -28,7 +28,7 @@ chain_configs:
     ws_rpc_endpoint: "${ws_rpc_url_scroll_sepolia}"
     answerer_private_key: "${answerer_private_key_scroll_sepolia}"
     logs_blocks_range: 5000
-    template_id: 2
+    template_id: 1
     factory:
       address: "0x64a0745EF9d3772d9739D9350873eD3703bE45eC"
       deployment_block: 416670

@@ -576,7 +576,7 @@ resource "kubernetes_deployment" "defillama_answerer" {
       spec {
         container {
           name              = "defillama-answerer"
-          image             = "luzzif/carrot-kpi-defillama-answerer:v0.2.2"
+          image             = "luzzif/carrot-kpi-defillama-answerer:v0.2.3"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"

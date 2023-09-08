@@ -61,7 +61,7 @@ const start = async () => {
             plugin: require("hapi-pino"),
             options: <Options>{
                 formatters: {
-                    level(label, _number) {
+                    level(label) {
                         return { label };
                     },
                 },

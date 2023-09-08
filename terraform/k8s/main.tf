@@ -88,17 +88,6 @@ resource "kubernetes_config_map" "ipfs_init_scripts" {
   }
 }
 
-resource "kubernetes_config_map" "postgres_init_scripts" {
-  metadata {
-    name      = "postgres-init-scripts"
-    namespace = kubernetes_namespace.api.metadata.0.name
-  }
-
-  data = {
-    "init-databases.sh" = "${path.module}/scripts/init-postgres.sh"
-  }
-}
-
 resource "kubernetes_secret" "pinner_config" {
   metadata {
     name      = "pinner-config"
@@ -107,10 +96,34 @@ resource "kubernetes_secret" "pinner_config" {
 
   data = {
     "config.yaml" = templatefile("${path.module}/resources/pinner-config.yaml", {
-      web3_storage_api_key      = var.web3_storage_api_key,
-      ws_rpc_url_gnosis         = var.ws_rpc_url_gnosis,
-      ws_rpc_url_sepolia        = var.ws_rpc_url_sepolia,
-      ws_rpc_url_scroll_testnet = var.ws_rpc_url_scroll_testnet
+      web3_storage_api_key = var.web3_storage_api_key,
+      ws_rpc_url_gnosis    = var.ws_rpc_url_gnosis,
+      ws_rpc_url_sepolia   = var.ws_rpc_url_sepolia,
+    })
+  }
+}
+
+locals {
+  defillama_answerer_api_port = 2223
+}
+
+resource "kubernetes_secret" "defillama_answerer_config" {
+  metadata {
+    name      = "defillama-answerer-config"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+
+  data = {
+    "config.yaml" = templatefile("${path.module}/resources/defillama-answerer-config.yaml", {
+      postgres_connection_string  = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/defillama-answerer"
+      web3_storage_api_key        = var.web3_storage_api_key,
+      defillama_answerer_api_port = local.defillama_answerer_api_port,
+
+      ws_rpc_url_gnosis           = var.ws_rpc_url_gnosis,
+      answerer_private_key_gnosis = var.answerer_private_key_gnosis
+
+      ws_rpc_url_sepolia           = var.ws_rpc_url_sepolia,
+      answerer_private_key_sepolia = var.answerer_private_key_sepolia
     })
   }
 }
@@ -336,10 +349,6 @@ resource "kubernetes_stateful_set" "postgres" {
         container {
           name  = "postgres"
           image = "postgres:latest"
-          volume_mount {
-            name       = "postgres-init-scripts"
-            mount_path = "/docker-entrypoint-initdb.d"
-          }
           env {
             name = "POSTGRES_USER"
             value_from {
@@ -362,10 +371,6 @@ resource "kubernetes_stateful_set" "postgres" {
             name  = "PGDATA"
             value = "/var/lib/postgresql/data/pgdata"
           }
-          env {
-            name  = "POSTGRES_DATABASES"
-            value = "pinning-proxy,defillama-answerer"
-          }
           port {
             name           = "postgres"
             protocol       = "TCP"
@@ -382,12 +387,6 @@ resource "kubernetes_stateful_set" "postgres" {
           volume_mount {
             name       = "storage"
             mount_path = "/var/lib/postgresql/data"
-          }
-        }
-        volume {
-          name = "postgres-init-scripts"
-          config_map {
-            name = "postgres-init-scripts"
           }
         }
       }
@@ -457,7 +456,7 @@ resource "kubernetes_deployment" "ipfs_pinner" {
   ]
 }
 
-resource "kubernetes_deployment" "pinning-proxy" {
+resource "kubernetes_deployment" "pinning_proxy" {
   metadata {
     name      = "pinning-proxy"
     namespace = kubernetes_namespace.api.metadata.0.name
@@ -478,7 +477,7 @@ resource "kubernetes_deployment" "pinning-proxy" {
       spec {
         container {
           name              = "pinning-proxy"
-          image             = "luzzif/carrot-kpi-pinning-proxy:v0.5.1"
+          image             = "luzzif/carrot-kpi-pinning-proxy:v0.6.1"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "HOST"
@@ -552,6 +551,67 @@ resource "kubernetes_deployment" "pinning-proxy" {
   ]
 }
 
+resource "kubernetes_deployment" "defillama_answerer" {
+  metadata {
+    name      = "defillama-answerer"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+  spec {
+    selector {
+      match_labels = {
+        app = "defillama-answerer"
+      }
+    }
+    template {
+      metadata {
+        labels = {
+          app            = "defillama-answerer"
+          indexable_logs = true
+        }
+      }
+      spec {
+        container {
+          name              = "defillama-answerer"
+          image             = "luzzif/carrot-kpi-defillama-answerer:v0.2.0"
+          image_pull_policy = "IfNotPresent"
+          env {
+            name  = "CONFIG_PATH"
+            value = "/custom/config.yaml"
+          }
+          volume_mount {
+            name       = "defillama-answerer-config"
+            mount_path = "/custom"
+          }
+          port {
+            name           = "api"
+            protocol       = "TCP"
+            container_port = local.defillama_answerer_api_port
+          }
+          liveness_probe {
+            tcp_socket {
+              port = "api"
+            }
+            initial_delay_seconds = 5
+            timeout_seconds       = 5
+            period_seconds        = 15
+          }
+        }
+        volume {
+          name = "defillama-answerer-config"
+          secret {
+            secret_name = "defillama-answerer-config"
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    kubernetes_stateful_set.ipfs_node,
+    kubernetes_deployment.ipfs_pinner,
+  ]
+}
+
 resource "helm_release" "promtail" {
   name       = "promtail"
   repository = "https://grafana.github.io/helm-charts"
@@ -593,11 +653,10 @@ resource "helm_release" "grafana" {
 }
 
 resource "helm_release" "nginx_ingress" {
-  name             = "nginx-ingress"
-  repository       = "https://kubernetes.github.io/ingress-nginx"
-  chart            = "ingress-nginx"
-  namespace        = kubernetes_namespace.api.metadata.0.name
-  create_namespace = true
+  name       = "nginx-ingress"
+  repository = "https://kubernetes.github.io/ingress-nginx"
+  chart      = "ingress-nginx"
+  namespace  = kubernetes_namespace.api.metadata.0.name
 
   values = [
     file("${path.module}/charts/nginx-ingress-values.yaml")
@@ -607,11 +666,10 @@ resource "helm_release" "nginx_ingress" {
 resource "helm_release" "cert_manager" {
   count = var.local ? 0 : 1
 
-  name             = "cert-manager"
-  repository       = "https://charts.jetstack.io"
-  chart            = "cert-manager"
-  namespace        = "cert-manager"
-  create_namespace = true
+  name       = "cert-manager"
+  repository = "https://charts.jetstack.io"
+  chart      = "cert-manager"
+  namespace  = "cert-manager"
 
   set {
     name  = "installCRDs"
@@ -692,56 +750,6 @@ resource "kubernetes_service_v1" "postgres" {
   }
 }
 
-# resource "kubernetes_service_v1" "ipfs_node_0_swarm" {
-#   metadata {
-#     name      = "ipfs-node-0-swarm"
-#     namespace = kubernetes_namespace.api.metadata.0.name
-#   }
-#   spec {
-#     selector = {
-#       app = "node"
-#       "statefulset.kubernetes.io/pod-name" : "ipfs-node-0"
-#     }
-#     port {
-#       name        = "kubo-swarm-udp"
-#       port        = 4001
-#       protocol    = "UDP"
-#       target_port = 4001
-#     }
-#     port {
-#       name        = "kubo-swarm-tcp"
-#       port        = 4001
-#       protocol    = "TCP"
-#       target_port = 4001
-#     }
-#   }
-# }
-
-# resource "kubernetes_service_v1" "ipfs_node_1_swarm" {
-#   metadata {
-#     name      = "ipfs-node-1-swarm"
-#     namespace = kubernetes_namespace.api.metadata.0.name
-#   }
-#   spec {
-#     selector = {
-#       app = "node"
-#       "statefulset.kubernetes.io/pod-name" : "ipfs-node-1"
-#     }
-#     port {
-#       name        = "kubo-swarm-udp"
-#       port        = 4001
-#       protocol    = "UDP"
-#       target_port = 4001
-#     }
-#     port {
-#       name        = "kubo-swarm-tcp"
-#       port        = 4001
-#       protocol    = "TCP"
-#       target_port = 4001
-#     }
-#   }
-# }
-
 resource "kubernetes_service_v1" "ipfs_node_0_swarm" {
   metadata {
     name      = "ipfs-node-0-swarm"
@@ -818,10 +826,29 @@ resource "kubernetes_service_v1" "pinning_proxy" {
   }
 }
 
+resource "kubernetes_service_v1" "defillama_answerer" {
+  metadata {
+    name      = "defillama-answerer"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+  spec {
+    selector = {
+      app = "defillama-answerer"
+    }
+    port {
+      name        = "api"
+      port        = local.defillama_answerer_api_port
+      protocol    = "TCP"
+      target_port = "api"
+    }
+  }
+}
+
 locals {
-  ipfs_gateway_domain      = "gateway.${var.base_api_domain}"
-  pinning_proxy_domain     = "pinning-proxy.${var.base_api_domain}"
-  grafana_dashboard_domain = "grafana-dashboard.${var.base_api_domain}"
+  ipfs_gateway_domain       = "gateway.${var.base_api_domain}"
+  pinning_proxy_domain      = "pinning-proxy.${var.base_api_domain}"
+  grafana_dashboard_domain  = "grafana-dashboard.${var.base_api_domain}"
+  defillama_answerer_domain = "defillama-answerer.${var.base_api_domain}"
 }
 
 resource "kubernetes_ingress_v1" "ipfs_gateway" {
@@ -913,6 +940,49 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
               name = kubernetes_service_v1.pinning_proxy.metadata.0.name
               port {
                 number = 2222
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    helm_release.nginx_ingress,
+    helm_release.cert_manager,
+    kubectl_manifest.letsencrypt_issuer
+  ]
+}
+
+resource "kubernetes_ingress_v1" "defillama_answerer" {
+  wait_for_load_balancer = true
+  metadata {
+    name      = "defillama-answerer"
+    namespace = kubernetes_namespace.api.metadata.0.name
+    annotations = {
+      "kubernetes.io/ingress.class"                       = "nginx"
+      "cert-manager.io/issuer"                            = "letsencrypt"
+      "nginx.ingress.kubernetes.io/limit-rps"             = 20
+      "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
+    }
+  }
+  spec {
+    tls {
+      hosts       = [local.defillama_answerer_domain]
+      secret_name = "defillama-answerer-ingress-tls"
+    }
+    rule {
+      host = local.defillama_answerer_domain
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = kubernetes_service_v1.pinning_proxy.metadata.0.name
+              port {
+                number = local.defillama_answerer_api_port
               }
             }
           }

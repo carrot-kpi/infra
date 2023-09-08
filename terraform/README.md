@@ -136,11 +136,17 @@ are:
   reasonably secure value can be generated using
   `od -vN 64 -An -tx1 /dev/urandom | tr -d ' \n'`
 - `ws_rpc_url_sepolia`: a websocket RPC URL to index contract events on Sepolia
-  (needed by the IPFS pinner).
+  (needed by the IPFS pinner and DefiLlama answerer).
 - `ws_rpc_url_gnosis`: a websocket RPC URL to index contract events on Gnosis
   (needed by the IPFS pinner).
-- `ws_rpc_url_scroll_testnet`: a websocket RPC URL to index contract events on
-  the Scroll testnet (needed by the IPFS pinner).
+- `answerer_private_key_gnosis`: a private key that the DefiLlama oracle
+  answerer will use to post transactions on Gnosis. Needless to say, the private
+  key should give access to a funded account.
+- `ws_rpc_url_sepolia`: a websocket RPC URL to index contract events on Sepolia
+  (needed by the IPFS pinner and DefiLlama answerer).
+- `answerer_private_key_sepolia`: a private key that the DefiLlama oracle
+  answerer will use to post transactions on Sepolia. Needless to say, the
+  private key should give access to a funded account.
 - `web3_storage_api_key`: a web3.storage API key to let the pinner back up data
   to Filecoin through web3.storage.
 - `pinning_proxy_jwt_secret`: a random value used to issue and check JWT tokens

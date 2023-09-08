@@ -6,19 +6,54 @@ import { NONCE_LENGTH_BYTES } from "./commons";
 
 interface InitializeDatabaseParams {
     connectionString: string;
+    client?: Client;
 }
 
 export const initializeDatabase = async ({
     connectionString,
+    client,
 }: InitializeDatabaseParams): Promise<Client> => {
-    const client = new Client({ connectionString });
-    await client.connect();
-    await client.query(
+    let newClient = client;
+    if (!newClient) {
+        newClient = new Client({ connectionString });
+        try {
+            await newClient.connect();
+        } catch (error) {
+            console.log("error connecting to database", error);
+
+            const parsedConnectionString = new URL(connectionString);
+            const { pathname, username } = parsedConnectionString;
+            const database = pathname.slice(1, pathname.length);
+
+            parsedConnectionString.pathname = "/postgres";
+            const postgresDatabaseClient = new Client({
+                connectionString: parsedConnectionString.toString(),
+            });
+            await postgresDatabaseClient.connect();
+
+            console.log(`creating database ${database}`);
+            await postgresDatabaseClient.query(
+                `CREATE DATABASE "${database}";`
+            );
+            await postgresDatabaseClient.query(
+                `GRANT ALL PRIVILEGES ON DATABASE "${database}" TO "${username}";`
+            );
+
+            newClient = new Client({ connectionString });
+            await newClient.connect();
+
+            return initializeDatabase({ connectionString, client: newClient });
+        }
+    }
+
+    console.log("creating tables if not existing");
+    await newClient.query(
         `CREATE TABLE IF NOT EXISTS nonces (address VARCHAR(42) PRIMARY KEY, value VARCHAR(${
             NONCE_LENGTH_BYTES * 2
         }))`
     );
-    return client;
+
+    return newClient;
 };
 
 interface UpdateOrInsertNonceParams {

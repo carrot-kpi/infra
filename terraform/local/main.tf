@@ -20,8 +20,9 @@ module "k8s" {
   cluster_rest_api_password       = var.cluster_rest_api_password
   base_api_domain                 = "carrot-kpi.local"
   ws_rpc_url_sepolia              = var.ws_rpc_url_sepolia
+  answerer_private_key_sepolia    = var.answerer_private_key_sepolia
   ws_rpc_url_gnosis               = var.ws_rpc_url_gnosis
-  ws_rpc_url_scroll_testnet       = var.ws_rpc_url_scroll_testnet
+  answerer_private_key_gnosis     = var.answerer_private_key_gnosis
   web3_storage_api_key            = var.web3_storage_api_key
   pinning_proxy_jwt_secret        = var.pinning_proxy_jwt_secret
   postgres_user                   = var.postgres_user

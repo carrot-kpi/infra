@@ -430,7 +430,7 @@ resource "kubernetes_deployment" "ipfs_pinner" {
       spec {
         container {
           name              = "pinner"
-          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.7.1"
+          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.7.2"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"
@@ -572,7 +572,7 @@ resource "kubernetes_deployment" "defillama_answerer" {
       spec {
         container {
           name              = "defillama-answerer"
-          image             = "luzzif/carrot-kpi-defillama-answerer:v0.2.0"
+          image             = "luzzif/carrot-kpi-defillama-answerer:v0.2.2"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"
@@ -865,7 +865,7 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
   }
   spec {
     tls {
-      hosts       = [local.ipfs_gateway_domain, local.grafana_dashboard_domain]
+      hosts       = [local.ipfs_gateway_domain]
       secret_name = "ipfs-gateway-ingress-tls"
     }
     rule {
@@ -885,29 +885,11 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
         }
       }
     }
-    rule {
-      host = local.grafana_dashboard_domain
-      http {
-        path {
-          path      = "/"
-          path_type = "Prefix"
-          backend {
-            service {
-              name = helm_release.grafana.name
-              port {
-                number = 80
-              }
-            }
-          }
-        }
-      }
-    }
   }
 
   depends_on = [
     helm_release.nginx_ingress,
     helm_release.cert_manager,
-    helm_release.grafana,
     kubectl_manifest.letsencrypt_issuer
   ]
 }
@@ -955,6 +937,50 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
   ]
 }
 
+resource "kubernetes_ingress_v1" "grafana_dashboard" {
+  wait_for_load_balancer = true
+  metadata {
+    name      = "grafana-dashboard"
+    namespace = kubernetes_namespace.api.metadata.0.name
+    annotations = {
+      "kubernetes.io/ingress.class"                       = "nginx"
+      "cert-manager.io/issuer"                            = "letsencrypt"
+      "nginx.ingress.kubernetes.io/limit-rps"             = 50
+      "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
+    }
+  }
+  spec {
+    tls {
+      hosts       = [local.grafana_dashboard_domain]
+      secret_name = "grafana-dashboard-ingress-tls"
+    }
+    rule {
+      host = local.grafana_dashboard_domain
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = helm_release.grafana.name
+              port {
+                number = 80
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    helm_release.nginx_ingress,
+    helm_release.cert_manager,
+    helm_release.grafana,
+    kubectl_manifest.letsencrypt_issuer
+  ]
+}
+
 resource "kubernetes_ingress_v1" "defillama_answerer" {
   wait_for_load_balancer = true
   metadata {
@@ -980,7 +1006,7 @@ resource "kubernetes_ingress_v1" "defillama_answerer" {
           path_type = "Prefix"
           backend {
             service {
-              name = kubernetes_service_v1.pinning_proxy.metadata.0.name
+              name = kubernetes_service_v1.defillama_answerer.metadata.0.name
               port {
                 number = local.defillama_answerer_api_port
               }

@@ -126,6 +126,27 @@ resource "digitalocean_record" "alpha" {
   value  = "cname.vercel-dns.com."
 }
 
+resource "digitalocean_record" "erc20_kpi_token_staging" {
+  domain = digitalocean_domain.main.name
+  type   = "CNAME"
+  name   = "erc20-kpi-token-template.staging"
+  value  = "cname.vercel-dns.com."
+}
+
+resource "digitalocean_record" "reality_eth_v3_oracle_staging" {
+  domain = digitalocean_domain.main.name
+  type   = "CNAME"
+  name   = "reality-eth-v3-oracle-template.staging"
+  value  = "cname.vercel-dns.com."
+}
+
+resource "digitalocean_record" "defillama_oracle_staging" {
+  domain = digitalocean_domain.main.name
+  type   = "CNAME"
+  name   = "defillama-oracle-template.staging"
+  value  = "cname.vercel-dns.com."
+}
+
 resource "digitalocean_record" "certificate_verification" {
   for_each = {
     for dvo in var.aws_static_carrot_kpi_certificate_dns_records : dvo.domain_name => {

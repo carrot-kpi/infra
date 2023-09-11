@@ -53,3 +53,11 @@ variable "ipfs_storage_volume_size" {
 variable "cluster_storage_volume_size" {
   default = "100M"
 }
+
+variable "prometheus_retention_period" {
+  default = "24h"
+}
+
+variable "prometheus_storage_volume_size" {
+  default = "100M"
+}

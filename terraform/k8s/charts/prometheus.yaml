@@ -1,0 +1,8 @@
+server:
+  persistentVolume: 
+    size: ${prometheus_storage_volume_size}
+  retention: ${prometheus_retention_period}
+alertmanager:
+  enabled: false
+  persistence:
+    size: 0M

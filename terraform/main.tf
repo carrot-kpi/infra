@@ -1,34 +1,5 @@
-terraform {
-  required_providers {
-    digitalocean = {
-      source  = "digitalocean/digitalocean"
-      version = ">= 2.4.0"
-    }
-    kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = ">= 2.9.0"
-    }
-    kubectl = {
-      source  = "gavinbunney/kubectl"
-      version = ">= 1.14.0"
-    }
-    helm = {
-      source  = "hashicorp/helm"
-      version = ">= 2.9.0"
-    }
-  }
-}
-
-provider "aws" {
-  region = "us-east-1"
-}
-
 module "aws" {
   source = "./aws"
-}
-
-provider "digitalocean" {
-  token = var.do_token
 }
 
 module "do" {
@@ -39,26 +10,6 @@ module "do" {
   base_api_domain                               = var.base_api_domain
   aws_cloudfront_distribution_domain            = module.aws.cloudfront_distribution_domain
   aws_static_carrot_kpi_certificate_dns_records = module.aws.static_carrot_kpi_certificate_dns_records
-}
-
-provider "kubernetes" {
-  host                   = module.do.k8s_cluster_endpoint
-  token                  = module.do.k8s_cluster_token
-  cluster_ca_certificate = module.do.k8s_cluster_certificate
-}
-
-provider "kubectl" {
-  host                   = module.do.k8s_cluster_endpoint
-  token                  = module.do.k8s_cluster_token
-  cluster_ca_certificate = module.do.k8s_cluster_certificate
-}
-
-provider "helm" {
-  kubernetes {
-    host                   = module.do.k8s_cluster_endpoint
-    token                  = module.do.k8s_cluster_token
-    cluster_ca_certificate = module.do.k8s_cluster_certificate
-  }
 }
 
 module "k8s" {
@@ -88,4 +39,6 @@ module "k8s" {
   loki_retention_period               = var.loki_retention_period
   grafana_storage_volume_size         = var.grafana_storage_volume_size
   loki_storage_volume_size            = var.loki_storage_volume_size
+  prometheus_retention_period         = var.prometheus_retention_period
+  prometheus_storage_volume_size      = var.prometheus_storage_volume_size
 }

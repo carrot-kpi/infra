@@ -1,15 +1,3 @@
-provider "kubernetes" {
-  config_path    = "~/.kube/config"
-  config_context = "minikube"
-}
-
-provider "helm" {
-  kubernetes {
-    config_path    = "~/.kube/config"
-    config_context = "minikube"
-  }
-}
-
 module "k8s" {
   source = "../k8s"
 
@@ -37,4 +25,6 @@ module "k8s" {
   loki_storage_volume_size            = var.loki_storage_volume_size
   loki_retention_period               = var.loki_retention_period
   grafana_storage_volume_size         = var.grafana_storage_volume_size
+  prometheus_retention_period         = var.prometheus_retention_period
+  prometheus_storage_volume_size      = var.prometheus_storage_volume_size
 }

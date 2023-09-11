@@ -81,7 +81,9 @@ following main resources are created:
 - **Loki**: a `helm_release` that installs the Loki stack with its components.
   Loki stack is used to aggregate the application logs produced by the services.
 - **Grafana**: a `helm_release` that installs Grafana. Grafana provides a
-  dashboard that can be used to visualize and query the logs aggregated by Loki.
+  dashboard that can be used to visualize and query the logs aggregated by Loki
+- **Prometheus**: a `helm_release` that installs Prometheus stack. Prometheus is
+  a systems and service monitoring system that collects logs.
 - **Cert manager**: a `helm_release` that installs Cert Manager and its custom
   resource definitions on the cluster. Cert manager helps managing SSL
   certificates for ingresses.
@@ -176,6 +178,10 @@ are:
   Loki are retained before being deleted.
 - `grafana_storage_volume_size (optional)`: self-describing, this instructs K8s
   on the size of the storage volume to assign to the grafana instance.
+- `prometheus_retention_period (optional)`: the maximum age at which logs stored
+  by Prometheus are retained before being deleted.
+- `prometheus_storage_volume_size (optional)`: self-describing, this instructs
+  K8s on the size of the storage volume to assign to the prometheus instance.
 
 The other group of variables is strictly related to IPFS and IPFS cluster's
 setup, and all of them can be generated using

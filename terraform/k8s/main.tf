@@ -616,6 +616,19 @@ resource "kubernetes_deployment" "defillama_answerer" {
   ]
 }
 
+resource "helm_release" "metrics_server" {
+  name             = "metrics-server"
+  repository       = "https://kubernetes-sigs.github.io/metrics-server/"
+  chart            = "metrics-server"
+  namespace        = "metrics-server"
+
+  values = [
+    templatefile("${path.module}/charts/metrics-server.yaml", {
+      kubelet_insecure_tls_arg = var.local ? "--kubelet-insecure-tls" : ""
+    })
+  ]
+}
+
 resource "helm_release" "promtail" {
   name       = "promtail"
   repository = "https://grafana.github.io/helm-charts"

@@ -44,3 +44,19 @@ resource "kubernetes_deployment" "ipfs_pinner" {
     kubernetes_stateful_set.ipfs_node
   ]
 }
+
+resource "kubernetes_secret" "pinner_config" {
+  metadata {
+    name      = "pinner-config"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+
+  data = {
+    "config.yaml" = templatefile("${path.module}/resources/pinner-config.yaml", {
+      web3_storage_api_key      = var.web3_storage_api_key,
+      ws_rpc_url_gnosis         = var.ws_rpc_url_gnosis,
+      ws_rpc_url_sepolia        = var.ws_rpc_url_sepolia,
+      ws_rpc_url_scroll_sepolia = var.ws_rpc_url_scroll_sepolia
+    })
+  }
+}

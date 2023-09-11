@@ -97,3 +97,15 @@ resource "kubernetes_service_v1" "postgres" {
     }
   }
 }
+
+resource "kubernetes_secret" "postgres" {
+  metadata {
+    name      = "postgres"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+
+  data = {
+    user     = var.postgres_user
+    password = var.postgres_password
+  }
+}

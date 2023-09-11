@@ -110,3 +110,65 @@ resource "kubernetes_service_v1" "pinning_proxy" {
     }
   }
 }
+
+resource "kubernetes_ingress_v1" "pinning_proxy" {
+  wait_for_load_balancer = true
+  metadata {
+    name      = "pinning-proxy"
+    namespace = kubernetes_namespace.api.metadata.0.name
+    annotations = {
+      "kubernetes.io/ingress.class"                       = "nginx"
+      "cert-manager.io/issuer"                            = "letsencrypt"
+      "nginx.ingress.kubernetes.io/limit-rps"             = 20
+      "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
+    }
+  }
+  spec {
+    tls {
+      hosts       = [local.pinning_proxy_domain]
+      secret_name = "pinning-proxy-ingress-tls"
+    }
+    rule {
+      host = local.pinning_proxy_domain
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = kubernetes_service_v1.pinning_proxy.metadata.0.name
+              port {
+                number = 2222
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    helm_release.nginx_ingress,
+    helm_release.cert_manager,
+    kubectl_manifest.letsencrypt_issuer
+  ]
+}
+
+data "kubernetes_ingress_v1" "pinning_proxy" {
+  metadata {
+    name      = kubernetes_ingress_v1.pinning_proxy.metadata.0.name
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+}
+
+resource "kubernetes_secret" "pinning_proxy" {
+  metadata {
+    name      = "pinning-proxy"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+
+  data = {
+    jwt_secret                 = var.pinning_proxy_jwt_secret
+    postgres_connection_string = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/pinning-proxy"
+  }
+}

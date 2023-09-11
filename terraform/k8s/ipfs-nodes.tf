@@ -298,3 +298,61 @@ resource "kubernetes_service_v1" "ipfs_node_1_swarm" {
     }
   }
 }
+
+resource "kubernetes_ingress_v1" "ipfs_gateway" {
+  wait_for_load_balancer = true
+  metadata {
+    name      = "ipfs-gateway"
+    namespace = kubernetes_namespace.api.metadata.0.name
+    annotations = {
+      "kubernetes.io/ingress.class"                       = "nginx"
+      "cert-manager.io/issuer"                            = "letsencrypt"
+      "nginx.ingress.kubernetes.io/limit-rps"             = 50
+      "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
+    }
+  }
+  spec {
+    tls {
+      hosts       = [local.ipfs_gateway_domain]
+      secret_name = "ipfs-gateway-ingress-tls"
+    }
+    rule {
+      host = local.ipfs_gateway_domain
+      http {
+        path {
+          path      = "/ipfs"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = kubernetes_service_v1.ipfs_node.metadata.0.name
+              port {
+                number = 8080
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    helm_release.nginx_ingress,
+    helm_release.cert_manager,
+    kubectl_manifest.letsencrypt_issuer
+  ]
+}
+
+resource "kubernetes_secret" "ipfs_node" {
+  metadata {
+    name      = "ipfs-node"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+
+  data = {
+    bootstrap_peer_private_key              = var.bootstrap_peer_private_key
+    cluster_secret                          = var.cluster_secret
+    cluster_rest_api_user                   = var.cluster_rest_api_user
+    cluster_rest_api_password               = var.cluster_rest_api_password
+    cluster_rest_api_basic_auth_credentials = "${var.cluster_rest_api_user}:${var.cluster_rest_api_password}"
+  }
+}

@@ -12,6 +12,17 @@ resource "kubernetes_namespace" "api" {
   }
 }
 
+resource "helm_release" "nginx_ingress" {
+  name       = "nginx-ingress"
+  repository = "https://kubernetes.github.io/ingress-nginx"
+  chart      = "ingress-nginx"
+  namespace  = kubernetes_namespace.api.metadata.0.name
+
+  values = [
+    file("${path.module}/charts/nginx-ingress-values.yaml")
+  ]
+}
+
 data "kubernetes_service_v1" "ipfs_node_0_swarm" {
   metadata {
     name      = kubernetes_service_v1.ipfs_node_0_swarm.metadata.0.name

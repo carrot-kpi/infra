@@ -76,3 +76,70 @@ resource "kubernetes_service_v1" "defillama_answerer" {
     }
   }
 }
+
+resource "kubernetes_ingress_v1" "defillama_answerer" {
+  wait_for_load_balancer = true
+  metadata {
+    name      = "defillama-answerer"
+    namespace = kubernetes_namespace.api.metadata.0.name
+    annotations = {
+      "kubernetes.io/ingress.class"                       = "nginx"
+      "cert-manager.io/issuer"                            = "letsencrypt"
+      "nginx.ingress.kubernetes.io/limit-rps"             = 20
+      "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
+    }
+  }
+  spec {
+    tls {
+      hosts       = [local.defillama_answerer_domain]
+      secret_name = "defillama-answerer-ingress-tls"
+    }
+    rule {
+      host = local.defillama_answerer_domain
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = kubernetes_service_v1.defillama_answerer.metadata.0.name
+              port {
+                number = local.defillama_answerer_api_port
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    helm_release.nginx_ingress,
+    helm_release.cert_manager,
+    kubectl_manifest.letsencrypt_issuer
+  ]
+}
+
+resource "kubernetes_secret" "defillama_answerer_config" {
+  metadata {
+    name      = "defillama-answerer-config"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+
+  data = {
+    "config.yaml" = templatefile("${path.module}/resources/defillama-answerer-config.yaml", {
+      postgres_connection_string  = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/defillama-answerer"
+      web3_storage_api_key        = var.web3_storage_api_key,
+      defillama_answerer_api_port = local.defillama_answerer_api_port,
+
+      ws_rpc_url_gnosis           = var.ws_rpc_url_gnosis,
+      answerer_private_key_gnosis = var.answerer_private_key_gnosis
+
+      ws_rpc_url_sepolia           = var.ws_rpc_url_sepolia,
+      answerer_private_key_sepolia = var.answerer_private_key_sepolia
+
+      ws_rpc_url_scroll_sepolia           = var.ws_rpc_url_scroll_sepolia
+      answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
+    })
+  }
+}

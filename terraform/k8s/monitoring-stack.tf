@@ -50,3 +50,47 @@ resource "helm_release" "grafana" {
     })
   ]
 }
+
+resource "kubernetes_ingress_v1" "grafana_dashboard" {
+  wait_for_load_balancer = true
+  metadata {
+    name      = "grafana-dashboard"
+    namespace = kubernetes_namespace.api.metadata.0.name
+    annotations = {
+      "kubernetes.io/ingress.class"                       = "nginx"
+      "cert-manager.io/issuer"                            = "letsencrypt"
+      "nginx.ingress.kubernetes.io/limit-rps"             = 50
+      "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
+    }
+  }
+  spec {
+    tls {
+      hosts       = [local.grafana_dashboard_domain]
+      secret_name = "grafana-dashboard-ingress-tls"
+    }
+    rule {
+      host = local.grafana_dashboard_domain
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = helm_release.grafana.name
+              port {
+                number = 80
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    helm_release.nginx_ingress,
+    helm_release.cert_manager,
+    helm_release.grafana,
+    kubectl_manifest.letsencrypt_issuer
+  ]
+}

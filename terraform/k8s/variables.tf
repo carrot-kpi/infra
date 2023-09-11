@@ -44,6 +44,10 @@ variable "grafana_storage_volume_size" {}
 
 variable "postgres_storage_volume_size" {}
 
+variable "prometheus_retention_period" {}
+
+variable "prometheus_storage_volume_size" {}
+
 variable "local" {
   type = bool
 }

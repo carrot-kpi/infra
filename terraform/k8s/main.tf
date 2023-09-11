@@ -616,18 +616,6 @@ resource "kubernetes_deployment" "defillama_answerer" {
   ]
 }
 
-resource "helm_release" "metrics_server" {
-  name             = "metrics-server"
-  repository       = "https://kubernetes-sigs.github.io/metrics-server/"
-  chart            = "metrics-server"
-  namespace        = "metrics-server"
-
-  values = [
-    templatefile("${path.module}/charts/metrics-server.yaml", {
-      kubelet_insecure_tls_arg = var.local ? "--kubelet-insecure-tls" : ""
-    })
-  ]
-}
 
 resource "helm_release" "promtail" {
   name       = "promtail"
@@ -683,10 +671,11 @@ resource "helm_release" "nginx_ingress" {
 resource "helm_release" "cert_manager" {
   count = var.local ? 0 : 1
 
-  name       = "cert-manager"
-  repository = "https://charts.jetstack.io"
-  chart      = "cert-manager"
-  namespace  = "cert-manager"
+  name             = "cert-manager"
+  repository       = "https://charts.jetstack.io"
+  chart            = "cert-manager"
+  namespace        = "cert-manager"
+  create_namespace = true
 
   set {
     name  = "installCRDs"

@@ -42,6 +42,10 @@ variable "grafana_storage_volume_size" {
   default = "100M"
 }
 
+variable "grafana_telegram_contact_point_chat_id" {}
+
+variable "grafana_telegram_contact_point_bot_token" {}
+
 variable "postgres_storage_volume_size" {
   default = "300M"
 }

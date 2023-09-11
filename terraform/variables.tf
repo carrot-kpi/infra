@@ -38,6 +38,10 @@ variable "loki_storage_volume_size" {}
 
 variable "grafana_storage_volume_size" {}
 
+variable "grafana_telegram_contact_point_chat_id" {}
+
+variable "grafana_telegram_contact_point_bot_token" {}
+
 variable "postgres_storage_volume_size" {
   default = "500M"
 }

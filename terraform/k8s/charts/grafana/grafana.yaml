@@ -127,3 +127,18 @@ alerting:
             labels:
               service: pinning-proxy
             isPaused: false
+  contactpoints.yaml:
+    apiVersion: 1
+    # use this to delete any alert rule
+    # deleteContactPoints:
+    # - orgId: 1
+    #   uid: <rule_id>
+    contactPoints:
+      - orgId: 1
+        name: Telegram Channel
+        receivers:
+          - uid: telegram-channel
+            type: telegram
+            settings:
+              chatid: "${grafana_telegram_contact_point_chat_id}"
+              bottoken: ${grafana_telegram_contact_point_bot_token}

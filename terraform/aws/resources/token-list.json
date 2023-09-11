@@ -359,24 +359,31 @@
         },
         {
             "name": "A token",
-            "address": "0x7405769BEfAc397563D976470bdb1B790d26a025",
+            "address": "0x8Ed4b3029f591362411318aEB86EF3EC1fbfe0e5",
             "symbol": "AAA",
             "decimals": 18,
-            "chainId": 534353
+            "chainId": 534351
         },
         {
             "name": "B token",
-            "address": "0xcA9b84f307c7E7825C6e9B1da732f0a7e953889D",
+            "address": "0x1776bE1f971CB0F758680aCFD2cc5121B474249E",
             "symbol": "BBB",
             "decimals": 6,
-            "chainId": 534353
+            "chainId": 534351
         },
         {
             "name": "C token",
-            "address": "0xb4F8FB8cC48A9Eb8d8E0A530C9775eD06728BaDd",
+            "address": "0xc325890958D399ee26c26D21bBeFbDA17B03a611",
             "symbol": "CCC",
             "decimals": 0,
-            "chainId": 534353
+            "chainId": 534351
+        },
+        {
+            "name": "Wrapped Ether",
+            "address": "0x5300000000000000000000000000000000000004",
+            "symbol": "WETH",
+            "decimals": 18,
+            "chainId": 534351
         },
         {
             "name": "A token",

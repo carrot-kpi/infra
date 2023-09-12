@@ -25,7 +25,7 @@ resource "digitalocean_kubernetes_cluster" "main" {
     size       = "s-1vcpu-2gb"
     auto_scale = true
     min_nodes  = 1
-    max_nodes  = 2
+    max_nodes  = 3
   }
 }
 
@@ -165,13 +165,13 @@ resource "digitalocean_record" "certificate_verification" {
 resource "digitalocean_record" "ipfs_dnsaddr_0" {
   domain = digitalocean_domain.main.name
   type   = "TXT"
-  name   = "_dnsaddr.ipfs-nodes"
+  name   = "_dnsaddr.ipfs-0"
   value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40000/ws/p2p/12D3KooWPy8d5w4sMx2Jt6xZzGr5RN8oAHoGovUNUNKax4c2HhBt"
 }
 
 resource "digitalocean_record" "ipfs_dnsaddr_1" {
   domain = digitalocean_domain.main.name
   type   = "TXT"
-  name   = "_dnsaddr.ipfs-nodes"
+  name   = "_dnsaddr.ipfs-1"
   value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40001/ws/p2p/12D3KooWMvyh55eTC7TGJUxboLsm3dnEhdZbfjs7K2Td3ivBt9ze"
 }

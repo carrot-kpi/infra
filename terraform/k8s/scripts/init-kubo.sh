@@ -9,6 +9,10 @@ fi
 
 ipfs init --profile="server"
 
+ipfs config --json Addresses.Swarm '[
+  "/ip4/0.0.0.0/tcp/4001/ws"
+]'
+
 # the peers include pinata and web3.storage, in order
 ipfs config --json Peering.Peers '[
   {
@@ -165,21 +169,17 @@ ipfs config --json Peering.Peers '[
 
 if [ "$(cat /proc/sys/kernel/hostname)" == "ipfs-node-0" ]; then
   ipfs config --json Addresses.AppendAnnounce '[
-    "/ip4/${node_0_ip}/tcp/4001",
-    "/ip4/${node_0_ip}/udp/4001/quic",
-    "/ip4/${node_0_ip}/udp/4001/quic-v1",
-    "/ip4/${node_0_ip}/udp/4001/quic-v1/webtransport"
+    "${node_0_multiaddr}"
   ]'
 else
   ipfs config --json Addresses.AppendAnnounce '[
-    "/ip4/${node_1_ip}/tcp/4001",
-    "/ip4/${node_1_ip}/udp/4001/quic",
-    "/ip4/${node_1_ip}/udp/4001/quic-v1",
-    "/ip4/${node_1_ip}/udp/4001/quic-v1/webtransport"
+    "${node_1_multiaddr}"
   ]'
 fi
 
-ipfs config --json Swarm.AddrFilters '["/ip4/10.244.0.0/ipcidr/16"]'
+ipfs config --json Swarm.AddrFilters '[]'
+ipfs config --json Addresses.NoAnnounce '[]'
+ipfs config --json Addresses.Announce '[]'
 
 chown -R ipfs /data/ipfs
 

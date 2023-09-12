@@ -161,3 +161,17 @@ resource "digitalocean_record" "certificate_verification" {
   name   = each.value.name
   value  = each.value.record
 }
+
+resource "digitalocean_record" "ipfs_dnsaddr_0" {
+  domain = digitalocean_domain.main.name
+  type   = "TXT"
+  name   = "_dnsaddr.ipfs-nodes"
+  value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40000/ws/p2p/12D3KooWPy8d5w4sMx2Jt6xZzGr5RN8oAHoGovUNUNKax4c2HhBt"
+}
+
+resource "digitalocean_record" "ipfs_dnsaddr_1" {
+  domain = digitalocean_domain.main.name
+  type   = "TXT"
+  name   = "_dnsaddr.ipfs-nodes"
+  value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40001/ws/p2p/12D3KooWMvyh55eTC7TGJUxboLsm3dnEhdZbfjs7K2Td3ivBt9ze"
+}

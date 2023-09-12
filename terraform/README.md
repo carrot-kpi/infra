@@ -178,6 +178,10 @@ are:
   Loki are retained before being deleted.
 - `grafana_storage_volume_size (optional)`: self-describing, this instructs K8s
   on the size of the storage volume to assign to the grafana instance.
+- `grafana_telegram_contact_point_chat_id`: self-describing, the chat id that
+  the telegram contact point should send the alert messages to.
+- `grafana_telegram_contact_point_bot_token`: self-describing, the telegram bot
+  token for the contact point.
 - `prometheus_retention_period (optional)`: the maximum age at which logs stored
   by Prometheus are retained before being deleted.
 - `prometheus_storage_volume_size (optional)`: self-describing, this instructs

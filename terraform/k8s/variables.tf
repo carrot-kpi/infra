@@ -42,6 +42,10 @@ variable "loki_retention_period" {}
 
 variable "grafana_storage_volume_size" {}
 
+variable "grafana_telegram_contact_point_chat_id" {}
+
+variable "grafana_telegram_contact_point_bot_token" {}
+
 variable "postgres_storage_volume_size" {}
 
 variable "prometheus_retention_period" {}

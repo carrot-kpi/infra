@@ -37,13 +37,8 @@ resource "kubernetes_stateful_set" "ipfs_node" {
           image             = "ipfs/kubo:latest"
           image_pull_policy = "IfNotPresent"
           port {
-            name           = "kubo-swarm-tcp"
+            name           = "kubo-swarm"
             protocol       = "TCP"
-            container_port = 4001
-          }
-          port {
-            name           = "kubo-swarm-udp"
-            protocol       = "UDP"
             container_port = 4001
           }
           port {
@@ -58,7 +53,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
           }
           liveness_probe {
             tcp_socket {
-              port = "kubo-swarm-tcp"
+              port = "kubo-swarm"
             }
             initial_delay_seconds = 5
             timeout_seconds       = 5
@@ -212,16 +207,10 @@ resource "kubernetes_service_v1" "ipfs_node" {
       target_port = "kubo-gateway"
     }
     port {
-      name        = "kubo-swarm-udp"
-      protocol    = "UDP"
-      port        = 4001
-      target_port = "kubo-swarm-udp"
-    }
-    port {
-      name        = "kubo-swarm-tcp"
+      name        = "kubo-swarm"
       protocol    = "TCP"
       port        = 4001
-      target_port = "kubo-swarm-tcp"
+      target_port = "kubo-swarm"
     }
     port {
       name        = "cluster-swarm"
@@ -245,27 +234,17 @@ resource "kubernetes_service_v1" "ipfs_node_0_swarm" {
   metadata {
     name      = "ipfs-node-0-swarm"
     namespace = kubernetes_namespace.api.metadata.0.name
-    annotations = {
-      "service.beta.kubernetes.io/do-loadbalancer-name" : "ipfs-node-0"
-    }
   }
   spec {
-    type = "LoadBalancer"
     selector = {
       app = "node"
       "statefulset.kubernetes.io/pod-name" : "ipfs-node-0"
     }
     port {
-      name        = "kubo-swarm-udp"
-      port        = 4001
-      protocol    = "UDP"
-      target_port = "kubo-swarm-udp"
-    }
-    port {
-      name        = "kubo-swarm-tcp"
+      name        = "kubo-swarm"
       port        = 4001
       protocol    = "TCP"
-      target_port = "kubo-swarm-tcp"
+      target_port = "kubo-swarm"
     }
   }
 }
@@ -274,27 +253,17 @@ resource "kubernetes_service_v1" "ipfs_node_1_swarm" {
   metadata {
     name      = "ipfs-node-1-swarm"
     namespace = kubernetes_namespace.api.metadata.0.name
-    annotations = {
-      "service.beta.kubernetes.io/do-loadbalancer-name" : "ipfs-node-1"
-    }
   }
   spec {
-    type = "LoadBalancer"
     selector = {
       app = "node"
       "statefulset.kubernetes.io/pod-name" : "ipfs-node-1"
     }
     port {
-      name        = "kubo-swarm-udp"
-      port        = 4001
-      protocol    = "UDP"
-      target_port = "kubo-swarm-udp"
-    }
-    port {
-      name        = "kubo-swarm-tcp"
+      name        = "kubo-swarm"
       port        = 4001
       protocol    = "TCP"
-      target_port = "kubo-swarm-tcp"
+      target_port = "kubo-swarm"
     }
   }
 }
@@ -354,5 +323,24 @@ resource "kubernetes_secret" "ipfs_node" {
     cluster_rest_api_user                   = var.cluster_rest_api_user
     cluster_rest_api_password               = var.cluster_rest_api_password
     cluster_rest_api_basic_auth_credentials = "${var.cluster_rest_api_user}:${var.cluster_rest_api_password}"
+  }
+}
+
+locals {
+  cluster_ingress_ip = data.kubernetes_ingress_v1.main.status.0.load_balancer.0.ingress.0.ip
+}
+
+resource "kubernetes_config_map" "ipfs_init_scripts" {
+  metadata {
+    name      = "ipfs-init-scripts"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+
+  data = {
+    "init-kubo.sh" = templatefile("${path.module}/scripts/init-kubo.sh", {
+      node_0_multiaddr = "/ip4/${local.cluster_ingress_ip}/tcp/40000/ws"
+      node_1_multiaddr = "/ip4/${local.cluster_ingress_ip}/tcp/40001/ws"
+    })
+    "init-cluster.sh" = file("${path.module}/scripts/init-cluster.sh")
   }
 }

@@ -19,7 +19,7 @@ resource "kubernetes_deployment" "ipfs_pinner" {
       spec {
         container {
           name              = "pinner"
-          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.7.2"
+          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.8.1"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"
@@ -53,10 +53,11 @@ resource "kubernetes_secret" "pinner_config" {
 
   data = {
     "config.yaml" = templatefile("${path.module}/resources/pinner-config.yaml", {
-      web3_storage_api_key      = var.web3_storage_api_key,
-      ws_rpc_url_gnosis         = var.ws_rpc_url_gnosis,
-      ws_rpc_url_sepolia        = var.ws_rpc_url_sepolia,
-      ws_rpc_url_scroll_sepolia = var.ws_rpc_url_scroll_sepolia
+      web3_storage_api_key       = var.web3_storage_api_key,
+      postgres_connection_string = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/ipfs-pinner",
+      ws_rpc_url_gnosis          = var.ws_rpc_url_gnosis,
+      ws_rpc_url_sepolia         = var.ws_rpc_url_sepolia,
+      ws_rpc_url_scroll_sepolia  = var.ws_rpc_url_scroll_sepolia
     })
   }
 }

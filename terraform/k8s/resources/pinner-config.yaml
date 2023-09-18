@@ -1,4 +1,5 @@
 ipfs_api_endpoint: "http://ipfs-node:9095"
+db_connection_string: "${postgres_connection_string}"
 web3_storage_api_key: "${web3_storage_api_key}" 
 chain_configs:
   # gnosis

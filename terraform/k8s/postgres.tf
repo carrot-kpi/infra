@@ -20,7 +20,7 @@ resource "kubernetes_stateful_set" "postgres" {
       spec {
         container {
           name  = "postgres"
-          image = "postgres:15-alpine"
+          image = "postgres:16-alpine"
           env {
             name = "POSTGRES_USER"
             value_from {

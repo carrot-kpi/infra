@@ -21,7 +21,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
       spec {
         init_container {
           name    = "init-kubo"
-          image   = "ipfs/kubo:latest"
+          image   = "ipfs/kubo:v0.22.0"
           command = ["sh", "/custom/init-kubo.sh"]
           volume_mount {
             name       = "init-scripts"
@@ -34,7 +34,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
         }
         container {
           name              = "kubo"
-          image             = "ipfs/kubo:latest"
+          image             = "ipfs/kubo:v0.22.0"
           image_pull_policy = "IfNotPresent"
           port {
             name           = "kubo-swarm"
@@ -70,7 +70,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
         }
         container {
           name    = "cluster"
-          image   = "ipfs/ipfs-cluster:latest"
+          image   = "ipfs/ipfs-cluster:1.0.6"
           command = ["sh", "/custom/init-cluster.sh"]
           env {
             name  = "SERVICE_NAME"

@@ -36,145 +36,6 @@
                 "x": 0,
                 "y": 0
             },
-            "id": 33,
-            "panels": [],
-            "targets": [
-                {
-                    "datasource": {
-                        "type": "loki",
-                        "uid": "loki-default"
-                    },
-                    "refId": "A"
-                }
-            ],
-            "title": "Network I/O pressure",
-            "type": "row"
-        },
-        {
-            "aliasColors": {},
-            "bars": false,
-            "dashLength": 10,
-            "dashes": false,
-            "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-            },
-            "decimals": 2,
-            "editable": true,
-            "error": false,
-            "fill": 1,
-            "fillGradient": 0,
-            "grid": {},
-            "gridPos": {
-                "h": 6,
-                "w": 24,
-                "x": 0,
-                "y": 1
-            },
-            "height": "200px",
-            "hiddenSeries": false,
-            "id": 32,
-            "legend": {
-                "alignAsTable": false,
-                "avg": true,
-                "current": true,
-                "max": false,
-                "min": false,
-                "rightSide": false,
-                "show": false,
-                "sideWidth": 200,
-                "sort": "current",
-                "sortDesc": true,
-                "total": false,
-                "values": true
-            },
-            "lines": true,
-            "linewidth": 2,
-            "links": [],
-            "nullPointMode": "connected",
-            "options": {
-                "alertThreshold": true
-            },
-            "percentage": false,
-            "pluginVersion": "10.1.0",
-            "pointradius": 5,
-            "points": false,
-            "renderer": "flot",
-            "seriesOverrides": [],
-            "spaceLength": 10,
-            "stack": false,
-            "steppedLine": false,
-            "targets": [
-                {
-                    "datasource": {
-                        "type": "prometheus",
-                        "uid": "prometheus"
-                    },
-                    "expr": "sum (rate (container_network_receive_bytes_total{kubernetes_io_hostname=~\"^$Node$\"}[1m]))",
-                    "interval": "10s",
-                    "intervalFactor": 1,
-                    "legendFormat": "Received",
-                    "metric": "network",
-                    "refId": "A",
-                    "step": 10
-                },
-                {
-                    "datasource": {
-                        "type": "prometheus",
-                        "uid": "prometheus"
-                    },
-                    "expr": "- sum (rate (container_network_transmit_bytes_total{kubernetes_io_hostname=~\"^$Node$\"}[1m]))",
-                    "interval": "10s",
-                    "intervalFactor": 1,
-                    "legendFormat": "Sent",
-                    "metric": "network",
-                    "refId": "B",
-                    "step": 10
-                }
-            ],
-            "thresholds": [],
-            "timeRegions": [],
-            "title": "Network I/O pressure",
-            "tooltip": {
-                "msResolution": false,
-                "shared": true,
-                "sort": 0,
-                "value_type": "cumulative"
-            },
-            "type": "graph",
-            "xaxis": {
-                "mode": "time",
-                "show": true,
-                "values": []
-            },
-            "yaxes": [
-                {
-                    "format": "Bps",
-                    "logBase": 1,
-                    "show": true
-                },
-                {
-                    "format": "Bps",
-                    "logBase": 1,
-                    "show": false
-                }
-            ],
-            "yaxis": {
-                "align": false
-            }
-        },
-        {
-            "collapsed": false,
-            "datasource": {
-                "type": "loki",
-                "uid": "loki-default"
-            },
-            "gridPos": {
-                "h": 1,
-                "w": 24,
-                "x": 0,
-                "y": 7
-            },
             "id": 34,
             "panels": [],
             "targets": [
@@ -237,7 +98,7 @@
                 "h": 5,
                 "w": 8,
                 "x": 0,
-                "y": 8
+                "y": 1
             },
             "id": 4,
             "links": [],
@@ -318,7 +179,7 @@
                 "h": 5,
                 "w": 8,
                 "x": 8,
-                "y": 8
+                "y": 1
             },
             "id": 6,
             "links": [],
@@ -399,7 +260,7 @@
                 "h": 5,
                 "w": 8,
                 "x": 16,
-                "y": 8
+                "y": 1
             },
             "id": 7,
             "links": [],
@@ -476,7 +337,7 @@
                 "h": 3,
                 "w": 4,
                 "x": 0,
-                "y": 13
+                "y": 6
             },
             "id": 9,
             "links": [],
@@ -553,7 +414,7 @@
                 "h": 3,
                 "w": 4,
                 "x": 4,
-                "y": 13
+                "y": 6
             },
             "id": 10,
             "links": [],
@@ -630,7 +491,7 @@
                 "h": 3,
                 "w": 4,
                 "x": 8,
-                "y": 13
+                "y": 6
             },
             "id": 11,
             "links": [],
@@ -707,7 +568,7 @@
                 "h": 3,
                 "w": 4,
                 "x": 12,
-                "y": 13
+                "y": 6
             },
             "id": 12,
             "links": [],
@@ -784,7 +645,7 @@
                 "h": 3,
                 "w": 4,
                 "x": 16,
-                "y": 13
+                "y": 6
             },
             "id": 13,
             "links": [],
@@ -861,7 +722,7 @@
                 "h": 3,
                 "w": 4,
                 "x": 20,
-                "y": 13
+                "y": 6
             },
             "id": 14,
             "links": [],
@@ -923,7 +784,7 @@
                 "h": 15,
                 "w": 24,
                 "x": 0,
-                "y": 16
+                "y": 9
             },
             "id": 44,
             "options": {
@@ -972,7 +833,7 @@
                 "h": 1,
                 "w": 24,
                 "x": 0,
-                "y": 31
+                "y": 24
             },
             "id": 35,
             "panels": [
@@ -1102,7 +963,7 @@
                 "h": 1,
                 "w": 24,
                 "x": 0,
-                "y": 32
+                "y": 25
             },
             "id": 39,
             "panels": [
@@ -1233,7 +1094,7 @@
                 "h": 1,
                 "w": 24,
                 "x": 0,
-                "y": 33
+                "y": 26
             },
             "id": 43,
             "panels": [
@@ -1283,7 +1144,8 @@
                                 "mode": "absolute",
                                 "steps": [
                                     {
-                                        "color": "green"
+                                        "color": "green",
+                                        "value": null
                                     },
                                     {
                                         "color": "red",
@@ -1299,7 +1161,7 @@
                         "h": 16,
                         "w": 24,
                         "x": 0,
-                        "y": 65
+                        "y": 34
                     },
                     "id": 16,
                     "links": [],
@@ -1375,7 +1237,7 @@
             "type": "row"
         }
     ],
-    "refresh": "30s",
+    "refresh": "",
     "schemaVersion": 38,
     "style": "dark",
     "tags": ["kubernetes"],
@@ -1408,7 +1270,7 @@
         ]
     },
     "time": {
-        "from": "now-1h",
+        "from": "now-5m",
         "to": "now"
     },
     "timepicker": {
@@ -1439,6 +1301,6 @@
     "timezone": "browser",
     "title": "Kubernetes cluster monitoring (via Prometheus)",
     "uid": "d90d41e5-b233-4525-b64c-6c11715ee886",
-    "version": 11,
+    "version": 12,
     "weekStart": ""
 }

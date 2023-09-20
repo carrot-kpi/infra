@@ -9,6 +9,10 @@ fi
 
 ipfs init --profile="server"
 
+ipfs config --json Swarm.ResourceMgr '{
+  "MaxMemory": "600MiB"
+}'
+
 ipfs config --json Addresses.Swarm '[
   "/ip4/0.0.0.0/tcp/4001/ws"
 ]'

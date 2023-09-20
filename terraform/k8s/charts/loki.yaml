@@ -25,7 +25,6 @@ loki:
     split_queries_by_interval: 15m
     max_query_parallelism: 16
     max_query_series: 5000
-    max_query_bytes_read: 2000000B
     retention_period: ${loki_retention_period}
   commonConfig:
     replication_factor: 1

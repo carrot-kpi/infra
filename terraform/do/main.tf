@@ -13,19 +13,21 @@ resource "digitalocean_vpc" "k8s" {
   ip_range = "10.128.0.0/16"
 }
 
+data "digitalocean_kubernetes_versions" "k8s_version" {
+  version_prefix = "1.26."
+}
+
 resource "digitalocean_kubernetes_cluster" "main" {
   name         = "api"
-  version      = "1.26.7-do.0"
+  version      = data.digitalocean_kubernetes_versions.k8s_version.latest_version
   region       = "nyc1"
   auto_upgrade = true
   vpc_uuid     = digitalocean_vpc.k8s.id
 
   node_pool {
-    name       = "k8s-node"
+    name       = "worker-pool"
     size       = "s-1vcpu-2gb"
-    auto_scale = true
-    min_nodes  = 1
-    max_nodes  = 3
+    node_count = 3
   }
 }
 

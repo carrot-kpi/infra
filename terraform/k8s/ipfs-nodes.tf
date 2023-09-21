@@ -190,6 +190,8 @@ resource "kubernetes_stateful_set" "ipfs_node" {
       }
     }
   }
+
+  depends_on = [kubernetes_secret.ipfs_node, kubernetes_config_map.ipfs_init_scripts]
 }
 
 resource "kubernetes_service_v1" "ipfs_node" {

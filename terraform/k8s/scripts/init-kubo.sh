@@ -7,15 +7,21 @@ if [ -f /data/ipfs/repo.lock ]; then
   rm /data/ipfs/repo.lock
 fi
 
-ipfs init --profile="server"
+ipfs init --profile=server
 
-ipfs config --json Swarm.ResourceMgr '{
-  "MaxMemory": "600MiB"
+ipfs config --json Swarm.ConnMgr '{
+  "Type": "basic",
+  "LowWater": 20,
+  "HighWater": 40,
+  "GracePeriod": "10s"
 }'
 
 ipfs config --json Addresses.Swarm '[
   "/ip4/0.0.0.0/tcp/4001/ws"
 ]'
+
+ipfs config Routing.Type 'none'
+ipfs config Swarm.DisableBandwidthMetrics 'true'
 
 # the peers include pinata and web3.storage, in order
 ipfs config --json Peering.Peers '[

@@ -25,12 +25,12 @@ datasources:
     - name: Loki
       uid: loki-default
       type: loki
-      url: http://loki:3100
+      url: http://loki.${monitoring_namespace}:3100
       isDefault: true
     - name: Prometheus
       uid: prometheus
       type: prometheus
-      url: http://prometheus-server
+      url: http://prometheus-server.${monitoring_namespace}
       isDefault: false
 alerting:
   rules.yaml:

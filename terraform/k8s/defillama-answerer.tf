@@ -116,7 +116,7 @@ resource "kubernetes_ingress_v1" "defillama_answerer" {
   depends_on = [
     helm_release.nginx_ingress,
     helm_release.cert_manager,
-    kubectl_manifest.letsencrypt_issuer
+    kubectl_manifest.letsencrypt_issuer_api
   ]
 }
 

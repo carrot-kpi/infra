@@ -47,7 +47,7 @@ resource "helm_release" "grafana" {
   name              = "grafana"
   repository        = "https://grafana.github.io/helm-charts"
   chart             = "grafana"
-  namespace         = kubernetes_namespace.api.metadata.0.name
+  namespace         = kubernetes_namespace.monitoring.metadata.0.name
   dependency_update = true
 
   values = [
@@ -64,7 +64,7 @@ resource "kubernetes_ingress_v1" "grafana_dashboard" {
   wait_for_load_balancer = true
   metadata {
     name      = "grafana-dashboard"
-    namespace = kubernetes_namespace.api.metadata.0.name
+    namespace = kubernetes_namespace.monitoring.metadata.0.name
     annotations = {
       "kubernetes.io/ingress.class"                       = "nginx"
       "cert-manager.io/issuer"                            = "letsencrypt"
@@ -100,6 +100,6 @@ resource "kubernetes_ingress_v1" "grafana_dashboard" {
     helm_release.nginx_ingress,
     helm_release.cert_manager,
     helm_release.grafana,
-    kubectl_manifest.letsencrypt_issuer
+    kubectl_manifest.letsencrypt_issuer_monitoring
   ]
 }

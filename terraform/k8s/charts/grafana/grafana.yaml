@@ -22,16 +22,16 @@ datasources:
   datasources.yaml:
     apiVersion: 1
     datasources:
-    - name: Loki
-      uid: loki-default
-      type: loki
-      url: http://loki.${monitoring_namespace}:3100
-      isDefault: true
-    - name: Prometheus
-      uid: prometheus
-      type: prometheus
-      url: http://prometheus-server.${monitoring_namespace}
-      isDefault: false
+      - name: Loki
+        uid: loki-default
+        type: loki
+        url: http://loki.${monitoring_namespace}:3100
+        isDefault: true
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        url: http://prometheus-server.${monitoring_namespace}
+        isDefault: false
 alerting:
   rules.yaml:
     # use this to delete any alert rule
@@ -78,14 +78,14 @@ alerting:
                         type: and
                       query:
                         params:
-                            - B
+                          - B
                       reducer:
                         params: []
                         type: sum
                       type: query
                   datasource:
-                      type: __expr__
-                      uid: __expr__
+                    type: __expr__
+                    uid: __expr__
                   expression: A
                   hide: false
                   intervalMs: 1000
@@ -102,20 +102,20 @@ alerting:
                   conditions:
                     - evaluator:
                         params:
-                            - 5
+                          - 5
                         type: gt
                       operator:
                         type: and
                       query:
                         params:
-                            - C
+                          - C
                       reducer:
                         params: []
                         type: last
                       type: query
                   datasource:
-                      type: __expr__
-                      uid: __expr__
+                    type: __expr__
+                    uid: __expr__
                   expression: B
                   hide: false
                   intervalMs: 1000

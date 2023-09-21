@@ -27,7 +27,26 @@ resource "digitalocean_kubernetes_cluster" "main" {
   node_pool {
     name       = "worker-pool"
     size       = "s-1vcpu-2gb"
-    node_count = 3
+    node_count = 2
+  }
+}
+
+resource "digitalocean_kubernetes_node_pool" "monitoring" {
+  cluster_id = digitalocean_kubernetes_cluster.main.id
+
+  name       = "monitoring-pool"
+  size       = "s-1vcpu-2gb"
+  node_count = 1
+  tags       = ["monitoring"]
+
+  labels = {
+    services_type = "monitoring"
+  }
+
+  taint {
+    key    = "monitoring-service"
+    value  = "true"
+    effect = "NoSchedule"
   }
 }
 

@@ -1,3 +1,7 @@
+tolerations:
+  - key: "monitoring-service"
+    value: "true"
+    effect: "NoSchedule"
 persistence:
   enabled: true
   size: ${grafana_storage_volume_size}

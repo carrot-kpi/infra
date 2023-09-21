@@ -2,6 +2,10 @@ server:
   persistentVolume: 
     size: ${prometheus_storage_volume_size}
   retention: ${prometheus_retention_period}
+  tolerations:
+    - key: "monitoring-service"
+      value: "true"
+      effect: "NoSchedule"
 alertmanager:
   enabled: false
   persistence:

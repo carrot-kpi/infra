@@ -51,11 +51,49 @@ monitoring:
     enabled: false
   lokiCanary:
     enabled: false
+    tolerations:
+      - key: "monitoring-service"
+        value: "true"
+        effect: "NoSchedule"
 singleBinary:
   replicas: 1
   persistence:
     enabled: true
     size: ${loki_storage_volume_size}
+  tolerations:
+    - key: "monitoring-service"
+      value: "true"
+      effect: "NoSchedule"
 tableManager:
   retention_period: ${loki_retention_period}
   retention_deletes_enabled: true
+  tolerations:
+    - key: "monitoring-service"
+      value: "true"
+      effect: "NoSchedule"
+enterprise:
+  tokengen:
+    tolerations:
+      - key: "monitoring-service"
+        value: "true"
+        effect: "NoSchedule"
+write:
+  tolerations:
+    - key: "monitoring-service"
+      value: "true"
+      effect: "NoSchedule"
+read:
+  tolerations:
+    - key: "monitoring-service"
+      value: "true"
+      effect: "NoSchedule"
+backend:
+  tolerations:
+    - key: "monitoring-service"
+      value: "true"
+      effect: "NoSchedule"
+gateway:
+  tolerations:
+    - key: "monitoring-service"
+      value: "true"
+      effect: "NoSchedule"

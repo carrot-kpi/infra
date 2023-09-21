@@ -1,8 +1,14 @@
+resource "kubernetes_namespace" "monitoring" {
+  metadata {
+    name = "monitoring"
+  }
+}
+
 resource "helm_release" "promtail" {
   name       = "promtail"
   repository = "https://grafana.github.io/helm-charts"
   chart      = "promtail"
-  namespace  = kubernetes_namespace.api.metadata.0.name
+  namespace  = kubernetes_namespace.monitoring.metadata.0.name
 
   values = [
     file("${path.module}/charts/promtail.yaml")
@@ -13,7 +19,7 @@ resource "helm_release" "loki" {
   name       = "loki"
   repository = "https://grafana.github.io/helm-charts"
   chart      = "loki"
-  namespace  = kubernetes_namespace.api.metadata.0.name
+  namespace  = kubernetes_namespace.monitoring.metadata.0.name
 
   values = [
     templatefile("${path.module}/charts/loki.yaml", {
@@ -23,17 +29,14 @@ resource "helm_release" "loki" {
   ]
 }
 
-resource "helm_release" "prometheus" {
-  name       = "prometheus"
-  repository = "https://prometheus-community.github.io/helm-charts"
-  chart      = "prometheus"
-  namespace  = kubernetes_namespace.api.metadata.0.name
+resource "helm_release" "metrics_server" {
+  name       = "metrics-server"
+  repository = "https://kubernetes-sigs.github.io/metrics-server"
+  chart      = "metrics-server"
+  namespace  = kubernetes_namespace.monitoring.metadata.0.name
 
   values = [
-    templatefile("${path.module}/charts/prometheus.yaml", {
-      prometheus_retention_period    = var.prometheus_retention_period
-      prometheus_storage_volume_size = var.prometheus_storage_volume_size
-    })
+    file("${path.module}/charts/metrics-server.yaml")
   ]
 }
 

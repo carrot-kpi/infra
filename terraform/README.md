@@ -32,7 +32,7 @@ bootstrap the needed infrastructure (ignore the `./local` folder for now). The
 following main resources are created:
 
 - **S3 bucket**: a `aws_s3_bucket` is created to store certain resources.
-- **S3 bucket objects**: various `aws_s3_bucket_object`s are created to store
+- **S3 bucket objects**: various `aws_s3_object`s are created to store
   static files such as the hero videos, the featured and blacklisted KPI tokens
   and the token list and token list logo. These objects are stored in the
   previously mentioned S3 bucket.

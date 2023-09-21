@@ -27,7 +27,7 @@ locals {
   token_list_logo_path = "${path.module}/resources/${local.token_list_logo_name}"
 }
 
-resource "aws_s3_bucket_object" "featured_blacklisted_tokens" {
+resource "aws_s3_object" "featured_blacklisted_tokens" {
   bucket       = aws_s3_bucket.main.id
   key          = local.featured_blacklisted_tokens_name
   source       = local.featured_blacklisted_tokens_path
@@ -35,28 +35,28 @@ resource "aws_s3_bucket_object" "featured_blacklisted_tokens" {
   etag         = filemd5(local.featured_blacklisted_tokens_path)
 }
 
-resource "aws_s3_bucket_object" "hero_video_webm" {
+resource "aws_s3_object" "hero_video_webm" {
   bucket = aws_s3_bucket.main.id
   key    = local.hero_video_webm_name
   source = local.hero_video_webm_path
   etag   = filemd5(local.hero_video_webm_path)
 }
 
-resource "aws_s3_bucket_object" "hero_video_mp4" {
+resource "aws_s3_object" "hero_video_mp4" {
   bucket = aws_s3_bucket.main.id
   key    = local.hero_video_mp4_name
   source = local.hero_video_mp4_path
   etag   = filemd5(local.hero_video_mp4_path)
 }
 
-resource "aws_s3_bucket_object" "token_list" {
+resource "aws_s3_object" "token_list" {
   bucket = aws_s3_bucket.main.id
   key    = local.token_list_name
   source = local.token_list_path
   etag   = filemd5(local.token_list_path)
 }
 
-resource "aws_s3_bucket_object" "token_list_logo" {
+resource "aws_s3_object" "token_list_logo" {
   bucket = aws_s3_bucket.main.id
   key    = local.token_list_logo_name
   source = local.token_list_logo_path

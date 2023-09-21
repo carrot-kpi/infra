@@ -810,8 +810,8 @@
                         "uid": "prometheus"
                     },
                     "disableTextWrap": false,
-                    "editorMode": "builder",
-                    "expr": "label_replace(sum by(pod) (container_memory_working_set_bytes{namespace=\"api\"}), \"pod\", \"$1\", \"pod\", \"^pod=\\\"(.*)\\\"$\")",
+                    "editorMode": "code",
+                    "expr": "label_replace(sum by(pod) (container_memory_working_set_bytes{namespace=\"api\",kubernetes_io_hostname=~\"^$Node$\"}), \"pod\", \"$1\", \"pod\", \"^pod=\\\"(.*)\\\"$\")",
                     "fullMetaSearch": false,
                     "includeNullMetadata": true,
                     "range": true,
@@ -824,7 +824,7 @@
             "type": "stat"
         },
         {
-            "collapsed": true,
+            "collapsed": false,
             "datasource": {
                 "type": "loki",
                 "uid": "loki-default"
@@ -836,111 +836,7 @@
                 "y": 24
             },
             "id": 35,
-            "panels": [
-                {
-                    "datasource": {
-                        "type": "prometheus",
-                        "uid": "prometheus"
-                    },
-                    "fieldConfig": {
-                        "defaults": {
-                            "color": {
-                                "mode": "palette-classic"
-                            },
-                            "custom": {
-                                "axisCenteredZero": false,
-                                "axisColorMode": "text",
-                                "axisLabel": "cores",
-                                "axisPlacement": "auto",
-                                "barAlignment": 0,
-                                "drawStyle": "line",
-                                "fillOpacity": 0,
-                                "gradientMode": "none",
-                                "hideFrom": {
-                                    "legend": false,
-                                    "tooltip": false,
-                                    "viz": false
-                                },
-                                "insertNulls": false,
-                                "lineInterpolation": "stepAfter",
-                                "lineWidth": 2,
-                                "pointSize": 5,
-                                "scaleDistribution": {
-                                    "type": "linear"
-                                },
-                                "showPoints": "never",
-                                "spanNulls": true,
-                                "stacking": {
-                                    "group": "A",
-                                    "mode": "none"
-                                },
-                                "thresholdsStyle": {
-                                    "mode": "off"
-                                }
-                            },
-                            "mappings": [],
-                            "thresholds": {
-                                "mode": "absolute",
-                                "steps": [
-                                    {
-                                        "color": "green"
-                                    },
-                                    {
-                                        "color": "red",
-                                        "value": 80
-                                    }
-                                ]
-                            },
-                            "unit": "none"
-                        },
-                        "overrides": []
-                    },
-                    "gridPos": {
-                        "h": 15,
-                        "w": 24,
-                        "x": 0,
-                        "y": 32
-                    },
-                    "id": 17,
-                    "links": [],
-                    "options": {
-                        "legend": {
-                            "calcs": ["mean", "lastNotNull"],
-                            "displayMode": "table",
-                            "placement": "bottom",
-                            "showLegend": true
-                        },
-                        "tooltip": {
-                            "mode": "multi",
-                            "sort": "desc"
-                        }
-                    },
-                    "pluginVersion": "10.1.0",
-                    "targets": [
-                        {
-                            "datasource": {
-                                "type": "prometheus",
-                                "uid": "prometheus"
-                            },
-                            "disableTextWrap": false,
-                            "editorMode": "builder",
-                            "expr": "sum by(pod) (rate(container_cpu_usage_seconds_total{image!=\"\", kubernetes_io_hostname=~\"^$Node$\", namespace=\"api\"}[1m]))",
-                            "fullMetaSearch": false,
-                            "includeNullMetadata": true,
-                            "interval": "10s",
-                            "intervalFactor": 1,
-                            "legendFormat": "{{ pod_name }}",
-                            "metric": "container_cpu",
-                            "range": true,
-                            "refId": "A",
-                            "step": 10,
-                            "useBackend": false
-                        }
-                    ],
-                    "title": "Pods CPU usage (1m avg)",
-                    "type": "timeseries"
-                }
-            ],
+            "panels": [],
             "targets": [
                 {
                     "datasource": {
@@ -954,7 +850,110 @@
             "type": "row"
         },
         {
-            "collapsed": true,
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "axisCenteredZero": false,
+                        "axisColorMode": "text",
+                        "axisLabel": "cores",
+                        "axisPlacement": "auto",
+                        "barAlignment": 0,
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "gradientMode": "none",
+                        "hideFrom": {
+                            "legend": false,
+                            "tooltip": false,
+                            "viz": false
+                        },
+                        "insertNulls": false,
+                        "lineInterpolation": "stepAfter",
+                        "lineWidth": 2,
+                        "pointSize": 5,
+                        "scaleDistribution": {
+                            "type": "linear"
+                        },
+                        "showPoints": "never",
+                        "spanNulls": true,
+                        "stacking": {
+                            "group": "A",
+                            "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                            "mode": "off"
+                        }
+                    },
+                    "mappings": [],
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green"
+                            },
+                            {
+                                "color": "red",
+                                "value": 80
+                            }
+                        ]
+                    },
+                    "unit": "none"
+                },
+                "overrides": []
+            },
+            "gridPos": {
+                "h": 15,
+                "w": 24,
+                "x": 0,
+                "y": 25
+            },
+            "id": 17,
+            "links": [],
+            "options": {
+                "legend": {
+                    "calcs": ["mean", "lastNotNull"],
+                    "displayMode": "table",
+                    "placement": "bottom",
+                    "showLegend": true
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "pluginVersion": "10.1.0",
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "prometheus",
+                        "uid": "prometheus"
+                    },
+                    "disableTextWrap": false,
+                    "editorMode": "builder",
+                    "expr": "sum by(pod) (rate(container_cpu_usage_seconds_total{image!=\"\", kubernetes_io_hostname=~\"^$Node$\", namespace=\"api\"}[1m]))",
+                    "fullMetaSearch": false,
+                    "includeNullMetadata": true,
+                    "interval": "10s",
+                    "intervalFactor": 1,
+                    "legendFormat": "{{ pod_name }}",
+                    "metric": "container_cpu",
+                    "range": true,
+                    "refId": "A",
+                    "step": 10,
+                    "useBackend": false
+                }
+            ],
+            "title": "Pods CPU usage (1m avg)",
+            "type": "timeseries"
+        },
+        {
+            "collapsed": false,
             "datasource": {
                 "type": "loki",
                 "uid": "loki-default"
@@ -963,115 +962,10 @@
                 "h": 1,
                 "w": 24,
                 "x": 0,
-                "y": 25
+                "y": 40
             },
             "id": 39,
-            "panels": [
-                {
-                    "datasource": {
-                        "type": "prometheus",
-                        "uid": "prometheus"
-                    },
-                    "fieldConfig": {
-                        "defaults": {
-                            "color": {
-                                "mode": "palette-classic"
-                            },
-                            "custom": {
-                                "axisCenteredZero": false,
-                                "axisColorMode": "text",
-                                "axisLabel": "",
-                                "axisPlacement": "auto",
-                                "barAlignment": 0,
-                                "drawStyle": "line",
-                                "fillOpacity": 0,
-                                "gradientMode": "none",
-                                "hideFrom": {
-                                    "legend": false,
-                                    "tooltip": false,
-                                    "viz": false
-                                },
-                                "insertNulls": false,
-                                "lineInterpolation": "stepAfter",
-                                "lineWidth": 2,
-                                "pointSize": 5,
-                                "scaleDistribution": {
-                                    "type": "linear"
-                                },
-                                "showPoints": "never",
-                                "spanNulls": true,
-                                "stacking": {
-                                    "group": "A",
-                                    "mode": "none"
-                                },
-                                "thresholdsStyle": {
-                                    "mode": "off"
-                                }
-                            },
-                            "mappings": [],
-                            "thresholds": {
-                                "mode": "absolute",
-                                "steps": [
-                                    {
-                                        "color": "green"
-                                    },
-                                    {
-                                        "color": "red",
-                                        "value": 80
-                                    }
-                                ]
-                            },
-                            "unit": "bytes"
-                        },
-                        "overrides": []
-                    },
-                    "gridPos": {
-                        "h": 16,
-                        "w": 24,
-                        "x": 0,
-                        "y": 48
-                    },
-                    "id": 25,
-                    "links": [],
-                    "options": {
-                        "legend": {
-                            "calcs": ["mean", "lastNotNull"],
-                            "displayMode": "table",
-                            "placement": "bottom",
-                            "showLegend": true,
-                            "width": 200
-                        },
-                        "tooltip": {
-                            "mode": "multi",
-                            "sort": "desc"
-                        }
-                    },
-                    "pluginVersion": "10.1.0",
-                    "targets": [
-                        {
-                            "datasource": {
-                                "type": "prometheus",
-                                "uid": "prometheus"
-                            },
-                            "disableTextWrap": false,
-                            "editorMode": "builder",
-                            "expr": "sum by(pod) (container_memory_working_set_bytes{image!=\"\", kubernetes_io_hostname=~\"^$Node$\", namespace=\"api\"})",
-                            "fullMetaSearch": false,
-                            "includeNullMetadata": true,
-                            "interval": "10s",
-                            "intervalFactor": 1,
-                            "legendFormat": "{{ pod_name }}",
-                            "metric": "container_memory_usage:sort_desc",
-                            "range": true,
-                            "refId": "A",
-                            "step": 10,
-                            "useBackend": false
-                        }
-                    ],
-                    "title": "Pods memory usage",
-                    "type": "timeseries"
-                }
-            ],
+            "panels": [],
             "targets": [
                 {
                     "datasource": {
@@ -1085,156 +979,108 @@
             "type": "row"
         },
         {
-            "collapsed": true,
             "datasource": {
-                "type": "loki",
-                "uid": "loki-default"
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "axisCenteredZero": false,
+                        "axisColorMode": "text",
+                        "axisLabel": "",
+                        "axisPlacement": "auto",
+                        "barAlignment": 0,
+                        "drawStyle": "line",
+                        "fillOpacity": 0,
+                        "gradientMode": "none",
+                        "hideFrom": {
+                            "legend": false,
+                            "tooltip": false,
+                            "viz": false
+                        },
+                        "insertNulls": false,
+                        "lineInterpolation": "stepAfter",
+                        "lineWidth": 2,
+                        "pointSize": 5,
+                        "scaleDistribution": {
+                            "type": "linear"
+                        },
+                        "showPoints": "never",
+                        "spanNulls": true,
+                        "stacking": {
+                            "group": "A",
+                            "mode": "none"
+                        },
+                        "thresholdsStyle": {
+                            "mode": "off"
+                        }
+                    },
+                    "mappings": [],
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green"
+                            },
+                            {
+                                "color": "red",
+                                "value": 80
+                            }
+                        ]
+                    },
+                    "unit": "bytes"
+                },
+                "overrides": []
             },
             "gridPos": {
-                "h": 1,
+                "h": 16,
                 "w": 24,
                 "x": 0,
-                "y": 26
+                "y": 41
             },
-            "id": 43,
-            "panels": [
+            "id": 25,
+            "links": [],
+            "options": {
+                "legend": {
+                    "calcs": ["mean", "lastNotNull"],
+                    "displayMode": "table",
+                    "placement": "bottom",
+                    "showLegend": true,
+                    "width": 200
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "pluginVersion": "10.1.0",
+            "targets": [
                 {
                     "datasource": {
                         "type": "prometheus",
                         "uid": "prometheus"
                     },
-                    "fieldConfig": {
-                        "defaults": {
-                            "color": {
-                                "mode": "palette-classic"
-                            },
-                            "custom": {
-                                "axisCenteredZero": false,
-                                "axisColorMode": "text",
-                                "axisLabel": "",
-                                "axisPlacement": "auto",
-                                "barAlignment": 0,
-                                "drawStyle": "line",
-                                "fillOpacity": 10,
-                                "gradientMode": "none",
-                                "hideFrom": {
-                                    "legend": false,
-                                    "tooltip": false,
-                                    "viz": false
-                                },
-                                "insertNulls": false,
-                                "lineInterpolation": "linear",
-                                "lineWidth": 2,
-                                "pointSize": 5,
-                                "scaleDistribution": {
-                                    "type": "linear"
-                                },
-                                "showPoints": "never",
-                                "spanNulls": true,
-                                "stacking": {
-                                    "group": "A",
-                                    "mode": "none"
-                                },
-                                "thresholdsStyle": {
-                                    "mode": "off"
-                                }
-                            },
-                            "mappings": [],
-                            "thresholds": {
-                                "mode": "absolute",
-                                "steps": [
-                                    {
-                                        "color": "green",
-                                        "value": null
-                                    },
-                                    {
-                                        "color": "red",
-                                        "value": 80
-                                    }
-                                ]
-                            },
-                            "unit": "Bps"
-                        },
-                        "overrides": []
-                    },
-                    "gridPos": {
-                        "h": 16,
-                        "w": 24,
-                        "x": 0,
-                        "y": 34
-                    },
-                    "id": 16,
-                    "links": [],
-                    "options": {
-                        "legend": {
-                            "calcs": ["mean", "lastNotNull"],
-                            "displayMode": "table",
-                            "placement": "bottom",
-                            "showLegend": true,
-                            "width": 200
-                        },
-                        "tooltip": {
-                            "mode": "multi",
-                            "sort": "desc"
-                        }
-                    },
-                    "pluginVersion": "10.1.0",
-                    "targets": [
-                        {
-                            "datasource": {
-                                "type": "prometheus",
-                                "uid": "prometheus"
-                            },
-                            "disableTextWrap": false,
-                            "editorMode": "code",
-                            "exemplar": false,
-                            "expr": "sum by(pod) (rate(container_network_receive_bytes_total{image!=\"\", kubernetes_io_hostname=~\"^$Node$\", namespace=\"api\"}[1m]))",
-                            "fullMetaSearch": false,
-                            "includeNullMetadata": true,
-                            "interval": "10s",
-                            "intervalFactor": 1,
-                            "legendFormat": "-> {{ pod }}",
-                            "metric": "network",
-                            "range": true,
-                            "refId": "A",
-                            "step": 10,
-                            "useBackend": false
-                        },
-                        {
-                            "datasource": {
-                                "type": "prometheus",
-                                "uid": "prometheus"
-                            },
-                            "disableTextWrap": false,
-                            "editorMode": "builder",
-                            "expr": "sum by(pod) (rate(container_network_transmit_bytes_total{image!=\"\", kubernetes_io_hostname=~\"^$Node$\", namespace=\"api\"}[1m]))",
-                            "fullMetaSearch": false,
-                            "includeNullMetadata": true,
-                            "interval": "10s",
-                            "intervalFactor": 1,
-                            "legendFormat": "<- {{ pod }}",
-                            "metric": "network",
-                            "range": true,
-                            "refId": "B",
-                            "step": 10,
-                            "useBackend": false
-                        }
-                    ],
-                    "title": "Pods network I/O (1m avg)",
-                    "type": "timeseries"
+                    "disableTextWrap": false,
+                    "editorMode": "builder",
+                    "expr": "sum by(pod) (container_memory_working_set_bytes{image!=\"\", kubernetes_io_hostname=~\"^$Node$\", namespace=\"api\"})",
+                    "fullMetaSearch": false,
+                    "includeNullMetadata": true,
+                    "interval": "10s",
+                    "intervalFactor": 1,
+                    "legendFormat": "{{ pod_name }}",
+                    "metric": "container_memory_usage:sort_desc",
+                    "range": true,
+                    "refId": "A",
+                    "step": 10,
+                    "useBackend": false
                 }
             ],
-            "targets": [
-                {
-                    "datasource": {
-                        "type": "loki",
-                        "uid": "loki-default"
-                    },
-                    "refId": "A"
-                }
-            ],
-            "title": "Pods network I/O",
-            "type": "row"
+            "title": "Pods memory usage",
+            "type": "timeseries"
         }
     ],
     "refresh": "",
@@ -1301,6 +1147,6 @@
     "timezone": "browser",
     "title": "Kubernetes cluster monitoring (via Prometheus)",
     "uid": "d90d41e5-b233-4525-b64c-6c11715ee886",
-    "version": 12,
+    "version": 14,
     "weekStart": ""
 }

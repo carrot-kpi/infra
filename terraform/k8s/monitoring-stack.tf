@@ -29,17 +29,6 @@ resource "helm_release" "loki" {
   ]
 }
 
-resource "helm_release" "metrics_server" {
-  name       = "metrics-server"
-  repository = "https://kubernetes-sigs.github.io/metrics-server"
-  chart      = "metrics-server"
-  namespace  = kubernetes_namespace.monitoring.metadata.0.name
-
-  values = [
-    file("${path.module}/charts/metrics-server.yaml")
-  ]
-}
-
 resource "helm_release" "prometheus" {
   name       = "prometheus"
   repository = "https://prometheus-community.github.io/helm-charts"

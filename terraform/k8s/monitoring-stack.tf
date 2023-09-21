@@ -8,7 +8,7 @@ resource "helm_release" "promtail" {
   name       = "promtail"
   repository = "https://grafana.github.io/helm-charts"
   chart      = "promtail"
-  namespace = kubernetes_namespace.monitoring.metadata.0.name
+  namespace  = kubernetes_namespace.monitoring.metadata.0.name
 
   values = [
     file("${path.module}/charts/promtail.yaml")
@@ -44,7 +44,7 @@ resource "helm_release" "grafana" {
   name              = "grafana"
   repository        = "https://grafana.github.io/helm-charts"
   chart             = "grafana"
-  namespace         = kubernetes_namespace.monitoring.metadata.0.name
+  namespace         = kubernetes_namespace.api.metadata.0.name
   dependency_update = true
 
   values = [

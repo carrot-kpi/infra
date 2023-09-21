@@ -63,6 +63,7 @@ resource "helm_release" "grafana" {
 
   values = [
     templatefile("${path.module}/charts/grafana/grafana.yaml", {
+      monitoring_namespace                     = kubernetes_namespace.monitoring.metadata.0.name
       grafana_storage_volume_size              = var.grafana_storage_volume_size
       grafana_telegram_contact_point_chat_id   = var.grafana_telegram_contact_point_chat_id
       grafana_telegram_contact_point_bot_token = var.grafana_telegram_contact_point_bot_token

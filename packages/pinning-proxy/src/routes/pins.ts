@@ -5,14 +5,12 @@ import type { ServerRoute } from "@hapi/hapi";
 
 interface GetPinsRouteParams {
     ipfsClusterBaseURL: string;
-    ipfsClusterUser: string;
-    ipfsClusterPassword: string;
+    ipfsClusterCredentials: string;
 }
 
 export const getPinsRoute = ({
     ipfsClusterBaseURL,
-    ipfsClusterUser,
-    ipfsClusterPassword,
+    ipfsClusterCredentials,
 }: GetPinsRouteParams): ServerRoute => {
     return {
         method: "POST",
@@ -68,8 +66,7 @@ export const getPinsRoute = ({
             try {
                 authToken = await getIPFSClusterAuthToken({
                     ipfsClusterBaseURL,
-                    user: ipfsClusterUser,
-                    password: ipfsClusterPassword,
+                    credentials: ipfsClusterCredentials,
                 });
             } catch (error) {
                 request.logger.error(

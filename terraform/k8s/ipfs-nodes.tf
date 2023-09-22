@@ -22,9 +22,9 @@ resource "kubernetes_stateful_set" "ipfs_node" {
         init_container {
           name    = "init-kubo"
           image   = "ipfs/kubo:v0.22.0"
-          command = ["sh", "/custom/init-kubo.sh"]
+          command = ["sh", "/custom/init.sh"]
           volume_mount {
-            name       = "init-scripts"
+            name       = "kubo-init-scripts"
             mount_path = "/custom"
           }
           volume_mount {
@@ -63,43 +63,17 @@ resource "kubernetes_stateful_set" "ipfs_node" {
             name       = "ipfs-storage"
             mount_path = "/data/ipfs"
           }
-          volume_mount {
-            name       = "init-scripts"
-            mount_path = "/custom"
-          }
         }
         container {
           name    = "cluster"
           image   = "ipfs/ipfs-cluster:1.0.6"
-          command = ["sh", "/custom/init-cluster.sh"]
-          env {
-            name  = "SERVICE_NAME"
-            value = kubernetes_service_v1.ipfs_node.metadata.0.name
-          }
-          env {
-            name = "BOOTSTRAP_PEER_PRIVATE_KEY"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.ipfs_node.metadata.0.name
-                key  = "bootstrap_peer_private_key"
-              }
-            }
-          }
-          env {
-            name = "CLUSTER_SECRET"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.ipfs_node.metadata.0.name
-                key  = "cluster_secret"
-              }
-            }
-          }
+          command = ["sh", "/custom/init.sh"]
           env {
             name = "CLUSTER_RESTAPI_BASICAUTHCREDENTIALS"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.ipfs_node.metadata.0.name
-                key  = "cluster_rest_api_basic_auth_credentials"
+                key  = "ipfs_cluster_rest_api_basic_auth_credentials"
               }
             }
           }
@@ -114,10 +88,6 @@ resource "kubernetes_stateful_set" "ipfs_node" {
           env {
             name  = "CLUSTER_RESTAPI_HTTPLISTENMULTIADDRESS"
             value = "/ip4/0.0.0.0/tcp/9094"
-          }
-          env {
-            name  = "BOOTSTRAP_PEER_ID"
-            value = var.bootstrap_peer_id
           }
           port {
             name           = "cluster-rest"
@@ -147,14 +117,20 @@ resource "kubernetes_stateful_set" "ipfs_node" {
             mount_path = "/data/ipfs-cluster"
           }
           volume_mount {
-            name       = "init-scripts"
+            name       = "ipfs-cluster-init-scripts"
             mount_path = "/custom"
           }
         }
         volume {
-          name = "init-scripts"
-          config_map {
-            name = "ipfs-init-scripts"
+          name = "kubo-init-scripts"
+          secret {
+            secret_name = "kubo-init-scripts"
+          }
+        }
+        volume {
+          name = "ipfs-cluster-init-scripts"
+          secret {
+            secret_name = "ipfs-cluster-init-scripts"
           }
         }
       }
@@ -169,7 +145,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
         access_modes       = ["ReadWriteOnce"]
         resources {
           requests = {
-            storage = var.cluster_storage_volume_size
+            storage = var.ipfs_cluster_storage_volume_size
           }
         }
       }
@@ -191,7 +167,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
     }
   }
 
-  depends_on = [kubernetes_secret.ipfs_node, kubernetes_config_map.ipfs_init_scripts]
+  depends_on = [kubernetes_secret.ipfs_node, kubernetes_secret.kubo_init_scripts, kubernetes_secret.ipfs_cluster_init_scripts]
 }
 
 resource "kubernetes_service_v1" "ipfs_node" {
@@ -247,6 +223,12 @@ resource "kubernetes_service_v1" "ipfs_node_0_swarm" {
       port        = 4001
       protocol    = "TCP"
       target_port = "kubo-swarm"
+    }
+    port {
+      name        = "cluster-swarm"
+      port        = 9096
+      protocol    = "TCP"
+      target_port = 9096
     }
   }
 }
@@ -320,11 +302,7 @@ resource "kubernetes_secret" "ipfs_node" {
   }
 
   data = {
-    bootstrap_peer_private_key              = var.bootstrap_peer_private_key
-    cluster_secret                          = var.cluster_secret
-    cluster_rest_api_user                   = var.cluster_rest_api_user
-    cluster_rest_api_password               = var.cluster_rest_api_password
-    cluster_rest_api_basic_auth_credentials = "${var.cluster_rest_api_user}:${var.cluster_rest_api_password}"
+    ipfs_cluster_rest_api_basic_auth_credentials = var.ipfs_cluster_rest_api_basic_auth_credentials
   }
 }
 
@@ -332,17 +310,36 @@ locals {
   cluster_ingress_ip = data.kubernetes_ingress_v1.main.status.0.load_balancer.0.ingress.0.ip
 }
 
-resource "kubernetes_config_map" "ipfs_init_scripts" {
+resource "kubernetes_secret" "kubo_init_scripts" {
   metadata {
-    name      = "ipfs-init-scripts"
+    name      = "kubo-init-scripts"
     namespace = kubernetes_namespace.api.metadata.0.name
   }
 
   data = {
-    "init-kubo.sh" = templatefile("${path.module}/scripts/init-kubo.sh", {
-      node_0_multiaddr = "/ip4/${local.cluster_ingress_ip}/tcp/40000/ws"
-      node_1_multiaddr = "/ip4/${local.cluster_ingress_ip}/tcp/40001/ws"
+    "init.sh" = templatefile("${path.module}/scripts/init-kubo.sh", {
+      ipfs_node_0_peer_id          = var.ipfs_node_0_peer_id
+      ipfs_node_0_peer_private_key = var.ipfs_node_0_peer_private_key
+      node_0_multiaddr             = "/ip4/${local.cluster_ingress_ip}/tcp/40000/ws"
+
+      ipfs_node_1_peer_id          = var.ipfs_node_1_peer_id
+      ipfs_node_1_peer_private_key = var.ipfs_node_1_peer_private_key
+      node_1_multiaddr             = "/ip4/${local.cluster_ingress_ip}/tcp/40001/ws"
     })
-    "init-cluster.sh" = file("${path.module}/scripts/init-cluster.sh")
+  }
+}
+
+resource "kubernetes_secret" "ipfs_cluster_init_scripts" {
+  metadata {
+    name      = "ipfs-cluster-init-scripts"
+    namespace = kubernetes_namespace.api.metadata.0.name
+  }
+
+  data = {
+    "init.sh" = templatefile("${path.module}/scripts/init-cluster.sh", {
+      secret                     = var.ipfs_cluster_secret
+      bootstrap_peer_id          = var.ipfs_cluster_bootstrap_peer_id
+      bootstrap_peer_private_key = var.ipfs_cluster_bootstrap_peer_private_key
+    })
   }
 }

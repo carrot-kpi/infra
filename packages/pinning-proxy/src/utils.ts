@@ -12,19 +12,17 @@ export const requireEnv = ({ name, value }: RequireEnvParams): string => {
 
 interface GetIPFSClusterAuthTokenParams {
     ipfsClusterBaseURL: string;
-    user: string;
-    password: string;
+    credentials: string;
 }
 
 export const getIPFSClusterAuthToken = async ({
     ipfsClusterBaseURL,
-    user,
-    password,
+    credentials,
 }: GetIPFSClusterAuthTokenParams): Promise<string> => {
     const response = await fetch(new URL("/token", ipfsClusterBaseURL), {
         method: "POST",
         headers: {
-            Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString(
+            Authorization: `Basic ${Buffer.from(credentials).toString(
                 "base64"
             )}`,
         },

@@ -187,12 +187,12 @@ resource "digitalocean_record" "ipfs_dnsaddr_0" {
   domain = digitalocean_domain.main.name
   type   = "TXT"
   name   = "_dnsaddr.ipfs-0"
-  value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40000/ws/p2p/12D3KooWPy8d5w4sMx2Jt6xZzGr5RN8oAHoGovUNUNKax4c2HhBt"
+  value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40000/ws/p2p/${var.ipfs_node_0_peer_id}"
 }
 
 resource "digitalocean_record" "ipfs_dnsaddr_1" {
   domain = digitalocean_domain.main.name
   type   = "TXT"
   name   = "_dnsaddr.ipfs-1"
-  value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40001/ws/p2p/12D3KooWMvyh55eTC7TGJUxboLsm3dnEhdZbfjs7K2Td3ivBt9ze"
+  value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40001/ws/p2p/${var.ipfs_node_1_peer_id}"
 }

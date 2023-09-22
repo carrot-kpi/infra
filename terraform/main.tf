@@ -5,11 +5,20 @@ module "aws" {
 module "do" {
   source = "./do"
 
-  do_token                                      = var.do_token
-  cluster_ingress_ip                            = module.k8s.cluster_ingress_ip
-  base_api_domain                               = var.base_api_domain
+  // aws
   aws_cloudfront_distribution_domain            = module.aws.cloudfront_distribution_domain
   aws_static_carrot_kpi_certificate_dns_records = module.aws.static_carrot_kpi_certificate_dns_records
+
+  // do
+  do_token = var.do_token
+
+  // ipfs
+  ipfs_node_0_peer_id = var.ipfs_node_0_peer_id
+  ipfs_node_1_peer_id = var.ipfs_node_1_peer_id
+
+  // misc
+  cluster_ingress_ip = module.k8s.cluster_ingress_ip
+  base_api_domain    = var.base_api_domain
 }
 
 module "k8s" {

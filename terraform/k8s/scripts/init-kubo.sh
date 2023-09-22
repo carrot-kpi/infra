@@ -20,7 +20,7 @@ ipfs config --json Addresses.Swarm '[
   "/ip4/0.0.0.0/tcp/4001/ws"
 ]'
 
-ipfs config Routing.Type 'none'
+ipfs config Routing.Type 'dhtclient'
 ipfs config Swarm.DisableBandwidthMetrics 'true'
 
 # the peers include pinata and web3.storage, in order

@@ -4,7 +4,7 @@ variable "ipfs_cluster_bootstrap_peer_private_key" {}
 variable "ipfs_cluster_secret" {}
 variable "ipfs_cluster_rest_api_basic_auth_credentials" {}
 variable "ipfs_cluster_storage_volume_size" {
-  default = "3Gi"
+  default = "500M"
 }
 
 // ipfs 
@@ -13,7 +13,7 @@ variable "ipfs_node_0_peer_private_key" {}
 variable "ipfs_node_1_peer_id" {}
 variable "ipfs_node_1_peer_private_key" {}
 variable "ipfs_storage_volume_size" {
-  default = "10Gi"
+  default = "1Gi"
 }
 
 // postgres
@@ -41,7 +41,7 @@ variable "prometheus_retention_period" {
   default = "7d"
 }
 variable "prometheus_storage_volume_size" {
-  default = "1Gi"
+  default = "100M"
 }
 
 // ws rpcs

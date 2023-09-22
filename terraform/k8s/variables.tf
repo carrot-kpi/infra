@@ -3,14 +3,10 @@ variable "ipfs_cluster_bootstrap_peer_id" {}
 variable "ipfs_cluster_bootstrap_peer_private_key" {}
 variable "ipfs_cluster_secret" {}
 variable "ipfs_cluster_rest_api_basic_auth_credentials" {}
-variable "ipfs_cluster_storage_volume_size" {
-  default = "3Gi"
-}
+variable "ipfs_cluster_storage_volume_size" {}
 
 // ipfs shared
-variable "ipfs_storage_volume_size" {
-  default = "10Gi"
-}
+variable "ipfs_storage_volume_size" {}
 
 // ipfs node 0
 variable "ipfs_node_0_peer_id" {}
@@ -23,9 +19,7 @@ variable "ipfs_node_1_peer_private_key" {}
 // postgres
 variable "postgres_user" {}
 variable "postgres_password" {}
-variable "postgres_storage_volume_size" {
-  default = "500M"
-}
+variable "postgres_storage_volume_size" {}
 
 // grafana
 variable "grafana_storage_volume_size" {}
@@ -37,13 +31,8 @@ variable "loki_retention_period" {}
 variable "loki_storage_volume_size" {}
 
 // prometheus
-variable "prometheus_retention_period" {
-  default = "7d"
-}
-
-variable "prometheus_storage_volume_size" {
-  default = "1Gi"
-}
+variable "prometheus_retention_period" {}
+variable "prometheus_storage_volume_size" {}
 
 // ws rpcs
 variable "ws_rpc_url_sepolia" {}

@@ -178,10 +178,18 @@ ipfs config --json Peering.Peers '[
 ]'
 
 if [ "$(cat /proc/sys/kernel/hostname)" == "ipfs-node-0" ]; then
+  ipfs config Identity '{
+    "PeerID": "${ipfs_node_0_peer_id}",
+    "PrivKey": "${ipfs_node_0_peer_private_key}"
+  }'
   ipfs config --json Addresses.AppendAnnounce '[
     "${node_0_multiaddr}"
   ]'
 else
+  ipfs config Identity '{
+    "PeerID": "${ipfs_node_1_peer_id}",
+    "PrivKey": "${ipfs_node_1_peer_private_key}"
+  }'
   ipfs config --json Addresses.AppendAnnounce '[
     "${node_1_multiaddr}"
   ]'

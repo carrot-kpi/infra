@@ -52,20 +52,11 @@ resource "kubernetes_deployment" "pinning_proxy" {
             value = "http://ipfs-node:9094"
           }
           env {
-            name = "IPFS_CLUSTER_AUTH_USER"
+            name = "IPFS_CLUSTER_AUTH_CREDENTIALS"
             value_from {
               secret_key_ref {
                 name = kubernetes_secret.ipfs_node.metadata.0.name
-                key  = "cluster_rest_api_user"
-              }
-            }
-          }
-          env {
-            name = "IPFS_CLUSTER_AUTH_PASSWORD"
-            value_from {
-              secret_key_ref {
-                name = kubernetes_secret.ipfs_node.metadata.0.name
-                key  = "cluster_rest_api_password"
+                key  = "ipfs_cluster_rest_api_basic_auth_credentials"
               }
             }
           }

@@ -15,32 +15,56 @@ module "do" {
 module "k8s" {
   source = "./k8s"
 
-  bootstrap_peer_id                        = var.bootstrap_peer_id
-  bootstrap_peer_private_key               = var.bootstrap_peer_private_key
-  cluster_secret                           = var.cluster_secret
-  cluster_rest_api_user                    = var.cluster_rest_api_user
-  cluster_rest_api_password                = var.cluster_rest_api_password
-  base_api_domain                          = var.base_api_domain
-  ws_rpc_url_sepolia                       = var.ws_rpc_url_sepolia
-  answerer_private_key_sepolia             = var.answerer_private_key_sepolia
-  ws_rpc_url_gnosis                        = var.ws_rpc_url_gnosis
-  answerer_private_key_gnosis              = var.answerer_private_key_gnosis
-  ws_rpc_url_scroll_sepolia                = var.ws_rpc_url_scroll_sepolia
-  answerer_private_key_scroll_sepolia      = var.answerer_private_key_scroll_sepolia
-  web3_storage_api_key                     = var.web3_storage_api_key
-  pinning_proxy_jwt_secret                 = var.pinning_proxy_jwt_secret
-  postgres_user                            = var.postgres_user
-  postgres_password                        = var.postgres_password
-  local                                    = false
-  postgres_storage_volume_size             = var.postgres_storage_volume_size
-  ipfs_storage_volume_size                 = var.ipfs_storage_volume_size
-  cluster_storage_volume_size              = var.cluster_storage_volume_size
-  persistent_volume_storage_class          = "do-block-storage-retain"
-  loki_retention_period                    = var.loki_retention_period
-  grafana_storage_volume_size              = var.grafana_storage_volume_size
+  // constants
+  persistent_volume_storage_class = "do-block-storage-retain"
+  local                           = false
+
+  // ipfs cluster
+  ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id
+  ipfs_cluster_bootstrap_peer_private_key      = var.ipfs_cluster_bootstrap_peer_private_key
+  ipfs_cluster_secret                          = var.ipfs_cluster_secret
+  ipfs_cluster_rest_api_basic_auth_credentials = var.ipfs_cluster_rest_api_basic_auth_credentials
+  ipfs_cluster_storage_volume_size             = var.ipfs_cluster_storage_volume_size
+
+  // ipfs
+  ipfs_storage_volume_size     = var.ipfs_storage_volume_size
+  ipfs_node_0_peer_id          = var.ipfs_node_0_peer_id
+  ipfs_node_0_peer_private_key = var.ipfs_node_0_peer_private_key
+  ipfs_node_1_peer_id          = var.ipfs_node_1_peer_id
+  ipfs_node_1_peer_private_key = var.ipfs_node_1_peer_private_key
+
+  // postgres
+  postgres_user                = var.postgres_user
+  postgres_password            = var.postgres_password
+  postgres_storage_volume_size = var.postgres_storage_volume_size
+
+  // grafana
   grafana_telegram_contact_point_chat_id   = var.grafana_telegram_contact_point_chat_id
   grafana_telegram_contact_point_bot_token = var.grafana_telegram_contact_point_bot_token
-  loki_storage_volume_size                 = var.loki_storage_volume_size
-  prometheus_retention_period              = var.prometheus_retention_period
-  prometheus_storage_volume_size           = var.prometheus_storage_volume_size
+  grafana_storage_volume_size              = var.grafana_storage_volume_size
+
+  // loki
+  loki_retention_period    = var.loki_retention_period
+  loki_storage_volume_size = var.loki_storage_volume_size
+
+  // prometheus
+  prometheus_retention_period    = var.prometheus_retention_period
+  prometheus_storage_volume_size = var.prometheus_storage_volume_size
+
+  // ws rpcs
+  ws_rpc_url_sepolia        = var.ws_rpc_url_sepolia
+  ws_rpc_url_gnosis         = var.ws_rpc_url_gnosis
+  ws_rpc_url_scroll_sepolia = var.ws_rpc_url_scroll_sepolia
+
+  // defillama answerer
+  answerer_private_key_sepolia        = var.answerer_private_key_sepolia
+  answerer_private_key_gnosis         = var.answerer_private_key_gnosis
+  answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
+
+  // pinning proxy
+  pinning_proxy_jwt_secret = var.pinning_proxy_jwt_secret
+
+  // misc
+  web3_storage_api_key = var.web3_storage_api_key
+  base_api_domain      = var.base_api_domain
 }

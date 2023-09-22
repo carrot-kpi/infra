@@ -20,6 +20,7 @@ ipfs config --json Addresses.Swarm '[
   "/ip4/0.0.0.0/tcp/4001/ws"
 ]'
 
+ipfs config Addresses.Gateway '/ip4/0.0.0.0/tcp/8080'
 ipfs config Routing.Type 'dhtclient'
 ipfs config Swarm.DisableBandwidthMetrics 'true'
 

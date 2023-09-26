@@ -1,3 +1,8 @@
+locals {
+  defillama_answerer_domain   = "defillama-answerer.${var.base_api_domain}"
+  defillama_answerer_api_port = 2223
+}
+
 resource "kubernetes_deployment" "defillama_answerer" {
   metadata {
     name      = "defillama-answerer"

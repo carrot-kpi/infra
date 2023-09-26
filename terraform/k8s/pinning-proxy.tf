@@ -1,3 +1,7 @@
+locals {
+  pinning_proxy_domain = "pinning-proxy.${var.base_api_domain}"
+}
+
 resource "kubernetes_deployment" "pinning_proxy" {
   metadata {
     name      = "pinning-proxy"
@@ -55,7 +59,7 @@ resource "kubernetes_deployment" "pinning_proxy" {
             name = "IPFS_CLUSTER_AUTH_CREDENTIALS"
             value_from {
               secret_key_ref {
-                name = kubernetes_secret.ipfs_node.metadata.0.name
+                name = kubernetes_secret.ipfs_cluster.metadata.0.name
                 key  = "ipfs_cluster_rest_api_basic_auth_credentials"
               }
             }

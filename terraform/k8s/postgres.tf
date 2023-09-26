@@ -1,3 +1,8 @@
+locals {
+  postgres_replicas_amount     = 1
+  postgres_storage_volume_name = "postgres-storage"
+}
+
 resource "kubernetes_stateful_set" "postgres" {
   metadata {
     name      = "postgres"
@@ -10,7 +15,7 @@ resource "kubernetes_stateful_set" "postgres" {
         app = "postgres"
       }
     }
-    replicas = 1
+    replicas = local.postgres_replicas_amount
     template {
       metadata {
         labels = {
@@ -57,7 +62,7 @@ resource "kubernetes_stateful_set" "postgres" {
             period_seconds        = 10
           }
           volume_mount {
-            name       = "storage"
+            name       = local.postgres_storage_volume_name
             mount_path = "/var/lib/postgresql/data"
           }
         }
@@ -65,7 +70,7 @@ resource "kubernetes_stateful_set" "postgres" {
     }
     volume_claim_template {
       metadata {
-        name      = "storage"
+        name      = local.postgres_storage_volume_name
         namespace = kubernetes_namespace.api.metadata.0.name
       }
       spec {

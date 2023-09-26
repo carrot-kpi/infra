@@ -1,3 +1,16 @@
+locals {
+  cluster_ingress_ip = data.kubernetes_ingress_v1.main.status.0.load_balancer.0.ingress.0.ip
+
+  ipfs_cluster_replicas_amount = 2
+
+  kubo_init_scripts_volume_name         = "kubo-init-scripts"
+  ipfs_cluster_init_scripts_volume_name = "ipfs-cluster-init-scripts"
+
+  kubo_storage_volume_name         = "kubo-storage"
+  ipfs_cluster_storage_volume_name = "ipfs-cluster-storage"
+
+  ipfs_gateway_domain = "gateway.${var.base_api_domain}"
+}
 
 resource "kubernetes_stateful_set" "ipfs_node" {
   metadata {
@@ -11,7 +24,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
         app = "node"
       }
     }
-    replicas = 2
+    replicas = local.ipfs_cluster_replicas_amount
     template {
       metadata {
         labels = {
@@ -24,11 +37,11 @@ resource "kubernetes_stateful_set" "ipfs_node" {
           image   = "ipfs/kubo:v0.22.0"
           command = ["sh", "/custom/init.sh"]
           volume_mount {
-            name       = "kubo-init-scripts"
+            name       = local.kubo_init_scripts_volume_name
             mount_path = "/custom"
           }
           volume_mount {
-            name       = "ipfs-storage"
+            name       = local.kubo_storage_volume_name
             mount_path = "/data/ipfs"
           }
         }
@@ -60,7 +73,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
             period_seconds        = 15
           }
           volume_mount {
-            name       = "ipfs-storage"
+            name       = local.kubo_storage_volume_name
             mount_path = "/data/ipfs"
           }
         }
@@ -72,7 +85,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
             name = "CLUSTER_RESTAPI_BASICAUTHCREDENTIALS"
             value_from {
               secret_key_ref {
-                name = kubernetes_secret.ipfs_node.metadata.0.name
+                name = kubernetes_secret.ipfs_cluster.metadata.0.name
                 key  = "ipfs_cluster_rest_api_basic_auth_credentials"
               }
             }
@@ -113,31 +126,31 @@ resource "kubernetes_stateful_set" "ipfs_node" {
             period_seconds        = 10
           }
           volume_mount {
-            name       = "cluster-storage"
+            name       = local.ipfs_cluster_storage_volume_name
             mount_path = "/data/ipfs-cluster"
           }
           volume_mount {
-            name       = "ipfs-cluster-init-scripts"
+            name       = local.ipfs_cluster_init_scripts_volume_name
             mount_path = "/custom"
           }
         }
         volume {
-          name = "kubo-init-scripts"
+          name = local.kubo_init_scripts_volume_name
           secret {
-            secret_name = "kubo-init-scripts"
+            secret_name = kubernetes_secret.kubo_init_scripts.metadata.0.name
           }
         }
         volume {
-          name = "ipfs-cluster-init-scripts"
+          name = local.ipfs_cluster_init_scripts_volume_name
           secret {
-            secret_name = "ipfs-cluster-init-scripts"
+            secret_name = kubernetes_secret.ipfs_cluster_init_scripts.metadata.0.name
           }
         }
       }
     }
     volume_claim_template {
       metadata {
-        name      = "cluster-storage"
+        name      = local.ipfs_cluster_storage_volume_name
         namespace = kubernetes_namespace.api.metadata.0.name
       }
       spec {
@@ -152,7 +165,7 @@ resource "kubernetes_stateful_set" "ipfs_node" {
     }
     volume_claim_template {
       metadata {
-        name      = "ipfs-storage"
+        name      = local.kubo_storage_volume_name
         namespace = kubernetes_namespace.api.metadata.0.name
       }
       spec {
@@ -167,10 +180,10 @@ resource "kubernetes_stateful_set" "ipfs_node" {
     }
   }
 
-  depends_on = [kubernetes_secret.ipfs_node, kubernetes_secret.kubo_init_scripts, kubernetes_secret.ipfs_cluster_init_scripts]
+  depends_on = [kubernetes_secret.ipfs_cluster, kubernetes_secret.kubo_init_scripts, kubernetes_secret.ipfs_cluster_init_scripts]
 }
 
-resource "kubernetes_service_v1" "ipfs_node" {
+resource "kubernetes_service_v1" "ipfs_cluster" {
   metadata {
     name      = "ipfs-node"
     namespace = kubernetes_namespace.api.metadata.0.name
@@ -277,7 +290,7 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
           path_type = "Prefix"
           backend {
             service {
-              name = kubernetes_service_v1.ipfs_node.metadata.0.name
+              name = kubernetes_service_v1.ipfs_cluster.metadata.0.name
               port {
                 number = 8080
               }
@@ -295,19 +308,15 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
   ]
 }
 
-resource "kubernetes_secret" "ipfs_node" {
+resource "kubernetes_secret" "ipfs_cluster" {
   metadata {
-    name      = "ipfs-node"
+    name      = "ipfs-cluster"
     namespace = kubernetes_namespace.api.metadata.0.name
   }
 
   data = {
     ipfs_cluster_rest_api_basic_auth_credentials = var.ipfs_cluster_rest_api_basic_auth_credentials
   }
-}
-
-locals {
-  cluster_ingress_ip = data.kubernetes_ingress_v1.main.status.0.load_balancer.0.ingress.0.ip
 }
 
 resource "kubernetes_secret" "kubo_init_scripts" {

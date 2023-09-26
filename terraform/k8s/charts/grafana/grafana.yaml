@@ -5,6 +5,8 @@ tolerations:
 persistence:
   enabled: true
   size: ${grafana_storage_volume_size}
+  annotations:
+    name: ${grafana_storage_volume_name}
 readinessProbe:
   httpGet:
     path: /api/health

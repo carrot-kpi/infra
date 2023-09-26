@@ -38,3 +38,4 @@ schedules:
       excludedNamespaceScopedResources:
         - monitoring/prometheus
       useOwnerReferencesInBackup: true
+      ttl: "48h"

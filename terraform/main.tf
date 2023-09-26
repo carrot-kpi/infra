@@ -5,13 +5,6 @@ module "aws" {
 module "do" {
   source = "./do"
 
-  // aws
-  aws_cloudfront_distribution_domain            = module.aws.cloudfront_distribution_domain
-  aws_static_carrot_kpi_certificate_dns_records = module.aws.static_carrot_kpi_certificate_dns_records
-
-  // do
-  do_token = var.do_token
-
   // ipfs
   ipfs_node_0_peer_id = var.ipfs_node_0_peer_id
   ipfs_node_1_peer_id = var.ipfs_node_1_peer_id
@@ -25,8 +18,13 @@ module "k8s" {
   source = "./k8s"
 
   // constants
-  persistent_volume_storage_class = "do-block-storage-retain"
+  persistent_volume_storage_class = "do-block-storage"
   local                           = false
+
+  // do
+  do_token             = var.do_token
+  do_spaces_access_id  = var.do_spaces_access_id
+  do_spaces_secret_key = var.do_spaces_secret_key
 
   // ipfs cluster
   ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id
@@ -59,6 +57,9 @@ module "k8s" {
   // prometheus
   prometheus_retention_period    = var.prometheus_retention_period
   prometheus_storage_volume_size = var.prometheus_storage_volume_size
+
+  // velero
+  velero_digitalocean_backups_bucket = module.do.backups_bucket
 
   // ws rpcs
   ws_rpc_url_sepolia        = var.ws_rpc_url_sepolia

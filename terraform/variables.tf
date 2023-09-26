@@ -1,3 +1,8 @@
+// do
+variable "do_token" {}
+variable "do_spaces_access_id" {}
+variable "do_spaces_secret_key" {}
+
 // ipfs cluster
 variable "ipfs_cluster_bootstrap_peer_id" {}
 variable "ipfs_cluster_bootstrap_peer_private_key" {}
@@ -58,6 +63,5 @@ variable "answerer_private_key_scroll_sepolia" {}
 variable "pinning_proxy_jwt_secret" {}
 
 // misc
-variable "do_token" {}
 variable "web3_storage_api_key" {}
 variable "base_api_domain" {}

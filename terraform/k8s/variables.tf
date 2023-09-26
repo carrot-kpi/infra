@@ -1,3 +1,8 @@
+// do
+variable "do_token" {}
+variable "do_spaces_access_id" {}
+variable "do_spaces_secret_key" {}
+
 // ipfs cluster
 variable "ipfs_cluster_bootstrap_peer_id" {}
 variable "ipfs_cluster_bootstrap_peer_private_key" {}
@@ -33,6 +38,9 @@ variable "loki_storage_volume_size" {}
 // prometheus
 variable "prometheus_retention_period" {}
 variable "prometheus_storage_volume_size" {}
+
+// velero
+variable "velero_digitalocean_backups_bucket" {}
 
 // ws rpcs
 variable "ws_rpc_url_sepolia" {}

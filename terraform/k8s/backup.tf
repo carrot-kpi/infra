@@ -4,47 +4,48 @@ resource "kubernetes_namespace" "backup" {
   }
 }
 
-resource "kubectl_manifest" "kubo_storage_snapshot" {
-  count = var.local ? 0 : local.ipfs_cluster_replicas_amount
+resource "kubernetes_secret" "velero_env" {
+  metadata {
+    name      = "velero-env"
+    namespace = kubernetes_namespace.backup.metadata.0.name
+  }
 
-  yaml_body = templatefile("${path.module}/resources/volume-snapshot.yaml", {
-    namespace   = kubernetes_namespace.backup.metadata.0.name
-    volume_name = "${local.kubo_storage_volume_name}-${kubernetes_stateful_set.ipfs_node.metadata.0.name}-${count.index}"
-  })
+  data = {
+    DIGITALOCEAN_TOKEN = var.do_token
+  }
 }
 
-resource "kubectl_manifest" "ipfs_cluster_storage_snapshot" {
-  count = var.local ? 0 : local.ipfs_cluster_replicas_amount
+resource "kubernetes_secret" "velero_digitalocean_bucket_credentials" {
+  metadata {
+    name      = "velero-digitalocean-bucket-credentials"
+    namespace = kubernetes_namespace.backup.metadata.0.name
+  }
 
-  yaml_body = templatefile("${path.module}/resources/volume-snapshot.yaml", {
-    namespace   = kubernetes_namespace.backup.metadata.0.name
-    volume_name = "${local.ipfs_cluster_storage_volume_name}-${kubernetes_stateful_set.ipfs_node.metadata.0.name}-${count.index}"
-  })
+  data = {
+    content = templatefile("${path.module}/charts/velero/s3-credentials-template.txt", {
+      name       = "default"
+      access_id  = var.do_spaces_access_id
+      secret_key = var.do_spaces_secret_key
+    })
+  }
 }
 
-resource "kubectl_manifest" "postgres_storage_snapshot" {
-  count = var.local ? 0 : local.postgres_replicas_amount
+resource "helm_release" "velero" {
+  name       = "velero"
+  repository = "https://vmware-tanzu.github.io/helm-charts/"
+  chart      = "velero"
+  namespace  = kubernetes_namespace.backup.metadata.0.name
 
-  yaml_body = templatefile("${path.module}/resources/volume-snapshot.yaml", {
-    namespace   = kubernetes_namespace.backup.metadata.0.name
-    volume_name = "${local.postgres_storage_volume_name}-${kubernetes_stateful_set.postgres.metadata.0.name}-${count.index}"
-  })
-}
+  values = [
+    templatefile("${path.module}/charts/velero/values.yaml", {
+      digitalocean_bucket_name                    = var.velero_digitalocean_backups_bucket.name
+      digitalocean_bucket_domain                  = "https://${var.velero_digitalocean_backups_bucket.endpoint}"
+      digitalocean_bucket_region                  = var.velero_digitalocean_backups_bucket.region
+      digitalocean_bucket_credentials_secret_name = kubernetes_secret.velero_digitalocean_bucket_credentials.metadata.0.name
+      digitalocean_bucket_credentials_secret_key  = "content"
+      env_secret_name                             = kubernetes_secret.velero_env.metadata.0.name
+    })
+  ]
 
-resource "kubectl_manifest" "grafana_storage_snapshot" {
-  count = var.local ? 0 : 1
-
-  yaml_body = templatefile("${path.module}/resources/volume-snapshot.yaml", {
-    namespace   = kubernetes_namespace.backup.metadata.0.name
-    volume_name = local.grafana_storage_volume_name
-  })
-}
-
-resource "kubectl_manifest" "loki_storage_snapshot" {
-  count = var.local ? 0 : 1
-
-  yaml_body = templatefile("${path.module}/resources/volume-snapshot.yaml", {
-    namespace   = kubernetes_namespace.backup.metadata.0.name
-    volume_name = local.loki_storage_volume_name
-  })
+  depends_on = [kubernetes_namespace.backup]
 }

@@ -1,11 +1,6 @@
-resource "random_string" "bucket_id" {
-  length  = 8
-  special = false
-}
-
 locals {
-  backups_bucket_name       = "carrot-backups-${random_string.bucket_id.result}"
-  static_assets_bucket_name = "carrot-static-assets-${random_string.bucket_id.result}"
+  backups_bucket_name       = "carrot-backups"
+  static_assets_bucket_name = local.prod ? "prod-carrot-static-assets" : "staging-carrot-static-assets"
   static_assets_cdn_domain  = local.prod ? "static.${var.base_domain}" : "static.staging.${var.base_domain}"
 
   featured_blacklisted_tokens_name = "featured-blacklisted-kpi-tokens.json"
@@ -43,7 +38,7 @@ resource "digitalocean_spaces_bucket_cors_configuration" "static_assets" {
 }
 
 resource "digitalocean_certificate" "static_assets" {
-  name    = local.prod ? "prod-static-assets-cdn-${random_string.bucket_id.result}" : "staging-static-assets-cdn-${random_string.bucket_id.result}"
+  name    = local.prod ? "prod-static-assets-cdn" : "staging-static-assets-cdn"
   type    = "lets_encrypt"
   domains = [local.static_assets_cdn_domain]
 }

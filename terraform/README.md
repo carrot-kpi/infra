@@ -239,13 +239,15 @@ The Carrot infrastructure Terraform definition uses Terraform workspaces to
 determine which environment to deploy to (stuff such as names and memory/CPU of
 the various resources depends on it).
 
-Please before deploying, create the following workspaces and switch between them
+Please before deploying, from the `/terraform` directory, create the following workspaces and switch between them
 as needed:
 
 - `prod`: executing `apply` while in this workspace will deploy production grade
   resources.
 - `staging`: executing `apply` while in this workspace will deploy staging grade
   resources.
+
+When deploying the cluster locally the `default` namespace inside `/terraform/local` shoule be enough.
 
 ## Deploying the Kubernetes cluster locally
 
@@ -259,7 +261,7 @@ Once you have installed Minikube, start it locally by running `minikube start`.
 Now, run `minikube tunnel` if you want to be able to use the main ingress.
 
 Create a `terraform.tfvars` file under `./terraform/environments/local` and
-populate it following the [main module doc section](#main-module-doc) above.
+populate it following the [inputs doc section](#inputs) above.
 
 The `./terraform/local` folder contains the definition of local `kubernetes` and
 `helm` providers pointing to the local Minikube cluster (notice the
@@ -279,10 +281,10 @@ the local cluster in the following way:
   (the command should print out the plan) or by converting the more detailed
   `tfplan` binary file to a human readable format (JSON) using
   `terraform show -json tfplan | jq > tfplan.json` (the output JSON file will be
-  put under `./terraform/local`).
+  put under `./terraform/local/terraform.tfvars`).
 - Once you have confirmed that everything looks right in the Terraform plan, go
   ahead and apply it using
-  `terraform apply tfplan -var-file ../environments/local`.
+  `terraform apply -var-file ../environments/local/terraform.tfvars`.
 
 You should now see Terraform applying your K8s cluster configuration to the
 local Minikube cluster and you should now be able to use `kubectl` as usual to

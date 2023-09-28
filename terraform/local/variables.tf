@@ -3,6 +3,22 @@ variable "base_domain" {
   type        = string
   description = "The base domain from which the user facing -services will be accessible on the internet through subdomains."
 }
+variable "ipfs_gateway_subdomain" {
+  type        = string
+  description = "The subdomain from which the IPFS gateway should be exposed (extends the base domain)."
+}
+variable "defillama_answerer_subdomain" {
+  type        = string
+  description = "The subdomain from which the DefiLlama answerer's API should be exposed (extends the base domain)."
+}
+variable "grafana_subdomain" {
+  type        = string
+  description = "The subdomain from which the Grafana dashoboard should be exposed (extends the base domain)."
+}
+variable "pinning_proxy_subdomain" {
+  type        = string
+  description = "The subdomain from which the pinning proxy's API should be exposed (extends the base domain)."
+}
 
 // ipfs cluster
 variable "ipfs_cluster_bootstrap_peer_id" {

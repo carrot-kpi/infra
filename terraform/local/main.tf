@@ -5,11 +5,6 @@ module "k8s" {
   persistent_volume_storage_class = "standard"
   local                           = true
 
-  // do
-  do_token             = "local"
-  do_spaces_access_id  = "local"
-  do_spaces_secret_key = "local"
-
   // domains
   base_domain                  = var.base_domain
   defillama_answerer_subdomain = var.defillama_answerer_subdomain

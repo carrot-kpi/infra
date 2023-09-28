@@ -7,14 +7,12 @@
 | Name                                                                              | Version  |
 | --------------------------------------------------------------------------------- | -------- |
 | <a name="requirement_digitalocean"></a> [digitalocean](#requirement_digitalocean) | >= 2.4.0 |
-| <a name="requirement_random"></a> [random](#requirement_random)                   | >= 3.5.1 |
 
 ## Providers
 
 | Name                                                                        | Version  |
 | --------------------------------------------------------------------------- | -------- |
 | <a name="provider_digitalocean"></a> [digitalocean](#provider_digitalocean) | >= 2.4.0 |
-| <a name="provider_random"></a> [random](#provider_random)                   | >= 3.5.1 |
 
 ## Modules
 
@@ -55,7 +53,6 @@ No modules.
 | [digitalocean_spaces_bucket_object.hero_video_webm](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket_object)                       | resource    |
 | [digitalocean_spaces_bucket_object.token_list](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket_object)                            | resource    |
 | [digitalocean_spaces_bucket_object.token_list_logo](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket_object)                       | resource    |
-| [random_string.bucket_id](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/string)                                                                        | resource    |
 | [digitalocean_kubernetes_cluster.main](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/data-sources/kubernetes_cluster)                                   | data source |
 | [digitalocean_kubernetes_versions.k8s_version](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/data-sources/kubernetes_versions)                          | data source |
 

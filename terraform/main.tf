@@ -60,11 +60,6 @@ module "k8s" {
   persistent_volume_storage_class = "do-block-storage-retain"
   local                           = false
 
-  // do
-  do_token             = var.do_token
-  do_spaces_access_id  = var.do_spaces_access_id
-  do_spaces_secret_key = var.do_spaces_secret_key
-
   // domains
   base_domain                  = var.base_domain
   defillama_answerer_subdomain = var.defillama_answerer_subdomain

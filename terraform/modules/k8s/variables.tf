@@ -1,14 +1,3 @@
-// do
-variable "do_token" {
-  description = "The auth token that will be used to create resources on DigitalOcean. This can be created from a DigitalOcean account's control panel."
-}
-variable "do_spaces_access_id" {
-  description = "The access id token that will be used to create Spaces resources on DigitalOcean. This can be created from a DigitalOcean account's control panel."
-}
-variable "do_spaces_secret_key" {
-  description = "The secret key that will be used to create Spaces resources on DigitalOcean. This can be created from a DigitalOcean account's control panel."
-}
-
 // domains
 variable "base_domain" {
   description = "The base domain from which the user facing -services will be accessible on the internet through subdomains."

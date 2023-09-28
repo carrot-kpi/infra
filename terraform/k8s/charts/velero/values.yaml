@@ -1,3 +1,4 @@
+deployNodeAgent: true
 initContainers:
   - name: velero-aws
     image: velero/velero-plugin-for-aws:v1.8.0
@@ -28,14 +29,12 @@ configuration:
     - name: default
       default: true
       provider: digitalocean.com/velero
-credentials:
-  extraSecretRef: ${env_secret_name}
 schedules:
   global:
-    schedule: "0 0 * * *"
+    schedule: "*/5 * * * *"
     template:
       defaultVolumesToFsBackup: true
       excludedNamespaceScopedResources:
         - monitoring/prometheus
       useOwnerReferencesInBackup: true
-      ttl: "48h"
+      ttl: "10m"

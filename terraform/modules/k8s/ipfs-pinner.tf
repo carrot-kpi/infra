@@ -39,10 +39,6 @@ resource "kubernetes_deployment" "ipfs_pinner" {
       }
     }
   }
-
-  depends_on = [
-    kubernetes_stateful_set.ipfs_node
-  ]
 }
 
 resource "kubernetes_secret" "pinner_config" {
@@ -53,6 +49,7 @@ resource "kubernetes_secret" "pinner_config" {
 
   data = {
     "config.yaml" = templatefile("${path.module}/resources/pinner-config.yaml", {
+      prod                       = local.prod
       web3_storage_api_key       = var.web3_storage_api_key,
       postgres_connection_string = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/ipfs-pinner",
       ws_rpc_url_gnosis          = var.ws_rpc_url_gnosis,

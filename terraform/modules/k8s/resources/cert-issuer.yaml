@@ -6,10 +6,10 @@ metadata:
 spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory
-    email: info@carrot-kpi.dev
+    email: hello@carrot-labs.xyz
     privateKeySecretRef:
       name: letsencrypt
     solvers:
       - http01:
           ingress:
-            class: nginx
+            ingressClassName: nginx

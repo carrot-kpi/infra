@@ -1,7 +1,12 @@
+resource "random_string" "bucket_id" {
+  length  = 8
+  special = false
+}
+
 locals {
-  backups_bucket_name       = "carrot-backups"
-  static_assets_bucket_name = "carrot-static-asset"
-  static_assets_cdn_domain  = "static.${digitalocean_domain.main.name}"
+  backups_bucket_name       = "carrot-backups-${random_string.bucket_id.result}"
+  static_assets_bucket_name = "carrot-static-assets-${random_string.bucket_id.result}"
+  static_assets_cdn_domain  = local.prod ? "static.${var.base_domain}" : "static.staging.${var.base_domain}"
 
   featured_blacklisted_tokens_name = "featured-blacklisted-kpi-tokens.json"
   featured_blacklisted_tokens_path = "${path.module}/resources/${local.featured_blacklisted_tokens_name}"
@@ -38,7 +43,7 @@ resource "digitalocean_spaces_bucket_cors_configuration" "static_assets" {
 }
 
 resource "digitalocean_certificate" "static_assets" {
-  name    = "static-assets-cdn"
+  name    = local.prod ? "prod-static-assets-cdn-${random_string.bucket_id.result}" : "staging-static-assets-cdn-${random_string.bucket_id.result}"
   type    = "lets_encrypt"
   domains = [local.static_assets_cdn_domain]
 }
@@ -50,12 +55,10 @@ resource "digitalocean_cdn" "static_assets" {
 }
 
 resource "digitalocean_spaces_bucket" "backups" {
-  name = local.backups_bucket_name
-}
+  count = local.prod ? 1 : 0
 
-output "backups_bucket" {
-  description = "The DigitalOcean bucket object where Velero backups should be stored"
-  value       = digitalocean_spaces_bucket.backups
+  name = local.backups_bucket_name
+  acl  = "private"
 }
 
 resource "digitalocean_spaces_bucket_object" "featured_blacklisted_tokens" {

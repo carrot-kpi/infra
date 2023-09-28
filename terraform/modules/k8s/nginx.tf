@@ -11,7 +11,9 @@ resource "helm_release" "nginx_ingress" {
   namespace  = kubernetes_namespace.nginx.metadata.0.name
 
   values = [
-    file("${path.module}/charts/nginx-ingress-values.yaml")
+    templatefile("${path.module}/charts/nginx-ingress-values.yaml", {
+      do_loadbalancer_name = local.prod ? "prod-k8s-ingress" : "staging-k8s-ingress"
+    })
   ]
 }
 
@@ -36,10 +38,6 @@ resource "kubectl_manifest" "letsencrypt_issuer_monitoring" {
   yaml_body = templatefile("${path.module}/resources/cert-issuer.yaml", {
     namespace = kubernetes_namespace.monitoring.metadata.0.name
   })
-
-  depends_on = [
-    helm_release.cert_manager
-  ]
 }
 
 resource "kubectl_manifest" "letsencrypt_issuer_api" {
@@ -48,8 +46,4 @@ resource "kubectl_manifest" "letsencrypt_issuer_api" {
   yaml_body = templatefile("${path.module}/resources/cert-issuer.yaml", {
     namespace = kubernetes_namespace.api.metadata.0.name
   })
-
-  depends_on = [
-    helm_release.cert_manager
-  ]
 }

@@ -9,7 +9,7 @@ locals {
   kubo_storage_volume_name         = "kubo-storage"
   ipfs_cluster_storage_volume_name = "ipfs-cluster-storage"
 
-  ipfs_gateway_domain = "gateway.${var.base_api_domain}"
+  ipfs_gateway_domain = local.prod ? "${var.ipfs_gateway_subdomain}.api.${var.base_domain}" : "${var.ipfs_gateway_subdomain}.staging.api.${var.base_domain}"
 }
 
 resource "kubernetes_stateful_set" "ipfs_node" {
@@ -179,8 +179,6 @@ resource "kubernetes_stateful_set" "ipfs_node" {
       }
     }
   }
-
-  depends_on = [kubernetes_secret.ipfs_cluster, kubernetes_secret.kubo_init_scripts, kubernetes_secret.ipfs_cluster_init_scripts]
 }
 
 resource "kubernetes_service_v1" "ipfs_cluster" {
@@ -278,6 +276,7 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
     }
   }
   spec {
+    ingress_class_name = "nginx"
     tls {
       hosts       = [local.ipfs_gateway_domain]
       secret_name = "ipfs-gateway-ingress-tls"
@@ -300,12 +299,6 @@ resource "kubernetes_ingress_v1" "ipfs_gateway" {
       }
     }
   }
-
-  depends_on = [
-    helm_release.nginx_ingress,
-    helm_release.cert_manager,
-    kubectl_manifest.letsencrypt_issuer_api
-  ]
 }
 
 resource "kubernetes_secret" "ipfs_cluster" {

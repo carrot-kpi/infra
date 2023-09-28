@@ -1,8 +1,5 @@
 data "digitalocean_kubernetes_cluster" "main" {
   name = digitalocean_kubernetes_cluster.main.name
-  depends_on = [
-    digitalocean_kubernetes_cluster.main
-  ]
 }
 
 output "k8s_cluster_endpoint" {

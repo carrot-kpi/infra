@@ -1,5 +1,5 @@
 module "k8s" {
-  source = "../k8s"
+  source = "../modules/k8s"
 
   // constants
   persistent_volume_storage_class = "standard"
@@ -52,5 +52,5 @@ module "k8s" {
 
   // misc
   web3_storage_api_key = var.web3_storage_api_key
-  base_api_domain      = "carrot.local"
+  base_domain          = "carrot.local"
 }

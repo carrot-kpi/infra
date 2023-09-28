@@ -1,5 +1,5 @@
 locals {
-  pinning_proxy_domain = "pinning-proxy.${var.base_api_domain}"
+  pinning_proxy_domain = local.prod ? "${var.pinning_proxy_subdomain}.api.${var.base_domain}" : "${var.pinning_proxy_subdomain}.staging.api.${var.base_domain}"
 }
 
 resource "kubernetes_deployment" "pinning_proxy" {
@@ -81,11 +81,6 @@ resource "kubernetes_deployment" "pinning_proxy" {
       }
     }
   }
-
-  depends_on = [
-    kubernetes_stateful_set.ipfs_node,
-    kubernetes_deployment.ipfs_pinner,
-  ]
 }
 
 resource "kubernetes_service_v1" "pinning_proxy" {
@@ -119,6 +114,7 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
     }
   }
   spec {
+    ingress_class_name = "nginx"
     tls {
       hosts       = [local.pinning_proxy_domain]
       secret_name = "pinning-proxy-ingress-tls"
@@ -141,12 +137,6 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
       }
     }
   }
-
-  depends_on = [
-    helm_release.nginx_ingress,
-    helm_release.cert_manager,
-    kubectl_manifest.letsencrypt_issuer_api
-  ]
 }
 
 data "kubernetes_ingress_v1" "pinning_proxy" {

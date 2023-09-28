@@ -29,165 +29,177 @@ Kubernetes cluster.
 
 Under the `./terraform` folder you can find the Terraform files used to
 bootstrap the needed infrastructure (ignore the `./local` folder for now). The
-following main resources are created:
+main submodules described above are present under the `modules` folder, while
+the `main.tf` file simply combines together these submodules and has no
+resources of its own.
 
-- **S3 bucket**: a `aws_s3_bucket` is created to store certain resources.
-- **S3 bucket objects**: various `aws_s3_object`s are created to store static
-  files such as the hero videos, the featured and blacklisted KPI tokens and the
-  token list and token list logo. These objects are stored in the previously
-  mentioned S3 bucket.
-- **AWS issued certificate**: an AWS issued certificate for the domain that will
-  be used to point to the cloudfront distribution serving data from the S3
-  bucket.
-- **Cloudfront distribution**: a `aws_cloudfront_distribution` is created to
-  serve contents from the previously created S3 bucket.
-- **Cluster VPC**: a `digitalocean_vpc` for the cluster.
-- **Kubernetes cluster**: the `digitalocean_kubernetes_cluster` resource that
-  will actually run the K8s cluster, with autoscaling enabled going from a
-  minimum of 1 to up to 2 1 vCPU/2Gb memory nodes.
-- **Base API domain**: a `digitalocean_domain` that will be the base of the API
-  domain. An `api` A record will be added so that `api.<base-api-domain>` will
-  point to the cluster's ingress load balancer through the next resource. The
-  actual domain name can be set through the `base_api_domain` variable.
-- **Gateway domain A record setting**: a `digitalocean_record` that will add an
-  A record to the API domain to correctly point to the cluster's ingress load
-  balancer, once deployed. The A record's hostname is `gateway` (it will access
-  the IPFS gateway API).
-- **Static domain A record setting**: a `digitalocean_record` that will add a
-  CNAME record to the API domain to correctly point to the cloudfront
-  distribution serving static data from the S3 bucket.
-- **Initizalization scripts config map**: a config map to mount initialization
-  scripts into the IPFS node pods so that both Kubo and IPFS cluster can
-  correctly be set up.
-- **IPFS nodes stateful set**: a `kubernetes_stateful_set` resource responsible
-  to bootstrap and manage the heart of the API: the IPFS nodes through which
-  Carrot API data is pinned. Each node pod runs 2 conatiners:
-  - `Kubo`: the main and official implementation of an IPFS node in Go.
-  - `IPFS cluster`: a sidecar service that allows orchestrating pinning across
-    various IPFS nodes so that everything is always up to date across
-    potentially many nodes.
-- **IPFS pinner deployment**: a `kubernetes_deployment` resource responsible to
-  bootstrap and manage an
-  [IPFS pinner](https://github.com/carrot-kpi/ipfs-pinner) instance
-- **Pinning proxy stateful set**: a `kubernetes_stateful_set` resource
-  responsible to bootstrap and manage a pinning proxy instance with its
-  database.
-- **NGINX ingress**: a `helm_release` that installs the NGINX ingress server
-  theough which the main ingress load balancer is bootstrapped. A few custom
-  annotations are applied to govern DigitalOcean's behavior when instantiating
-  the load balancer cloud resource.
-- **Promtail**: a `helm_release` that installs the Promtail component. Promtail
-  is a logs collector agent that collects, (re)labels and ships logs to Loki.
-- **Loki**: a `helm_release` that installs the Loki stack with its components.
-  Loki stack is used to aggregate the application logs produced by the services.
-- **Grafana**: a `helm_release` that installs Grafana. Grafana provides a
-  dashboard that can be used to visualize and query the logs aggregated by Loki
-- **Prometheus**: a `helm_release` that installs Prometheus stack. Prometheus is
-  a systems and service monitoring system that collects logs.
-- **Cert manager**: a `helm_release` that installs Cert Manager and its custom
-  resource definitions on the cluster. Cert manager helps managing SSL
-  certificates for ingresses.
-- **Cert manager staging Let's Encrypt issuer**: a `kubectl_manifest` that adds
-  a staging Let's Encrypt certificate issuer.
-- **Cert manager prod Let's Encrypt issuer**: a `kubectl_manifest` that adds a
-  prod Let's Encrypt certificate issuer.
-- **IPFS node service**: a `kubernetes_service_v1` internal service that allows
-  internal communication between nodes and external communication to Kubo's APIs
-  through the ingress load balancer rules.
-- **IPFS gateway ingress**: an ingress that allows calls to the
-  `gateway.<base-api-domain>` host to be redirected to the backend IPFS node
-  service. It leverages the NGINX ingress controller and the Let's Encrypt prod
-  certificate issuer.
-- **Pinning proxy ingress**: an ingress that allows calls to the
-  `pinning-proxy.<base-api-domain>` host to be redirected to the backend pinning
-  proxy service. It leverages the NGINX ingress controller and the Let's Encrypt
-  prod certificate issuer.
-- **Grafana ingress**: an ingress that allows calls to the
-  `grafana-dashboard.<base-api-domain>` host to be redirected to the backend
-  Grafana dashboard service. It leverages the NGINX ingress controller and the
-  Let's Encrypt prod certificate issuer.
-- **NGINX configuration config map**: this config map is used to mount the
-  `nginx` static server configuration under `/etc/nginx/conf.d` so that it can
-  be picked up by the `nginx` container. Static files can be served by it.
-- **Build token list null resource**: an empty resource used to trigger a build
-  of the token list in the token list repo submodule and nothing else.
+If you want more in depth documentation on each submodule, `terraform-docs` is
+employed to automatically generate a `README.md` file in all the submodules.
 
-It's worth noting that even the Kubernetes cluster configuration is managed
-through Terraform thanks to the Kubernetes provider provided by Hashicorp. This
-allows a couple different things, such as having the same configuration language
-for everything and allowing Terraform to have a better overview of what
-resources need to be created/destroyed at each `apply`/`destroy` command even
-inside the cluster, resulting in an improved lifecycle management overall.
+### do
 
-## Variables
+This module's role is to create all the needed infrastructure resources on
+DigitalOcean. These mainly include the Kubernetes cluster that will be used, the
+S3-compatible DigitalOcean Spaces buckets used to host static files and backups
+(if enabled) and the CDN responsible to serve these static assets. Additionally,
+here we import and set records on all the domains necessary to access resources
+from the internet.
 
-In order to perform the deployment either locally (see below) or remotely, a few
-variables need to be provided to correctly set up the infrastructure. For
-simplicity, we divide the variables in 2 groups depending on how they need to be
-generated/determined. The first group is the one of generic variables, and these
-are:
+### k8s
 
-- `do_token`: this one is only needed if performing the deployment remotely on
-  DigitalOcean, and it's the DigitalOcean API token. See
-  [here](https://docs.digitalocean.com/reference/api/create-personal-access-token/)
-  for how to create one.
-- `base_api_domain`: the base domain that will be used to point to the various
-  services.
-- `ipfs_cluster_rest_api_basic_auth_credentials`: basic auth credentials for the
-  IPFS cluster REST API. A reasonably secure value for the password can be
-  generated using `od -vN 64 -An -tx1 /dev/urandom | tr -d ' \n'`
-- `ipfs_cluster_storage_volume_size (optional)`: self-describing, this instructs
-  K8s on the size of the cluster sidecar storage volume to assign to each IPFS
-  node (defaults to 100Mb for local deployment and 5Gb for remote deployment).
-- `ws_rpc_url_sepolia`: a websocket RPC URL to index contract events on Sepolia
-  (needed by the IPFS pinner and DefiLlama answerer).
-- `ws_rpc_url_gnosis`: a websocket RPC URL to index contract events on Gnosis
-  (needed by the IPFS pinner).
-- `answerer_private_key_gnosis`: a private key that the DefiLlama oracle
-  answerer will use to post transactions on Gnosis. Needless to say, the private
-  key should give access to a funded account.
-- `ws_rpc_url_sepolia`: a websocket RPC URL to index contract events on Sepolia
-  (needed by the IPFS pinner and DefiLlama answerer).
-- `answerer_private_key_sepolia`: a private key that the DefiLlama oracle
-  answerer will use to post transactions on Sepolia. Needless to say, the
-  private key should give access to a funded account.
-- `ws_rpc_url_scroll_sepolia`: a websocket RPC URL to index contract events on
-  Scroll Sepolia (needed by the IPFS pinner and DefiLlama answerer).
-- `answerer_private_key_scroll_sepolia`: a private key that the DefiLlama oracle
-  answerer will use to post transactions on Scroll Sepolia. Needless to say, the
-  private key should give access to a funded account.
-- `web3_storage_api_key`: a web3.storage API key to let the pinner back up data
-  to Filecoin through web3.storage.
-- `pinning_proxy_jwt_secret`: a random value used to issue and check JWT tokens
-  for the pinning proxy API. A reasonably secure value can be generated using
-  the following command: `od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'`.
-- `postgres_user`: a string that can be used as the Postgres user.
-- `postgres_password`: a string that can be used as the Postgres user password.
-  A reasonably secure value can be generated using the following command:
-  `od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'`.
-- `postgres_storage_volume_size (optional)`: self-describing, this instructs K8s
-  on the size of the Postgres storage volume (defaults to 50Mb for local
-  deployment and 500Mb for remote deployment).
-- `ipfs_storage_volume_size (optional)`: self-describing, this instructs K8s on
-  the size of the IPFS storage volume to assign to each IPFS node (defaults to
-  100Mb for local deployment and 20Gb for remote deployment).
-- `loki_storage_volume_size (optional)`: self-describing, this instructs K8s on
-  the size of the storage volume to assign to the loki instance.
-- `loki_retention_period (optional)`: the maximum age at which logs stored by
-  Loki are retained before being deleted.
-- `grafana_storage_volume_size (optional)`: self-describing, this instructs K8s
-  on the size of the storage volume to assign to the grafana instance.
-- `grafana_telegram_contact_point_chat_id`: self-describing, the chat id that
-  the telegram contact point should send the alert messages to.
-- `grafana_telegram_contact_point_bot_token`: self-describing, the telegram bot
-  token for the contact point.
-- `prometheus_retention_period (optional)`: the maximum age at which logs stored
-  by Prometheus are retained before being deleted.
-- `prometheus_storage_volume_size (optional)`: self-describing, this instructs
-  K8s on the size of the storage volume to assign to the prometheus instance.
+This is the module responsible for the deployment of the Kubernetes cluster's
+resources. The module is subdivided in many files depending on the role of the
+deployed resources, and in particular (at a high level) we have the following
+namespaces and resources:
 
-The other group of variables is strictly related to IPFS and IPFS cluster's
-setup, and all of them can be generated using
+- `api`: this namespace contains all the pieces that provide business logic to
+  Carrot. In particular we have:
+  - A small IPFS cluster with 2 nodes.
+  - A pinning proxy that acts as a bridge to pin data directly to our IPFS
+    nodes.
+  - The DefiLlama answerer, which is an app that continuously listens for and
+    answers questions posted using the DefiLlama oracle template.
+  - The IPFS pinner, which listens for Carrot contract events on various
+    blockchains, extracts IPFS cids from them, and pins that data on our IPFS
+    nodes and potentially to `web3.storage`.
+  - A shared Postgres instance that serves all the apps above except for the
+    IPFS nodes.
+- `nginx`: this namespace contains all the pieces necessary to provide access to
+  the internet to a subset of the services running on the cluster. In particular
+  we have:
+  - An nginx ingress controller running and picking up all ingress resources
+    across the cluster, serving them from a single DigitalOcean load balancer.
+  - A `cert-manager` instance running with custom issuers handling certificates
+    issuance and renewal.
+- `monitoring`: this namespace contains all the pieces that provide monitoring
+  capabilities on the K8s cluster. In particular we have:
+  - A Grafana/Loki/Promtail stack to index logs from pods based on the presence
+    of a `indexable_logs` annotation. The Grafana dashboard is also exposed to
+    the public (authenticated) to always have logs at a glance in case anything
+    happens.
+  - A Prometheus server instance to always have up to date information on the
+    amount of resources that the cluster uses (both total and per pod).
+- `backup`: this namespace is only available if specified while deploying the
+  infrastructure and in it runs a Velero instance taking continuously schedules
+  backups of all the cluster resources and volumes. The backups are currently
+  stored in one of the buckets created by the DigitalOcean submodule.
+
+By having a separate Kubernetes submodules it's relatively easy to test or full
+(or almost full) infrastructure locally through Minikube. This will be expanded
+upon in the following sections.
+
+<a name="main-module-doc">
+## Main module documentation
+</a>
+
+Following is the autogenerated (by `terraform-docs`) documentation of the main
+module, along with all the required variables to be set and what they govern.
+Below you can find some more detail on how to generate the value for some of
+these more involved variables.
+
+---
+
+<!-- BEGIN_TF_DOCS -->
+
+## Requirements
+
+| Name                                                                              | Version   |
+| --------------------------------------------------------------------------------- | --------- |
+| <a name="requirement_digitalocean"></a> [digitalocean](#requirement_digitalocean) | >= 2.4.0  |
+| <a name="requirement_helm"></a> [helm](#requirement_helm)                         | >= 2.9.0  |
+| <a name="requirement_kubectl"></a> [kubectl](#requirement_kubectl)                | >= 1.14.0 |
+| <a name="requirement_kubernetes"></a> [kubernetes](#requirement_kubernetes)       | >= 2.9.0  |
+
+## Providers
+
+No providers.
+
+## Modules
+
+| Name                                         | Source        | Version |
+| -------------------------------------------- | ------------- | ------- |
+| <a name="module_do"></a> [do](#module_do)    | ./modules/do  | n/a     |
+| <a name="module_k8s"></a> [k8s](#module_k8s) | ./modules/k8s | n/a     |
+
+## Resources
+
+No resources.
+
+## Inputs
+
+| Name                                                                                                                                                                  | Description                                                                                                                                                                                                                                              | Type     | Default | Required |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- | :------: |
+| <a name="input_alpha_app_subdomain"></a> [alpha_app_subdomain](#input_alpha_app_subdomain)                                                                            | The subdomain from which the alpha app should be exposed (extends the base domain).                                                                                                                                                                      | `string` | n/a     |   yes    |
+| <a name="input_answerer_private_key_gnosis"></a> [answerer_private_key_gnosis](#input_answerer_private_key_gnosis)                                                    | A private key that the DefiLlama oracle answerer will use to post transactions on Gnosis. The private key should give access to a funded account.                                                                                                        | `string` | n/a     |   yes    |
+| <a name="input_answerer_private_key_scroll_sepolia"></a> [answerer_private_key_scroll_sepolia](#input_answerer_private_key_scroll_sepolia)                            | A private key that the DefiLlama oracle answerer will use to post transactions on Scroll Sepolia. The private key should give access to a funded account.                                                                                                | `string` | n/a     |   yes    |
+| <a name="input_answerer_private_key_sepolia"></a> [answerer_private_key_sepolia](#input_answerer_private_key_sepolia)                                                 | A private key that the DefiLlama oracle answerer will use to post transactions on Sepolia. The private key should give access to a funded account.                                                                                                       | `string` | n/a     |   yes    |
+| <a name="input_app_subdomain"></a> [app_subdomain](#input_app_subdomain)                                                                                              | The subdomain from which the main app should be exposed (extends the base domain).                                                                                                                                                                       | `string` | n/a     |   yes    |
+| <a name="input_base_domain"></a> [base_domain](#input_base_domain)                                                                                                    | The base domain from which the user facing -services will be accessible on the internet through subdomains.                                                                                                                                              | `string` | n/a     |   yes    |
+| <a name="input_defillama_answerer_subdomain"></a> [defillama_answerer_subdomain](#input_defillama_answerer_subdomain)                                                 | The subdomain from which the DefiLlama answerer's API should be exposed (extends the base domain).                                                                                                                                                       | `string` | n/a     |   yes    |
+| <a name="input_do_spaces_access_id"></a> [do_spaces_access_id](#input_do_spaces_access_id)                                                                            | The access id token that will be used to create Spaces resources on DigitalOcean. This can be created from a DigitalOcean account's control panel.                                                                                                       | `string` | n/a     |   yes    |
+| <a name="input_do_spaces_secret_key"></a> [do_spaces_secret_key](#input_do_spaces_secret_key)                                                                         | The secret key that will be used to create Spaces resources on DigitalOcean. This can be created from a DigitalOcean account's control panel.                                                                                                            | `string` | n/a     |   yes    |
+| <a name="input_do_token"></a> [do_token](#input_do_token)                                                                                                             | The auth token that will be used to create resources on DigitalOcean. This can be created from a DigitalOcean account's control panel.                                                                                                                   | `string` | n/a     |   yes    |
+| <a name="input_documentation_subdomain"></a> [documentation_subdomain](#input_documentation_subdomain)                                                                | The subdomain from which the documentation portal should be exposed (extends the base domain).                                                                                                                                                           | `string` | n/a     |   yes    |
+| <a name="input_grafana_storage_volume_size"></a> [grafana_storage_volume_size](#input_grafana_storage_volume_size)                                                    | The size of the storage volume to assign to the Grafana instance (to store custom dashboards, alerts, and such).                                                                                                                                         | `string` | n/a     |   yes    |
+| <a name="input_grafana_subdomain"></a> [grafana_subdomain](#input_grafana_subdomain)                                                                                  | The subdomain from which the Grafana dashoboard should be exposed (extends the base domain).                                                                                                                                                             | `string` | n/a     |   yes    |
+| <a name="input_grafana_telegram_contact_point_bot_token"></a> [grafana_telegram_contact_point_bot_token](#input_grafana_telegram_contact_point_bot_token)             | The Telegram bot token for the contact point.                                                                                                                                                                                                            | `string` | n/a     |   yes    |
+| <a name="input_grafana_telegram_contact_point_chat_id"></a> [grafana_telegram_contact_point_chat_id](#input_grafana_telegram_contact_point_chat_id)                   | The chat id that the Telegram contact point should send alert messages to.                                                                                                                                                                               | `string` | n/a     |   yes    |
+| <a name="input_ipfs_cluster_bootstrap_peer_id"></a> [ipfs_cluster_bootstrap_peer_id](#input_ipfs_cluster_bootstrap_peer_id)                                           | The peer id for the IPFS cluster bootstrap node. See how to derive this value by checking out the [generating ipfs keys](#generating-ipfs-keys) section below.                                                                                           | `string` | n/a     |   yes    |
+| <a name="input_ipfs_cluster_bootstrap_peer_private_key"></a> [ipfs_cluster_bootstrap_peer_private_key](#input_ipfs_cluster_bootstrap_peer_private_key)                | The private key for the IPFS cluster bootstrap node. See how to derive this value by checking out the [generating ipfs keys](#generating-ipfs-keys) section below.                                                                                       | `string` | n/a     |   yes    |
+| <a name="input_ipfs_cluster_rest_api_basic_auth_credentials"></a> [ipfs_cluster_rest_api_basic_auth_credentials](#input_ipfs_cluster_rest_api_basic_auth_credentials) | Basic auth credentials used to authenticate use of the IPFS cluster REST API. See the [generating secure secrets](#generating-secure-secrets) section.                                                                                                   | `string` | n/a     |   yes    |
+| <a name="input_ipfs_cluster_secret"></a> [ipfs_cluster_secret](#input_ipfs_cluster_secret)                                                                            | The secret used by all peers in the IPFS cluster to communicate among themselves. See the [generating secure secrets](#generating-secure-secrets) section.                                                                                               | `string` | n/a     |   yes    |
+| <a name="input_ipfs_cluster_storage_volume_size"></a> [ipfs_cluster_storage_volume_size](#input_ipfs_cluster_storage_volume_size)                                     | The size of the cluster sidecar storage volume to assign to each IPFS node in the cluster.                                                                                                                                                               | `string` | n/a     |   yes    |
+| <a name="input_ipfs_gateway_subdomain"></a> [ipfs_gateway_subdomain](#input_ipfs_gateway_subdomain)                                                                   | The subdomain from which the IPFS gateway should be exposed (extends the base domain).                                                                                                                                                                   | `string` | n/a     |   yes    |
+| <a name="input_ipfs_node_0_peer_id"></a> [ipfs_node_0_peer_id](#input_ipfs_node_0_peer_id)                                                                            | An identifier for the first IPFS node in the cluster.                                                                                                                                                                                                    | `string` | n/a     |   yes    |
+| <a name="input_ipfs_node_0_peer_private_key"></a> [ipfs_node_0_peer_private_key](#input_ipfs_node_0_peer_private_key)                                                 | The peer private key for the first IPFS node in the cluster. This must be a base64-encoded private key you have generated with `ipfs-key` following the short guide below in the readme. Make sure this and `ipfs_node_0_peer_id` are set consistently.  | `string` | n/a     |   yes    |
+| <a name="input_ipfs_node_1_peer_id"></a> [ipfs_node_1_peer_id](#input_ipfs_node_1_peer_id)                                                                            | An identifier for the second IPFS node in the cluster.                                                                                                                                                                                                   | `string` | n/a     |   yes    |
+| <a name="input_ipfs_node_1_peer_private_key"></a> [ipfs_node_1_peer_private_key](#input_ipfs_node_1_peer_private_key)                                                 | The peer private key for the second IPFS node in the cluster. This must be a base64-encoded private key you have generated with `ipfs-key` following the short guide below in the readme. Make sure this and `ipfs_node_1_peer_id` are set consistently. | `string` | n/a     |   yes    |
+| <a name="input_ipfs_storage_volume_size"></a> [ipfs_storage_volume_size](#input_ipfs_storage_volume_size)                                                             | The size of the Kubo (Go IPFS node) storage volume to assign to each IPFS node in the cluster.                                                                                                                                                           | `string` | n/a     |   yes    |
+| <a name="input_loki_retention_period"></a> [loki_retention_period](#input_loki_retention_period)                                                                      | The maximum time for which logs stored by Loki are retained before being deleted.                                                                                                                                                                        | `string` | n/a     |   yes    |
+| <a name="input_loki_storage_volume_size"></a> [loki_storage_volume_size](#input_loki_storage_volume_size)                                                             | The size of the storage volume to assign to the Loki instance                                                                                                                                                                                            | `string` | n/a     |   yes    |
+| <a name="input_pinning_proxy_jwt_secret"></a> [pinning_proxy_jwt_secret](#input_pinning_proxy_jwt_secret)                                                             | A random value used to issue and check JWT tokens for the pinning proxy API. See the [generating secure secrets](#generating-secure-secrets) section.                                                                                                    | `string` | n/a     |   yes    |
+| <a name="input_pinning_proxy_subdomain"></a> [pinning_proxy_subdomain](#input_pinning_proxy_subdomain)                                                                | The subdomain from which the pinning proxy's API should be exposed (extends the base domain).                                                                                                                                                            | `string` | n/a     |   yes    |
+| <a name="input_postgres_password"></a> [postgres_password](#input_postgres_password)                                                                                  | A string that can be used as the Postgres user password. See the [generating secure secrets](#generating-secure-secrets) section.                                                                                                                        | `string` | n/a     |   yes    |
+| <a name="input_postgres_storage_volume_size"></a> [postgres_storage_volume_size](#input_postgres_storage_volume_size)                                                 | The size of the Postgres storage volume.                                                                                                                                                                                                                 | `string` | n/a     |   yes    |
+| <a name="input_postgres_user"></a> [postgres_user](#input_postgres_user)                                                                                              | A string that can be used as the Postgres user                                                                                                                                                                                                           | `string` | n/a     |   yes    |
+| <a name="input_prometheus_retention_period"></a> [prometheus_retention_period](#input_prometheus_retention_period)                                                    | The maximum time for which logs stored by Prometheus are retained before being deleted.                                                                                                                                                                  | `string` | n/a     |   yes    |
+| <a name="input_prometheus_storage_volume_size"></a> [prometheus_storage_volume_size](#input_prometheus_storage_volume_size)                                           | The size of the storage volume to assign to the prometheus instance.                                                                                                                                                                                     | `string` | n/a     |   yes    |
+| <a name="input_staging_defillama_oracle_template_subdomain"></a> [staging_defillama_oracle_template_subdomain](#input_staging_defillama_oracle_template_subdomain)    | The subdomain from which the staging version of the DefiLlama oracle template should be exposed (extends the base domain).                                                                                                                               | `string` | n/a     |   yes    |
+| <a name="input_staging_erc20_kpi_token_template_subdomain"></a> [staging_erc20_kpi_token_template_subdomain](#input_staging_erc20_kpi_token_template_subdomain)       | The subdomain from which the staging version of the ERC20 KPI token template should be exposed (extends the base domain).                                                                                                                                | `string` | n/a     |   yes    |
+| <a name="input_teaser_subdomain"></a> [teaser_subdomain](#input_teaser_subdomain)                                                                                     | The subdomain from which the teaser page should be exposed (extends the base domain).                                                                                                                                                                    | `string` | n/a     |   yes    |
+| <a name="input_ui_lib_subdomain"></a> [ui_lib_subdomain](#input_ui_lib_subdomain)                                                                                     | The subdomain from which the UI library documentation should be exposed (extends the base domain).                                                                                                                                                       | `string` | n/a     |   yes    |
+| <a name="input_web3_storage_api_key"></a> [web3_storage_api_key](#input_web3_storage_api_key)                                                                         | A web3.storage API key to let IPFS based apps back up data on Filecoin through web3.storage.                                                                                                                                                             | `string` | n/a     |   yes    |
+| <a name="input_ws_rpc_url_gnosis"></a> [ws_rpc_url_gnosis](#input_ws_rpc_url_gnosis)                                                                                  | A websocket RPC URL to index contract events on Gnosis (needed by the IPFS pinner and DefiLlama answerer).                                                                                                                                               | `string` | n/a     |   yes    |
+| <a name="input_ws_rpc_url_scroll_sepolia"></a> [ws_rpc_url_scroll_sepolia](#input_ws_rpc_url_scroll_sepolia)                                                          | A websocket RPC URL to index contract events on Scroll Sepolia (needed by the IPFS pinner and DefiLlama answerer).                                                                                                                                       | `string` | n/a     |   yes    |
+| <a name="input_ws_rpc_url_sepolia"></a> [ws_rpc_url_sepolia](#input_ws_rpc_url_sepolia)                                                                               | A websocket RPC URL to index contract events on Sepolia (needed by the IPFS pinner and DefiLlama answerer).                                                                                                                                              | `string` | n/a     |   yes    |
+
+## Outputs
+
+No outputs.
+
+<!-- END_TF_DOCS -->
+
+---
+
+<a name="generating-secure-secrets">
+## Generating secure secrets
+</a>
+
+Let's say you want to generate a 32 byte hex encoded random value. You can do so
+by doing:
+
+```
+od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'
+```
+
+You can adjust the byte lengt to have more or less lengthy (and generally
+secure) values.
+
+<a name="generating-ipfs-keys">
+## Generating IPFS keys
+</a>
+
+IPFS related keys can be generated using
 [`ipfs-key`](https://github.com/whyrusleeping/ipfs-key) and a few other tricks.
 
 Let's see how you can install `ipfs-key` in order to generate the necessary
@@ -202,46 +214,38 @@ to:
 - Clone the [IPFS key repo](https://github.com/whyrusleeping/ipfs-key).
 - `cd` into it.
 - Run `go install` to install the needed dependencies.
-- Run `go run main.go -type=ed25519 | base64 -w 0`. This should print to the
-  screen a private key ID and the base64 encoded private key itself. Save the
-  two values somewhere as you'll need them.
+- Run `go run main.go -type=ed25519 | base64 -w 0` (or
+  `ipfs-key -type=ed25519 | base64 -w 0` if you could `go install` IPFS key).
+  This should print to the screen a private key ID and the base64 encoded
+  private key itself. These are the values you need.
 
-After having done the above 3 times, you should be able to set the following
-variables:
+## Deploying remotely or locally
 
-- `ipfs_node_0_peer_id`: an identifier for the first IPFS node in the cluster.
-- `ipfs_node_0_peer_private_key`: the peer private key for the first IPFS node
-  in the cluster. This must be the base64-encoded private key you have generated
-  with IPFS key following the short guide above.
-- `ipfs_node_1_peer_id`: an identifier for the second IPFS node in the cluster.
-- `ipfs_node_1_peer_private_key`: the peer private key for the second IPFS node
-  in the cluster. This must be the base64-encoded private key you have generated
-  with IPFS key following the short guide above.
-- `ipfs_cluster_bootstrap_peer_id`: an identifier for the boostrap peer in the
-  IPFS nodes cluster (in our case the boostrap node is the first IPFS node pod
-  to be created in the stateful set). This must be the private key ID you have
-  generated with IPFS key following the short guide above.
-- `ipfs_cluster_bootstrap_peer_private_key`: the bootstrap peer private key in
-  the IPFS nodes cluster. This must be the base64-encoded private key you have
-  generated with IPFS key following the short guide above.
-- `ipfs_cluster_secret`: this is a base64-encoded 32 byte random value that can
-  be generated by running `od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'`
-
-The advice here would be to create a `terraform.tfvars` file under either
-`./terraform/local` or `./terraform` (depending on where you want to perform the
-deployment) containing the definitions for the variables above in the format
-`variable_name="value_as_string"`. The 2 files should automatically be picked up
-by Terraform when executing for example the `apply` command.
+To start, the advice here would be to create a `terraform.tfvars` file under
+either `./terraform/environments/local`, `./terraform/environments/staging` or
+`./terraform/environments/production` (depending on where you want to perform
+the deployment) containing the definitions for the variables above in the format
+`variable_name="value_as_string"` or `variable_name=value_as_boolean`. In order
+to apply the various files you can use the `-var-files` flag when executing
+various Terraform commands.
 
 > **Warning** Absolutely make sure the `tfvars` files are not included in
 > version control as they contain sensitive data. A `.gitignore` rule should
 > take care of that, but be extra cautious.
 
-In addition to the above, it's necessary to have AWS credentials configured
-locally in order to perform the remote deployment. See
-[here](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)
-on how to create the file and be sure to have it ready before applying the
-Terraform config.
+### A note on workspaces
+
+The Carrot infrastructure Terraform definition uses Terraform workspaces to
+determine which environment to deploy to (stuff such as names and memory/CPU of
+the various resources depends on it).
+
+Please before deploying, create the following workspaces and switch between them
+as needed:
+
+- `prod`: executing `apply` while in this workspace will deploy production grade
+  resources.
+- `staging`: executing `apply` while in this workspace will deploy staging grade
+  resources.
 
 ## Deploying the Kubernetes cluster locally
 
@@ -249,17 +253,16 @@ It's possible to deploy and test the Kubernetes cluster locally before creating
 it remotely on DigitalOcean. In order to do so, make sure you have installed and
 correctly set up [`Minikube`](https://minikube.sigs.k8s.io/docs/) and
 [Terraform](https://developer.hashicorp.com/terraform), and have followed the
-section above on how to set variables first (pick reasonable values for the
-`ipfs_storage_volume_size` and `ipfs_cluster_storage_volume_size` variables)
+section above on how to set variables first.
 
 Once you have installed Minikube, start it locally by running `minikube start`.
 Now, run `minikube tunnel` if you want to be able to use the main ingress.
 
-Create a `terraform.tfvars` file under `./terraform/local` and populate it
-following the "variables" section above.
+Create a `terraform.tfvars` file under `./terraform/environments/local` and
+populate it following the [main module doc section](#main-module-doc) above.
 
-The `./terraform/local` folder contains the definition of a local `kubernetes`
-and `helm` providers pointing to the local Minikube cluster (notice the
+The `./terraform/local` folder contains the definition of local `kubernetes` and
+`helm` providers pointing to the local Minikube cluster (notice the
 `config_context` and `config_path` settings in both providers), as well as a
 reference to the `k8s` module that contains all the Kubernetes cluster
 configuration to terraform the right infrastructure. You can use that to create
@@ -269,15 +272,17 @@ the local cluster in the following way:
   `cd ./terraform/local`.
 - Run `terraform init`.
 - Let Terraform plan the execution of the creation of the infrastructure using
-  `terraform plan -out tfplan`. This command will create a binary `tfplan` under
-  `./terraform/local/` that Terraform can use to execute the infrastructure
-  creation in a deterministic way. Carefully examine what Terraform has planned
-  to do by either looking at the terminal (the command should print out the
-  plan) or by converting the more detailed `tfplan` binary file to a human
-  readable format (JSON) using `terraform show -json tfplan | jq > tfplan.json`
-  (the output JSON file will be put under `./terraform/local`).
+  `terraform plan -out tfplan -var-file ../environments/local`. This command
+  will create a binary `tfplan` under `./terraform/local/` that Terraform can
+  use to execute the infrastructure creation in a deterministic way. Carefully
+  examine what Terraform has planned to do by either looking at the terminal
+  (the command should print out the plan) or by converting the more detailed
+  `tfplan` binary file to a human readable format (JSON) using
+  `terraform show -json tfplan | jq > tfplan.json` (the output JSON file will be
+  put under `./terraform/local`).
 - Once you have confirmed that everything looks right in the Terraform plan, go
-  ahead and apply it using `terraform apply tfplan`.
+  ahead and apply it using
+  `terraform apply tfplan -var-file ../environments/local`.
 
 You should now see Terraform applying your K8s cluster configuration to the
 local Minikube cluster and you should now be able to use `kubectl` as usual to

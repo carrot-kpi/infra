@@ -1,5 +1,5 @@
 locals {
-  defillama_answerer_domain   = "defillama-answerer.${var.base_api_domain}"
+  defillama_answerer_domain   = local.prod ? "${var.defillama_answerer_subdomain}.api.${var.base_domain}" : "${var.defillama_answerer_subdomain}.staging.api.${var.base_domain}"
   defillama_answerer_api_port = 2223
 }
 
@@ -57,11 +57,6 @@ resource "kubernetes_deployment" "defillama_answerer" {
       }
     }
   }
-
-  depends_on = [
-    kubernetes_stateful_set.ipfs_node,
-    kubernetes_deployment.ipfs_pinner,
-  ]
 }
 
 resource "kubernetes_service_v1" "defillama_answerer" {
@@ -95,6 +90,7 @@ resource "kubernetes_ingress_v1" "defillama_answerer" {
     }
   }
   spec {
+    ingress_class_name = "nginx"
     tls {
       hosts       = [local.defillama_answerer_domain]
       secret_name = "defillama-answerer-ingress-tls"
@@ -117,12 +113,6 @@ resource "kubernetes_ingress_v1" "defillama_answerer" {
       }
     }
   }
-
-  depends_on = [
-    helm_release.nginx_ingress,
-    helm_release.cert_manager,
-    kubectl_manifest.letsencrypt_issuer_api
-  ]
 }
 
 resource "kubernetes_secret" "defillama_answerer_config" {
@@ -133,6 +123,8 @@ resource "kubernetes_secret" "defillama_answerer_config" {
 
   data = {
     "config.yaml" = templatefile("${path.module}/resources/defillama-answerer-config.yaml", {
+      prod = local.prod
+
       postgres_connection_string  = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/defillama-answerer"
       web3_storage_api_key        = var.web3_storage_api_key,
       defillama_answerer_api_port = local.defillama_answerer_api_port,

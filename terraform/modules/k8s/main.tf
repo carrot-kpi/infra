@@ -4,3 +4,6 @@ resource "kubernetes_namespace" "api" {
   }
 }
 
+locals {
+  prod = terraform.workspace == "prod"
+}

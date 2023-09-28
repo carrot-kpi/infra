@@ -1,5 +1,5 @@
 locals {
-  grafana_dashboard_domain    = "grafana-dashboard.${var.base_api_domain}"
+  grafana_dashboard_domain    = local.prod ? "${var.grafana_subdomain}.${var.base_domain}" : "${var.grafana_subdomain}.staging.${var.base_domain}"
   grafana_storage_volume_name = "grafana"
   loki_storage_volume_name    = "storage-loki"
 }
@@ -80,6 +80,7 @@ resource "kubernetes_ingress_v1" "grafana_dashboard" {
     }
   }
   spec {
+    ingress_class_name = "nginx"
     tls {
       hosts       = [local.grafana_dashboard_domain]
       secret_name = "grafana-dashboard-ingress-tls"
@@ -102,11 +103,4 @@ resource "kubernetes_ingress_v1" "grafana_dashboard" {
       }
     }
   }
-
-  depends_on = [
-    helm_release.nginx_ingress,
-    helm_release.cert_manager,
-    helm_release.grafana,
-    kubectl_manifest.letsencrypt_issuer_monitoring
-  ]
 }

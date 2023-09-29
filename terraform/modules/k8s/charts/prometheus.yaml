@@ -6,7 +6,7 @@ server:
     - key: "monitoring-service"
       value: "true"
       effect: "NoSchedule"
-extraScrapeConfigs:
+extraScrapeConfigs: |
   - job_name: 'kubernetes-pods-extra'
     kubernetes_sd_configs:
       - role: pod

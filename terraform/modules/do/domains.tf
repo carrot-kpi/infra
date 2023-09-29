@@ -7,35 +7,35 @@ resource "digitalocean_domain" "base" {
 resource "digitalocean_record" "ipfs_gateway" {
   domain = digitalocean_domain.base.name
   type   = "A"
-  name   = local.prod ? "${var.ipfs_gateway_subdomain}.api" : "${var.ipfs_gateway_subdomain}.staging.api"
+  name   = local.prod ? "${var.ipfs_gateway_subdomain}.api" : "${var.ipfs_gateway_subdomain}.api.staging"
   value  = var.cluster_ingress_ip
 }
 
 resource "digitalocean_record" "pinning_proxy" {
   domain = digitalocean_domain.base.name
   type   = "A"
-  name   = local.prod ? "${var.pinning_proxy_subdomain}.api" : "${var.pinning_proxy_subdomain}.staging.api"
+  name   = local.prod ? "${var.pinning_proxy_subdomain}.api" : "${var.pinning_proxy_subdomain}.api.staging"
   value  = var.cluster_ingress_ip
 }
 
 resource "digitalocean_record" "defillama_answerer" {
   domain = digitalocean_domain.base.name
   type   = "A"
-  name   = local.prod ? "${var.defillama_answerer_subdomain}.api" : "${var.defillama_answerer_subdomain}.staging.api"
+  name   = local.prod ? "${var.defillama_answerer_subdomain}.api" : "${var.defillama_answerer_subdomain}.api.staging"
   value  = var.cluster_ingress_ip
 }
 
 resource "digitalocean_record" "ipfs_dnsaddr_0" {
   domain = digitalocean_domain.base.name
   type   = "TXT"
-  name   = local.prod ? "_dnsaddr.api.ipfs-0" : "_dnsaddr.staging.api.ipfs-0"
+  name   = local.prod ? "_dnsaddr.api.ipfs-0" : "_dnsaddr.api.staging.ipfs-0"
   value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40000/ws/p2p/${var.ipfs_node_0_peer_id}"
 }
 
 resource "digitalocean_record" "ipfs_dnsaddr_1" {
   domain = digitalocean_domain.base.name
   type   = "TXT"
-  name   = local.prod ? "_dnsaddr.api.ipfs-1" : "_dnsaddr.staging.api.ipfs-1"
+  name   = local.prod ? "_dnsaddr.api.ipfs-1" : "_dnsaddr.api.staging.ipfs-1"
   value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40001/ws/p2p/${var.ipfs_node_1_peer_id}"
 }
 

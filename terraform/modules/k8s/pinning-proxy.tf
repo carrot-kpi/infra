@@ -1,5 +1,5 @@
 locals {
-  pinning_proxy_domain = local.prod ? "${var.pinning_proxy_subdomain}.api.${var.base_domain}" : "${var.pinning_proxy_subdomain}.staging.api.${var.base_domain}"
+  pinning_proxy_domain = local.prod ? "${var.pinning_proxy_subdomain}.api.${var.base_domain}" : "${var.pinning_proxy_subdomain}.api.staging.${var.base_domain}"
 }
 
 resource "kubernetes_deployment" "pinning_proxy" {

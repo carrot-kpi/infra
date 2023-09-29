@@ -1,4 +1,6 @@
 controller:
+  podLabels:
+    indexable_metrics: "true"
   publishService:
     enabled: true
   config:

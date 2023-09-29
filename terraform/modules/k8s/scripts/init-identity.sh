@@ -12,10 +12,10 @@ apk add --no-cache jq
 
 echo "setting identity data"
 if [ "$(cat /proc/sys/kernel/hostname)" == "ipfs-node-0" ]; then
-  jq '.Identity.PeerId = "${ipfs_node_0_peer_id}"' $json_config_location >tmp.json && mv tmp.json $json_config_location
+  jq '.Identity.PeerID = "${ipfs_node_0_peer_id}"' $json_config_location >tmp.json && mv tmp.json $json_config_location
   jq '.Identity.PrivKey = "${ipfs_node_0_peer_private_key}"' $json_config_location >tmp.json && mv tmp.json $json_config_location
 else
-  jq '.Identity.PeerId = "${ipfs_node_1_peer_id}"' $json_config_location >tmp.json && mv tmp.json $json_config_location
+  jq '.Identity.PeerID = "${ipfs_node_1_peer_id}"' $json_config_location >tmp.json && mv tmp.json $json_config_location
   jq '.Identity.PrivKey = "${ipfs_node_1_peer_private_key}"' $json_config_location >tmp.json && mv tmp.json $json_config_location
 fi
 

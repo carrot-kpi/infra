@@ -12,8 +12,9 @@ resource "kubernetes_deployment" "ipfs_pinner" {
     template {
       metadata {
         labels = {
-          app            = "pinner"
-          indexable_logs = true
+          app               = "pinner"
+          indexable_logs    = true
+          indexable_metrics = true
         }
       }
       spec {

@@ -1,4 +1,6 @@
 loki:
+  podLabels:
+    indexable_metrics: "true"
   auth_enabled: false
   analytics:
     reporting_enabled: false
@@ -58,6 +60,8 @@ monitoring:
         value: "true"
         effect: "NoSchedule"
 singleBinary:
+  podLabels:
+    indexable_metrics: "true"
   replicas: 1
   persistence:
     enabled: true
@@ -67,6 +71,8 @@ singleBinary:
       value: "true"
       effect: "NoSchedule"
 tableManager:
+  podLabels:
+    indexable_metrics: "true"
   retention_period: ${loki_retention_period}
   retention_deletes_enabled: true
   tolerations:
@@ -80,21 +86,29 @@ enterprise:
         value: "true"
         effect: "NoSchedule"
 write:
+  podLabels:
+    indexable_metrics: "true"
   tolerations:
     - key: "monitoring-service"
       value: "true"
       effect: "NoSchedule"
 read:
+  podLabels:
+    indexable_metrics: "true"
   tolerations:
     - key: "monitoring-service"
       value: "true"
       effect: "NoSchedule"
 backend:
+  podLabels:
+    indexable_metrics: "true"
   tolerations:
     - key: "monitoring-service"
       value: "true"
       effect: "NoSchedule"
 gateway:
+  podLabels:
+    indexable_metrics: "true"
   tolerations:
     - key: "monitoring-service"
       value: "true"

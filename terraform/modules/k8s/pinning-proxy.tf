@@ -16,8 +16,9 @@ resource "kubernetes_deployment" "pinning_proxy" {
     template {
       metadata {
         labels = {
-          app            = "pinning-proxy"
-          indexable_logs = true
+          app               = "pinning-proxy"
+          indexable_logs    = true
+          indexable_metrics = true
         }
       }
       spec {

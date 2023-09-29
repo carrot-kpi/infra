@@ -1,3 +1,5 @@
+podLabels:
+  indexable_metrics: "true"
 deployNodeAgent: true
 initContainers:
   - name: velero-aws

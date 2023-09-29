@@ -1,3 +1,5 @@
+podLabels:
+  indexable_metrics: "true"
 config:
   logFormat: json
   clients:

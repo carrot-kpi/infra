@@ -1,4 +1,9 @@
 server:
+  podLabels:
+    indexable_metrics: "true"
+  global:
+    scrape_interval: 30s
+    evaluation_interval: 30s
   persistentVolume:
     size: ${prometheus_storage_volume_size}
   retention: ${prometheus_retention_period}
@@ -11,13 +16,17 @@ extraScrapeConfigs: |
     kubernetes_sd_configs:
       - role: pod
     relabel_configs:
-      - source_labels: [__meta_kubernetes_pod_label_indexable_logs]
+      - source_labels: [__meta_kubernetes_pod_label_indexable_metrics]
         action: keep
-        regex: "^true$" 
+        regex: "^true$"
 alertmanager:
   enabled: false
   persistence:
     size: 0M
+kube-state-metrics:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
 resources:
   limits:
     cpu: 100m

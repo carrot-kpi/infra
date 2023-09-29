@@ -17,8 +17,9 @@ resource "kubernetes_deployment" "defillama_answerer" {
     template {
       metadata {
         labels = {
-          app            = "defillama-answerer"
-          indexable_logs = true
+          app               = "defillama-answerer"
+          indexable_logs    = true
+          indexable_metrics = true
         }
       }
       spec {

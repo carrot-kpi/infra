@@ -1,3 +1,5 @@
+extraLabels:
+  indexable_metrics: "true"
 tolerations:
   - key: "monitoring-service"
     value: "true"

@@ -239,15 +239,16 @@ The Carrot infrastructure Terraform definition uses Terraform workspaces to
 determine which environment to deploy to (stuff such as names and memory/CPU of
 the various resources depends on it).
 
-Please before deploying, from the `/terraform` directory, create the following workspaces and switch between them
-as needed:
+Please before deploying, from the `/terraform` directory, create the following
+workspaces and switch between them as needed:
 
 - `prod`: executing `apply` while in this workspace will deploy production grade
   resources.
 - `staging`: executing `apply` while in this workspace will deploy staging grade
   resources.
 
-When deploying the cluster locally the `default` namespace inside `/terraform/local` shoule be enough.
+When deploying the cluster locally the `default` namespace inside
+`/terraform/local` shoule be enough.
 
 ## Deploying the Kubernetes cluster locally
 

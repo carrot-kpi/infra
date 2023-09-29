@@ -1,14 +1,22 @@
 #!/bin/sh
 
-set -x
-
 if [ -f /data/ipfs/repo.lock ]; then
   echo "removing ipfs repo lock file"
   rm /data/ipfs/repo.lock
 fi
 
+json_config_location="/data/ipfs/config"
+
+echo "deleting previous config"
+rm -rf $json_config_location
+
+echo "initializing default ipfs config"
 ipfs init --profile=server
 
+echo "setting max volume size"
+ipfs config Datastore.StorageMax '${storage_volume_size}'
+
+echo "setting swarm connmgr settings"
 ipfs config --json Swarm.ConnMgr '{
   "Type": "basic",
   "LowWater": 20,
@@ -16,14 +24,21 @@ ipfs config --json Swarm.ConnMgr '{
   "GracePeriod": "10s"
 }'
 
+echo "setting swarm addresses"
 ipfs config --json Addresses.Swarm '[
   "/ip4/0.0.0.0/tcp/4001/ws"
 ]'
 
+echo "setting swarm gateway address"
 ipfs config Addresses.Gateway '/ip4/0.0.0.0/tcp/8080'
-ipfs config Routing.Type 'dhtclient'
-ipfs config Swarm.DisableBandwidthMetrics 'true'
 
+echo "setting routing type"
+ipfs config Routing.Type 'dhtclient'
+
+echo "disabling bandwidth metrics"
+ipfs config --bool Swarm.DisableBandwidthMetrics 'true'
+
+echo "updating peers list"
 # the peers include pinata and web3.storage, in order
 ipfs config --json Peering.Peers '[
   {
@@ -178,28 +193,17 @@ ipfs config --json Peering.Peers '[
   }
 ]'
 
-if [ "$(cat /proc/sys/kernel/hostname)" == "ipfs-node-0" ]; then
-  ipfs config Identity '{
-    "PeerID": "${ipfs_node_0_peer_id}",
-    "PrivKey": "${ipfs_node_0_peer_private_key}"
-  }'
-  ipfs config --json Addresses.AppendAnnounce '[
-    "${node_0_multiaddr}"
-  ]'
-else
-  ipfs config Identity '{
-    "PeerID": "${ipfs_node_1_peer_id}",
-    "PrivKey": "${ipfs_node_1_peer_private_key}"
-  }'
-  ipfs config --json Addresses.AppendAnnounce '[
-    "${node_1_multiaddr}"
-  ]'
-fi
-
+echo "resetting rest of the config"
 ipfs config --json Swarm.AddrFilters '[]'
 ipfs config --json Addresses.NoAnnounce '[]'
 ipfs config --json Addresses.Announce '[]'
 
-chown -R ipfs /data/ipfs
+echo "setting node-specific data"
+if [ "$(cat /proc/sys/kernel/hostname)" == "ipfs-node-0" ]; then
+  ipfs config --json Addresses.AppendAnnounce '["${node_0_multiaddr}"]'
+else
+  ipfs config --json Addresses.AppendAnnounce '["${node_1_multiaddr}"]'
+fi
 
+echo "done"
 exit 0

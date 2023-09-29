@@ -9,7 +9,7 @@ locals {
   kubo_storage_volume_name         = "kubo-storage"
   ipfs_cluster_storage_volume_name = "ipfs-cluster-storage"
 
-  ipfs_gateway_domain = local.prod ? "${var.ipfs_gateway_subdomain}.api.${var.base_domain}" : "${var.ipfs_gateway_subdomain}.staging.api.${var.base_domain}"
+  ipfs_gateway_domain = local.prod ? "${var.ipfs_gateway_subdomain}.api.${var.base_domain}" : "${var.ipfs_gateway_subdomain}.api.staging.${var.base_domain}"
 }
 
 resource "kubernetes_stateful_set" "ipfs_node" {
@@ -35,7 +35,20 @@ resource "kubernetes_stateful_set" "ipfs_node" {
         init_container {
           name    = "init-kubo"
           image   = "ipfs/kubo:v0.22.0"
-          command = ["sh", "/custom/init.sh"]
+          command = ["sh", "/custom/init-kubo.sh"]
+          volume_mount {
+            name       = local.kubo_init_scripts_volume_name
+            mount_path = "/custom"
+          }
+          volume_mount {
+            name       = local.kubo_storage_volume_name
+            mount_path = "/data/ipfs"
+          }
+        }
+        init_container {
+          name    = "init-identity"
+          image   = "alpine:latest"
+          command = ["sh", "/custom/init-identity.sh"]
           volume_mount {
             name       = local.kubo_init_scripts_volume_name
             mount_path = "/custom"
@@ -319,14 +332,17 @@ resource "kubernetes_secret" "kubo_init_scripts" {
   }
 
   data = {
-    "init.sh" = templatefile("${path.module}/scripts/init-kubo.sh", {
+    "init-kubo.sh" = templatefile("${path.module}/scripts/init-kubo.sh", {
+      storage_volume_size = var.ipfs_storage_volume_size
+      node_0_multiaddr    = "/ip4/${local.cluster_ingress_ip}/tcp/40000/ws"
+      node_1_multiaddr    = "/ip4/${local.cluster_ingress_ip}/tcp/40001/ws"
+    })
+    "init-identity.sh" = templatefile("${path.module}/scripts/init-identity.sh", {
       ipfs_node_0_peer_id          = var.ipfs_node_0_peer_id
       ipfs_node_0_peer_private_key = var.ipfs_node_0_peer_private_key
-      node_0_multiaddr             = "/ip4/${local.cluster_ingress_ip}/tcp/40000/ws"
 
       ipfs_node_1_peer_id          = var.ipfs_node_1_peer_id
       ipfs_node_1_peer_private_key = var.ipfs_node_1_peer_private_key
-      node_1_multiaddr             = "/ip4/${local.cluster_ingress_ip}/tcp/40001/ws"
     })
   }
 }

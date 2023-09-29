@@ -34,22 +34,22 @@ module "do" {
 }
 
 provider "kubernetes" {
-  host                   = module.do.k8s_cluster_endpoint
-  token                  = module.do.k8s_cluster_token
-  cluster_ca_certificate = module.do.k8s_cluster_certificate
+  host                   = module.do.k8s_cluster_credentials.endpoint
+  token                  = module.do.k8s_cluster_credentials.token
+  cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
 }
 
 provider "kubectl" {
-  host                   = module.do.k8s_cluster_endpoint
-  token                  = module.do.k8s_cluster_token
-  cluster_ca_certificate = module.do.k8s_cluster_certificate
+  host                   = module.do.k8s_cluster_credentials.endpoint
+  token                  = module.do.k8s_cluster_credentials.token
+  cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
 }
 
 provider "helm" {
   kubernetes {
-    host                   = module.do.k8s_cluster_endpoint
-    token                  = module.do.k8s_cluster_token
-    cluster_ca_certificate = module.do.k8s_cluster_certificate
+    host                   = module.do.k8s_cluster_credentials.endpoint
+    token                  = module.do.k8s_cluster_credentials.token
+    cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
   }
 }
 
@@ -59,6 +59,10 @@ module "k8s" {
   // constants
   persistent_volume_storage_class = "do-block-storage-retain"
   local                           = false
+
+  // do
+  do_spaces_access_id  = var.do_spaces_access_id
+  do_spaces_secret_key = var.do_spaces_secret_key
 
   // domains
   base_domain                  = var.base_domain
@@ -100,7 +104,7 @@ module "k8s" {
   prometheus_storage_volume_size = var.prometheus_storage_volume_size
 
   // velero
-  velero_digitalocean_backups_bucket = can(module.do.backups_bucket) ? module.do.backups_bucket : null
+  velero_digitalocean_backups_bucket_data = module.do.backups_bucket_data
 
   // ws rpcs
   ws_rpc_url_sepolia        = var.ws_rpc_url_sepolia
@@ -117,4 +121,9 @@ module "k8s" {
 
   // misc
   web3_storage_api_key = var.web3_storage_api_key
+}
+
+output "backups_enabled" {
+  description = "Whether backups will be enabled or not."
+  value       = module.do.backups_bucket_data != null
 }

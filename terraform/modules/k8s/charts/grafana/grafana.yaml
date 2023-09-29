@@ -1,0 +1,150 @@
+tolerations:
+  - key: "monitoring-service"
+    value: "true"
+    effect: "NoSchedule"
+persistence:
+  enabled: true
+  size: ${grafana_storage_volume_size}
+  annotations:
+    name: ${grafana_storage_volume_name}
+readinessProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+    scheme: HTTP
+livenessProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+    scheme: HTTP
+  initialDelaySeconds: 60
+  timeoutSeconds: 30
+  failureThreshold: 10
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Loki
+        uid: loki-default
+        type: loki
+        url: http://loki.${monitoring_namespace}:3100
+        isDefault: true
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        url: http://prometheus-server.${monitoring_namespace}
+        isDefault: false
+alerting:
+  rules.yaml:
+    # use this to delete any alert rule
+    # apiVersion: 1
+    # deleteRules:
+    # - orgId: 1
+    #   uid: <rule_id>
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: api-errors
+        folder: pinning-proxy
+        interval: 1m
+        rules:
+          - uid: de5212f7-e319-4563-ac26-9a71d42abd1b
+            title: Test
+            condition: C
+            data:
+              - refId: A
+                queryType: range
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: loki-default
+                model:
+                  editorMode: builder
+                  expr: count by(app) (rate({app="pinning-proxy"} | json level="label" | level = `error` [$__interval]))
+                  hide: false
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  queryType: range
+                  refId: A
+              - refId: B
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                          - B
+                      reducer:
+                        params: []
+                        type: sum
+                      type: query
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: A
+                  hide: false
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  reducer: sum
+                  refId: B
+                  type: reduce
+              - refId: C
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  conditions:
+                    - evaluator:
+                        params:
+                          - 5
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                          - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: B
+                  hide: false
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: C
+                  type: threshold
+            noDataState: NoData
+            execErrState: Error
+            for: 1m
+            annotations:
+              description: Test description
+              summary: Test summary
+            labels:
+              service: pinning-proxy
+            isPaused: false
+  contactpoints.yaml:
+    apiVersion: 1
+    # use this to delete any alert rule
+    # deleteContactPoints:
+    # - orgId: 1
+    #   uid: <rule_id>
+    contactPoints:
+      - orgId: 1
+        name: Telegram Channel
+        receivers:
+          - uid: telegram-channel
+            type: telegram
+            settings:
+              chatid: "${grafana_telegram_contact_point_chat_id}"
+              bottoken: ${grafana_telegram_contact_point_bot_token}

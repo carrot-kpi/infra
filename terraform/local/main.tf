@@ -1,9 +1,16 @@
 module "k8s" {
-  source = "../k8s"
+  source = "../modules/k8s"
 
   // constants
   persistent_volume_storage_class = "standard"
   local                           = true
+
+  // domains
+  base_domain                  = var.base_domain
+  defillama_answerer_subdomain = var.defillama_answerer_subdomain
+  ipfs_gateway_subdomain       = var.ipfs_gateway_subdomain
+  grafana_subdomain            = var.grafana_subdomain
+  pinning_proxy_subdomain      = var.pinning_proxy_subdomain
 
   // ipfs cluster
   ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id
@@ -52,5 +59,4 @@ module "k8s" {
 
   // misc
   web3_storage_api_key = var.web3_storage_api_key
-  base_api_domain      = "carrot.local"
 }

@@ -1,32 +1,71 @@
-module "aws" {
-  source = "./aws"
+provider "aws" {
+  region = "us-east-1"
+}
+
+provider "digitalocean" {
+  token             = var.do_token
+  spaces_access_id  = var.do_spaces_access_id
+  spaces_secret_key = var.do_spaces_secret_key
 }
 
 module "do" {
-  source = "./do"
-
-  // aws
-  aws_cloudfront_distribution_domain            = module.aws.cloudfront_distribution_domain
-  aws_static_carrot_kpi_certificate_dns_records = module.aws.static_carrot_kpi_certificate_dns_records
-
-  // do
-  do_token = var.do_token
+  source = "./modules/do"
 
   // ipfs
   ipfs_node_0_peer_id = var.ipfs_node_0_peer_id
   ipfs_node_1_peer_id = var.ipfs_node_1_peer_id
 
+  // domains
+  base_domain                                 = var.base_domain
+  defillama_answerer_subdomain                = var.defillama_answerer_subdomain
+  ipfs_gateway_subdomain                      = var.ipfs_gateway_subdomain
+  grafana_subdomain                           = var.grafana_subdomain
+  pinning_proxy_subdomain                     = var.pinning_proxy_subdomain
+  ui_lib_subdomain                            = var.ui_lib_subdomain
+  app_subdomain                               = var.app_subdomain
+  documentation_subdomain                     = var.documentation_subdomain
+  teaser_subdomain                            = var.teaser_subdomain
+  alpha_app_subdomain                         = var.alpha_app_subdomain
+  staging_erc20_kpi_token_template_subdomain  = var.staging_erc20_kpi_token_template_subdomain
+  staging_defillama_oracle_template_subdomain = var.staging_defillama_oracle_template_subdomain
+
   // misc
   cluster_ingress_ip = module.k8s.cluster_ingress_ip
-  base_api_domain    = var.base_api_domain
+}
+
+provider "kubernetes" {
+  host                   = module.do.k8s_cluster_endpoint
+  token                  = module.do.k8s_cluster_token
+  cluster_ca_certificate = module.do.k8s_cluster_certificate
+}
+
+provider "kubectl" {
+  host                   = module.do.k8s_cluster_endpoint
+  token                  = module.do.k8s_cluster_token
+  cluster_ca_certificate = module.do.k8s_cluster_certificate
+}
+
+provider "helm" {
+  kubernetes {
+    host                   = module.do.k8s_cluster_endpoint
+    token                  = module.do.k8s_cluster_token
+    cluster_ca_certificate = module.do.k8s_cluster_certificate
+  }
 }
 
 module "k8s" {
-  source = "./k8s"
+  source = "./modules/k8s"
 
   // constants
   persistent_volume_storage_class = "do-block-storage-retain"
   local                           = false
+
+  // domains
+  base_domain                  = var.base_domain
+  defillama_answerer_subdomain = var.defillama_answerer_subdomain
+  ipfs_gateway_subdomain       = var.ipfs_gateway_subdomain
+  grafana_subdomain            = var.grafana_subdomain
+  pinning_proxy_subdomain      = var.pinning_proxy_subdomain
 
   // ipfs cluster
   ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id
@@ -60,6 +99,9 @@ module "k8s" {
   prometheus_retention_period    = var.prometheus_retention_period
   prometheus_storage_volume_size = var.prometheus_storage_volume_size
 
+  // velero
+  velero_digitalocean_backups_bucket = can(module.do.backups_bucket) ? module.do.backups_bucket : null
+
   // ws rpcs
   ws_rpc_url_sepolia        = var.ws_rpc_url_sepolia
   ws_rpc_url_gnosis         = var.ws_rpc_url_gnosis
@@ -75,5 +117,4 @@ module "k8s" {
 
   // misc
   web3_storage_api_key = var.web3_storage_api_key
-  base_api_domain      = var.base_api_domain
 }

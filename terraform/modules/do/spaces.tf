@@ -1,5 +1,5 @@
 locals {
-  backups_bucket_name       = "carrot-backups"
+  backups_bucket_name       = "prod-carrot-backups"
   static_assets_bucket_name = local.prod ? "prod-carrot-static-assets" : "staging-carrot-static-assets"
   static_assets_cdn_domain  = local.prod ? "static.${var.base_domain}" : "static.staging.${var.base_domain}"
 

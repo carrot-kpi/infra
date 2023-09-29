@@ -107,7 +107,6 @@ resource "kubernetes_ingress_v1" "pinning_proxy" {
     name      = "pinning-proxy"
     namespace = kubernetes_namespace.api.metadata.0.name
     annotations = {
-      "kubernetes.io/ingress.class"                       = "nginx"
       "cert-manager.io/issuer"                            = "letsencrypt"
       "nginx.ingress.kubernetes.io/limit-rps"             = 20
       "nginx.ingress.kubernetes.io/limit-req-status-code" = 429

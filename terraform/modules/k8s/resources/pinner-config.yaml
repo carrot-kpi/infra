@@ -2,7 +2,6 @@ ipfs_api_endpoint: "http://ipfs-node:9095"
 db_connection_string: "${postgres_connection_string}"
 web3_storage_api_key: "${web3_storage_api_key}" 
 chain_configs:
-  %{ if prod }
   # gnosis
   100:
     ws_rpc_endpoint: "${ws_rpc_url_gnosis}"
@@ -16,7 +15,6 @@ chain_configs:
     oracles_manager:
       address: "0xc9E426B468d334AF6208ef9b3bA5f599d1417c6e"
       deployment_block: 28680520
-  %{ else }
   # sepolia
   11155111:
     ws_rpc_endpoint: "${ws_rpc_url_sepolia}"
@@ -31,17 +29,16 @@ chain_configs:
       address: "0x940d1D2F5c5724a37593D323bFde54F81D6f11C0"
       deployment_block: 3784917
   # scroll sepolia
-  534351:
-    ws_rpc_endpoint: "${ws_rpc_url_scroll_sepolia}"
-    logs_blocks_range: 7000
-    factory:
-      address: "0x64a0745EF9d3772d9739D9350873eD3703bE45eC"
-      deployment_block: 416670
-    kpi_tokens_manager:
-      address: "0xD4AC4AaFb81eC774E49AA755A66EfCe4574D6276"
-      deployment_block: 416672
-    oracles_manager:
-      address: "0xD3Fe5d463dD1fd943CCC2271F2ea980B898B5DA3"
-      deployment_block: 416675
-  %{ endif }
+  # 534351:
+  #   ws_rpc_endpoint: "${ws_rpc_url_scroll_sepolia}"
+  #   logs_blocks_range: 7000
+  #   factory:
+  #     address: "0x64a0745EF9d3772d9739D9350873eD3703bE45eC"
+  #     deployment_block: 416670
+  #   kpi_tokens_manager:
+  #     address: "0xD4AC4AaFb81eC774E49AA755A66EfCe4574D6276"
+  #     deployment_block: 416672
+  #   oracles_manager:
+  #     address: "0xD3Fe5d463dD1fd943CCC2271F2ea980B898B5DA3"
+  #     deployment_block: 416675
 

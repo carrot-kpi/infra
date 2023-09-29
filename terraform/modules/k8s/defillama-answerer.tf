@@ -1,5 +1,5 @@
 locals {
-  defillama_answerer_domain   = local.prod ? "${var.defillama_answerer_subdomain}.api.${var.base_domain}" : "${var.defillama_answerer_subdomain}.staging.api.${var.base_domain}"
+  defillama_answerer_domain   = local.prod ? "${var.defillama_answerer_subdomain}.api.${var.base_domain}" : "${var.defillama_answerer_subdomain}.api.staging.${var.base_domain}"
   defillama_answerer_api_port = 2223
 }
 

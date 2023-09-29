@@ -6,6 +6,14 @@ server:
     - key: "monitoring-service"
       value: "true"
       effect: "NoSchedule"
+extraScrapeConfigs:
+  - job_name: 'kubernetes-pods-extra'
+    kubernetes_sd_configs:
+      - role: pod
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_label_indexable_logs]
+        action: keep
+        regex: "^true$" 
 alertmanager:
   enabled: false
   persistence:

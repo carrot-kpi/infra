@@ -83,7 +83,6 @@ resource "kubernetes_ingress_v1" "defillama_answerer" {
     name      = "defillama-answerer"
     namespace = kubernetes_namespace.api.metadata.0.name
     annotations = {
-      "kubernetes.io/ingress.class"                       = "nginx"
       "cert-manager.io/issuer"                            = "letsencrypt"
       "nginx.ingress.kubernetes.io/limit-rps"             = 20
       "nginx.ingress.kubernetes.io/limit-req-status-code" = 429

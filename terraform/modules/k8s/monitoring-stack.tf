@@ -73,7 +73,6 @@ resource "kubernetes_ingress_v1" "grafana_dashboard" {
     name      = "grafana-dashboard"
     namespace = kubernetes_namespace.monitoring.metadata.0.name
     annotations = {
-      "kubernetes.io/ingress.class"                       = "nginx"
       "cert-manager.io/issuer"                            = "letsencrypt"
       "nginx.ingress.kubernetes.io/limit-rps"             = 50
       "nginx.ingress.kubernetes.io/limit-req-status-code" = 429

@@ -175,7 +175,9 @@ No resources.
 
 ## Outputs
 
-No outputs.
+| Name                                                                             | Description                             |
+| -------------------------------------------------------------------------------- | --------------------------------------- |
+| <a name="output_backups_enabled"></a> [backups_enabled](#output_backups_enabled) | Whether backups will be enabled or not. |
 
 <!-- END_TF_DOCS -->
 

@@ -17,4 +17,14 @@ terraform {
       version = ">= 2.9.0"
     }
   }
+
+  backend "s3" {
+    shared_credentials_file     = "~/.digitalocean/credentials"
+    endpoint                    = "https://nyc3.digitaloceanspaces.com"
+    region                      = "us-east-1" # unused, but necessary
+    bucket                      = "carrot-tf-state"
+    workspace_key_prefix        = ""
+    key                         = "terraform.tfstate"
+    skip_credentials_validation = true
+  }
 }

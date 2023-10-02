@@ -1,4 +1,5 @@
 locals {
+  tf_state_bucket_name      = "carrot-tf-state"
   backups_bucket_name       = "prod-carrot-backups"
   log_chunks_bucket_name    = local.prod ? "prod-carrot-log-chunks" : "staging-carrot-log-chunks"
   logs_ruler_bucket_name    = local.prod ? "prod-carrot-logs-ruler" : "staging-carrot-logs-ruler"
@@ -22,6 +23,11 @@ locals {
   token_list_logo_path = "${path.module}/resources/${local.token_list_logo_name}"
 }
 
+resource "digitalocean_spaces_bucket" "tf_state" {
+  name = local.tf_state_bucket_name
+  acl  = "private"
+}
+
 resource "digitalocean_spaces_bucket" "backups" {
   count = local.prod ? 1 : 0
 
@@ -37,7 +43,7 @@ resource "digitalocean_spaces_bucket" "log_chunks" {
       days = var.log_retention_days
     }
   }
-  acl  = "private"
+  acl = "private"
 }
 
 resource "digitalocean_spaces_bucket" "logs_ruler" {

@@ -50,6 +50,7 @@ No modules.
 | [digitalocean_spaces_bucket.logs_admin](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                          | resource    |
 | [digitalocean_spaces_bucket.logs_ruler](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                          | resource    |
 | [digitalocean_spaces_bucket.static_assets](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                       | resource    |
+| [digitalocean_spaces_bucket.tf_state](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                            | resource    |
 | [digitalocean_spaces_bucket_cors_configuration.static_assets](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket_cors_configuration) | resource    |
 | [digitalocean_spaces_bucket_object.featured_blacklisted_tokens](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket_object)           | resource    |
 | [digitalocean_spaces_bucket_object.hero_video_mp4](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket_object)                        | resource    |

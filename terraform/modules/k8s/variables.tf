@@ -117,11 +117,32 @@ variable "grafana_telegram_contact_point_bot_token" {
 }
 
 // loki
-variable "loki_retention_period" {
-  description = "The maximum time for which logs stored by Loki are retained before being deleted."
-}
 variable "loki_storage_volume_size" {
   description = "The size of the storage volume to assign to the Loki instance"
+}
+variable "loki_digitalocean_log_chunks_bucket_data" {
+  type = object({
+    name     = string
+    region   = string
+    endpoint = string
+  })
+  description = "A DigitalOcean bucket object that will be used to store Loki log chunks."
+}
+variable "loki_digitalocean_logs_ruler_bucket_data" {
+  type = object({
+    name     = string
+    region   = string
+    endpoint = string
+  })
+  description = "A DigitalOcean bucket object that will be used to store Loki ruler data."
+}
+variable "loki_digitalocean_logs_admin_bucket_data" {
+  type = object({
+    name     = string
+    region   = string
+    endpoint = string
+  })
+  description = "A DigitalOcean bucket object that will be used to store Loki admin data."
 }
 
 // prometheus

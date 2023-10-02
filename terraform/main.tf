@@ -11,6 +11,9 @@ provider "digitalocean" {
 module "do" {
   source = "./modules/do"
 
+  // spaces
+  log_retention_days = var.log_retention_days
+
   // ipfs
   ipfs_node_0_peer_id = var.ipfs_node_0_peer_id
   ipfs_node_1_peer_id = var.ipfs_node_1_peer_id
@@ -61,8 +64,8 @@ module "k8s" {
   local                           = false
 
   // do
-  do_spaces_access_id  = var.do_spaces_access_id
-  do_spaces_secret_key = var.do_spaces_secret_key
+  do_spaces_access_id   = var.do_spaces_access_id
+  do_spaces_secret_key  = var.do_spaces_secret_key
 
   // domains
   base_domain                  = var.base_domain
@@ -96,8 +99,10 @@ module "k8s" {
   grafana_storage_volume_size              = var.grafana_storage_volume_size
 
   // loki
-  loki_retention_period    = var.loki_retention_period
-  loki_storage_volume_size = var.loki_storage_volume_size
+  loki_storage_volume_size                 = var.loki_storage_volume_size
+  loki_digitalocean_log_chunks_bucket_data = module.do.log_chunks_bucket_data
+  loki_digitalocean_logs_ruler_bucket_data = module.do.logs_ruler_bucket_data
+  loki_digitalocean_logs_admin_bucket_data = module.do.logs_admin_bucket_data
 
   // prometheus
   prometheus_retention_period    = var.prometheus_retention_period

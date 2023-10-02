@@ -29,8 +29,16 @@ resource "helm_release" "loki" {
 
   values = [
     templatefile("${path.module}/charts/loki.yaml", {
-      loki_retention_period    = var.loki_retention_period
       loki_storage_volume_size = var.loki_storage_volume_size
+
+      chunks_bucket_name = var.loki_digitalocean_log_chunks_bucket_data.name
+      ruler_bucket_name  = var.loki_digitalocean_logs_ruler_bucket_data.name
+      admin_bucket_name  = var.loki_digitalocean_logs_admin_bucket_data.name
+
+      digitalocean_bucket_endpoint          = "https://${var.loki_digitalocean_log_chunks_bucket_data.endpoint}"
+      digitalocean_bucket_region            = var.loki_digitalocean_log_chunks_bucket_data.region
+      digitalocean_bucket_access_key_id     = var.do_spaces_access_id
+      digitalocean_bucket_secret_access_key = var.do_spaces_secret_key
     })
   ]
 }

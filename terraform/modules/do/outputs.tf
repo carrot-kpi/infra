@@ -16,3 +16,30 @@ output "backups_bucket_data" {
     endpoint = digitalocean_spaces_bucket.backups.0.endpoint
   } : null
 }
+
+output "log_chunks_bucket_data" {
+  description = "Generic data regarding the created log chunks bucket."
+  value = {
+    name     = digitalocean_spaces_bucket.log_chunks.name
+    region   = digitalocean_spaces_bucket.log_chunks.region
+    endpoint = digitalocean_spaces_bucket.log_chunks.endpoint
+  }
+}
+
+output "logs_ruler_bucket_data" {
+  description = "Generic data regarding the created logs ruler bucket."
+  value = {
+    name     = digitalocean_spaces_bucket.logs_ruler.name
+    region   = digitalocean_spaces_bucket.logs_ruler.region
+    endpoint = digitalocean_spaces_bucket.logs_ruler.endpoint
+  }
+}
+
+output "logs_admin_bucket_data" {
+  description = "Generic data regarding the created logs admin bucket."
+  value = {
+    name     = digitalocean_spaces_bucket.logs_admin.name
+    region   = digitalocean_spaces_bucket.logs_admin.region
+    endpoint = digitalocean_spaces_bucket.logs_admin.endpoint
+  }
+}

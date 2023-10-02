@@ -19,7 +19,8 @@ resource "kubernetes_stateful_set" "postgres" {
     template {
       metadata {
         labels = {
-          app = "postgres"
+          app            = "postgres"
+          indexable_logs = true
         }
       }
       spec {

@@ -252,6 +252,23 @@ workspaces and switch between them as needed:
 When deploying the cluster locally the `default` namespace inside
 `/terraform/local` shoule be enough.
 
+### A note on the Terraform backend
+
+The Carrot remote infrastructure Terraform state is stored on an S3 bucket on
+DigitalOcean. In order to access the current infrastructure's state and allow
+incremental applys, please create a `~/.digitalocean/credentials` file with the
+following content:
+
+```
+[default]
+aws_access_key_id=<ACCESS_KEY_ID>
+aws_secret_access_key=<SECRET_ACCESS_KEY>
+```
+
+The above values can both be obtained from the DigitalOcean API control panel.
+
+Then, perform a Terraform init to enable the new backend and be ready to go.
+
 ## Deploying the Kubernetes cluster locally
 
 It's possible to deploy and test the Kubernetes cluster locally before creating

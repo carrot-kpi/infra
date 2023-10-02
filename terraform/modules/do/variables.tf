@@ -1,3 +1,9 @@
+// spaces
+variable "log_retention_days" {
+  type        = number
+  description = "The maximum amount of days for which application logs are retained before being deleted from the logs bucket."
+}
+
 // ipfs
 variable "ipfs_node_0_peer_id" {
   type        = string

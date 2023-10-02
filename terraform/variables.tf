@@ -14,6 +14,10 @@ variable "do_spaces_secret_key" {
   sensitive   = true
   description = "The secret key that will be used to create Spaces resources on DigitalOcean. This can be created from a DigitalOcean account's control panel."
 }
+variable "log_retention_days" {
+  type        = number
+  description = "The maximum amount of days for which application logs are retained before being deleted."
+}
 
 // domains
 variable "base_domain" {
@@ -149,10 +153,6 @@ variable "grafana_telegram_contact_point_bot_token" {
 }
 
 // loki
-variable "loki_retention_period" {
-  type        = string
-  description = "The maximum time for which logs stored by Loki are retained before being deleted."
-}
 variable "loki_storage_volume_size" {
   type        = string
   description = "The size of the storage volume to assign to the Loki instance"

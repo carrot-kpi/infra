@@ -1,5 +1,8 @@
 locals {
   backups_bucket_name       = "prod-carrot-backups"
+  log_chunks_bucket_name    = local.prod ? "prod-carrot-log-chunks" : "staging-carrot-log-chunks"
+  logs_ruler_bucket_name    = local.prod ? "prod-carrot-logs-ruler" : "staging-carrot-logs-ruler"
+  logs_admin_bucket_name    = local.prod ? "prod-carrot-logs-admin" : "staging-carrot-logs-admin"
   static_assets_bucket_name = local.prod ? "prod-carrot-static-assets" : "staging-carrot-static-assets"
   static_assets_cdn_domain  = local.prod ? "static.${var.base_domain}" : "static.staging.${var.base_domain}"
 
@@ -17,6 +20,34 @@ locals {
 
   token_list_logo_name = "token-list-logo.png"
   token_list_logo_path = "${path.module}/resources/${local.token_list_logo_name}"
+}
+
+resource "digitalocean_spaces_bucket" "backups" {
+  count = local.prod ? 1 : 0
+
+  name = local.backups_bucket_name
+  acl  = "private"
+}
+
+resource "digitalocean_spaces_bucket" "log_chunks" {
+  name = local.log_chunks_bucket_name
+  lifecycle_rule {
+    enabled = true
+    expiration {
+      days = var.log_retention_days
+    }
+  }
+  acl  = "private"
+}
+
+resource "digitalocean_spaces_bucket" "logs_ruler" {
+  name = local.logs_ruler_bucket_name
+  acl  = "private"
+}
+
+resource "digitalocean_spaces_bucket" "logs_admin" {
+  name = local.logs_admin_bucket_name
+  acl  = "private"
 }
 
 resource "digitalocean_spaces_bucket" "static_assets" {
@@ -47,13 +78,6 @@ resource "digitalocean_cdn" "static_assets" {
   origin           = digitalocean_spaces_bucket.static_assets.bucket_domain_name
   custom_domain    = local.static_assets_cdn_domain
   certificate_name = digitalocean_certificate.static_assets.name
-}
-
-resource "digitalocean_spaces_bucket" "backups" {
-  count = local.prod ? 1 : 0
-
-  name = local.backups_bucket_name
-  acl  = "private"
 }
 
 resource "digitalocean_spaces_bucket_object" "featured_blacklisted_tokens" {

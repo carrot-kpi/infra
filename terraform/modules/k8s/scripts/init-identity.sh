@@ -5,7 +5,8 @@ if [ -f /data/ipfs/repo.lock ]; then
   rm /data/ipfs/repo.lock
 fi
 
-json_config_location="/data/ipfs/config"
+ipfs_path="/data/ipfs"
+json_config_location="$ipfs_path/config"
 
 echo "installing jq"
 apk add --no-cache jq
@@ -18,6 +19,10 @@ else
   jq '.Identity.PeerID = "${ipfs_node_1_peer_id}"' $json_config_location >tmp.json && mv tmp.json $json_config_location
   jq '.Identity.PrivKey = "${ipfs_node_1_peer_private_key}"' $json_config_location >tmp.json && mv tmp.json $json_config_location
 fi
+
+echo "giving ownership of folder to ipfs user"
+adduser -D -h $ipfs_path -u 1000 -G users ipfs
+chown -R ipfs:users $ipfs_path
 
 echo "done"
 exit 0

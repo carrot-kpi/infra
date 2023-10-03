@@ -33,17 +33,26 @@ loki:
       chunks: ${chunks_bucket_name}
       ruler: ${ruler_bucket_name}
       admin: ${admin_bucket_name}
-    type: s3
+    type: ${storage_type}
     s3:
       endpoint: ${digitalocean_bucket_endpoint}
       region: ${digitalocean_bucket_region}
       accessKeyId: ${digitalocean_bucket_access_key_id}
       secretAccessKey: ${digitalocean_bucket_secret_access_key}
       insecure: false
+  schemaConfig:
+    configs:
+      - from: 2023-10-03
+        index:
+          period: 24h
+          prefix: index_
+        object_store: ${storage_type}
+        schema: v12
+        store: tsdb
   storage_config:
     tsdb_shipper:
       active_index_directory: /var/loki/tsdb-index
-      shared_store: s3
+      shared_store: ${storage_type}
       cache_location: /var/loki/tsdb-cache
 # disable helm test
 test:
@@ -63,7 +72,7 @@ singleBinary:
   replicas: 1
   persistence:
     enabled: true
-    size: ${loki_storage_volume_size}
+    size: ${storage_volume_size}
   tolerations:
     - key: "monitoring-service"
       value: "true"

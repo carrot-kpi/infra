@@ -29,7 +29,9 @@ resource "helm_release" "loki" {
 
   values = [
     templatefile("${path.module}/charts/loki.yaml", {
-      loki_storage_volume_size = var.loki_storage_volume_size
+      storage_volume_size = var.loki_storage_volume_size
+
+      storage_type = terraform.workspace == "local" ? "filesystem" : "s3"
 
       chunks_bucket_name = var.loki_digitalocean_log_chunks_bucket_data.name
       ruler_bucket_name  = var.loki_digitalocean_logs_ruler_bucket_data.name

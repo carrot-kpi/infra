@@ -331,10 +331,10 @@ To gain access to the grafana dashboard you can run the same command
 `kubectl -n api get ingress`, and then in the `/etc/hosts` file:
 
 ```
-<ingress-ip-address> grafana-dashboard.carrot.local
+<ingress-ip-address> grafana.staging.carrot.local
 ```
 
-If you now go to `http://grafana-dashboard.carrot.local`, you should the the
+If you now go to `http://grafana.staging.carrot.local`, you should the the
 grafana login page. The default user and password are stored in a dedicated
 secret; the user is `admin` while the password can be retrieved with the
 following command:

@@ -62,6 +62,10 @@ resource "kubernetes_stateful_set" "ipfs_node" {
           name              = "kubo"
           image             = "ipfs/kubo:v0.22.0"
           image_pull_policy = "IfNotPresent"
+          env {
+            name  = "IPFS_PATH"
+            value = "/data/ipfs"
+          }
           port {
             name           = "kubo-swarm"
             protocol       = "TCP"

@@ -4,6 +4,8 @@ module "k8s" {
   // constants
   persistent_volume_storage_class = "standard"
   local                           = true
+  do_spaces_access_id  = ""
+  do_spaces_secret_key = ""
 
   // domains
   base_domain                  = var.base_domain
@@ -37,8 +39,10 @@ module "k8s" {
   grafana_storage_volume_size              = var.grafana_storage_volume_size
 
   // loki
-  loki_retention_period    = var.loki_retention_period
-  loki_storage_volume_size = var.loki_storage_volume_size
+  loki_storage_volume_size                 = var.loki_storage_volume_size
+  loki_digitalocean_log_chunks_bucket_data = { endpoint = "foo", name = "foo", region = "foo" }
+  loki_digitalocean_logs_ruler_bucket_data = { endpoint = "foo", name = "foo", region = "foo" }
+  loki_digitalocean_logs_admin_bucket_data = { endpoint = "foo", name = "foo", region = "foo" }
 
   // prometheus
   prometheus_retention_period    = var.prometheus_retention_period

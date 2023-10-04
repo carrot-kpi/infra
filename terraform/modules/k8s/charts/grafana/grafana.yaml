@@ -231,7 +231,7 @@ alerting:
                 datasourceUid: loki-default
                 model:
                   editorMode: builder
-                  expr: count_over_time({app=~"pinning-proxy"} | json error="fields.message", level="label" | level =~ `error` [$__interval])
+                  expr: count_over_time({app=~"pinning-proxy"} | json error="err.message", level="label" | level =~ `error` [$__interval])
                   intervalMs: 5000
                   maxDataPoints: 43200
                   queryType: range
@@ -313,8 +313,8 @@ alerting:
           {{ `{{ $num_alerts := len .Alerts.Firing }}` }}
           {{ `{{- range $index, $alert := .Alerts.Firing -}}` }}
             {{ `{{ if eq $index 0 }}` }}
-            **{{ `{{ toUpper (index .Labels "app") }}` }}**
-            {{ `{{ end }}` }}
+            **{{ `{{ toUpper (index .Labels "app") }}` }}** - {{ `{{ $num_alerts }}` }}
+            {{ `{{- end }}` }}
           {{ `{{- end }}` }}
             {{ `{{ range .Alerts.Firing }}` }}
               - ` {{ `{{ index .Labels "error" }}` }} `

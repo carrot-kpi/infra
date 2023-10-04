@@ -45,11 +45,11 @@ alerting:
     #   uid: <rule_id>
     groups:
       - orgId: 1
-        name: defillama_answerer_services_errors
+        name: defillama_answerer_service_errors
         folder: service_errors
         interval: 30s
         rules:
-          - uid: defillama_answerer_services_errors_alert_rule
+          - uid: defillama_answerer_service_errors_alert_rule
             title: defillama_answerer
             condition: error_threshold
             data:
@@ -122,7 +122,7 @@ alerting:
                   maxDataPoints: 43200
                   refId: error_threshold
                   type: threshold
-            noDataState: NoData
+            noDataState: OK
             execErrState: Error
             for: 30s
             annotations:
@@ -130,11 +130,11 @@ alerting:
               summary: "There's been at least one error on the defillama-answerer."
             isPaused: false
       - orgId: 1
-        name: pinner_services_errors
+        name: pinner_service_errors
         folder: service_errors
         interval: 30s
         rules:
-          - uid: pinner_services_errors_alert_rule
+          - uid: pinner_service_errors_alert_rule
             title: pinner
             condition: error_threshold
             data:
@@ -207,7 +207,7 @@ alerting:
                   maxDataPoints: 43200
                   refId: error_threshold
                   type: threshold
-            noDataState: NoData
+            noDataState: OK
             execErrState: Error
             for: 30s
             annotations:
@@ -215,11 +215,11 @@ alerting:
               summary: "There's been at least one error on the pinner."
             isPaused: false
       - orgId: 1
-        name: pinning_proxy_services_errors
+        name: pinning_proxy_service_errors
         folder: service_errors
         interval: 30s
         rules:
-          - uid: pinning_proxy_services_errors_alert_rule
+          - uid: pinning_proxy_service_errors_alert_rule
             title: pinning_proxy
             condition: error_threshold
             data:
@@ -292,7 +292,7 @@ alerting:
                   maxDataPoints: 43200
                   refId: error_threshold
                   type: threshold
-            noDataState: NoData
+            noDataState: OK
             execErrState: Error
             for: 30s
             annotations:
@@ -310,14 +310,14 @@ alerting:
         type: alert
         name: service_errors_alert
         template: | 
-          {{ `{{- $num_alerts := len .Alerts.Firing }}` }}
-          {{ `{{- range $index, $alert := .Alerts.Firing }}` }}
+          {{ `{{ $num_alerts := len .Alerts.Firing }}` }}
+          {{ `{{- range $index, $alert := .Alerts.Firing -}}` }}
             {{ `{{ if eq $index 0 }}` }}
-              {{ `{{- index .Labels "app" }}` }}
-            {{ `{{- end }}` }}
-          {{ `{{- end -}}` }}
-            {{ `{{ range .Alerts.Firing -}}` }}
-              - trace: {{ `{{ index .Labels "error" }}` }}
+            **{{ `{{ toUpper (index .Labels "app") }}` }}**
+            {{ `{{ end }}` }}
+          {{ `{{- end }}` }}
+            {{ `{{ range .Alerts.Firing }}` }}
+              - ` {{ `{{ index .Labels "error" }}` }} `
             {{ `{{ end }}` }}
   contactpoints.yaml:
     apiVersion: 1
@@ -335,3 +335,5 @@ alerting:
               chatid: "${grafana_telegram_contact_point_chat_id}"
               bottoken: ${grafana_telegram_contact_point_bot_token}
               message: '{{ `{{ template "service_errors_alert" . }}` }}'
+              parse_mode: Markdown
+              

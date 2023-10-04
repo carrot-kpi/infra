@@ -38,39 +38,37 @@ datasources:
         isDefault: false
 alerting:
   rules.yaml:
+    apiVersion: 1
     # use this to delete any alert rule
-    # apiVersion: 1
     # deleteRules:
     # - orgId: 1
     #   uid: <rule_id>
-    apiVersion: 1
     groups:
       - orgId: 1
-        name: api-errors
-        folder: pinning-proxy
-        interval: 1m
+        name: defillama_answerer_service_errors
+        folder: service_errors
+        interval: 30s
         rules:
-          - uid: de5212f7-e319-4563-ac26-9a71d42abd1b
-            title: Test
-            condition: C
+          - uid: defillama_answerer_service_errors_alert_rule
+            title: defillama_answerer
+            condition: error_threshold
             data:
               - refId: A
                 queryType: range
                 relativeTimeRange:
-                  from: 600
+                  from: 60
                   to: 0
                 datasourceUid: loki-default
                 model:
                   editorMode: builder
-                  expr: count by(app) (rate({app="pinning-proxy"} | json level="label" | level = `error` [$__interval]))
-                  hide: false
-                  intervalMs: 1000
+                  expr: count_over_time({app=~"defillama-answerer"} | json error="fields.message", level="level" | level =~ `ERROR` [$__interval])
+                  intervalMs: 5000
                   maxDataPoints: 43200
                   queryType: range
                   refId: A
-              - refId: B
+              - refId: error_count
                 relativeTimeRange:
-                  from: 600
+                  from: 60
                   to: 0
                 datasourceUid: __expr__
                 model:
@@ -85,28 +83,27 @@ alerting:
                           - B
                       reducer:
                         params: []
-                        type: sum
+                        type: last
                       type: query
                   datasource:
                     type: __expr__
                     uid: __expr__
                   expression: A
-                  hide: false
                   intervalMs: 1000
                   maxDataPoints: 43200
-                  reducer: sum
-                  refId: B
+                  reducer: last
+                  refId: error_count
                   type: reduce
-              - refId: C
+              - refId: error_threshold
                 relativeTimeRange:
-                  from: 600
+                  from: 60
                   to: 0
                 datasourceUid: __expr__
                 model:
                   conditions:
                     - evaluator:
                         params:
-                          - 5
+                          - 0
                         type: gt
                       operator:
                         type: and
@@ -120,21 +117,208 @@ alerting:
                   datasource:
                     type: __expr__
                     uid: __expr__
-                  expression: B
-                  hide: false
+                  expression: error_count
                   intervalMs: 1000
                   maxDataPoints: 43200
-                  refId: C
+                  refId: error_threshold
                   type: threshold
-            noDataState: NoData
+            noDataState: OK
             execErrState: Error
-            for: 1m
+            for: 30s
             annotations:
-              description: Test description
-              summary: Test summary
-            labels:
-              service: pinning-proxy
+              description: Check if there are logs with level ERROR in the last 1m for at least 30s.
+              summary: "There's been at least one error on the defillama-answerer."
             isPaused: false
+      - orgId: 1
+        name: pinner_service_errors
+        folder: service_errors
+        interval: 30s
+        rules:
+          - uid: pinner_service_errors_alert_rule
+            title: pinner
+            condition: error_threshold
+            data:
+              - refId: A
+                queryType: range
+                relativeTimeRange:
+                  from: 60
+                  to: 0
+                datasourceUid: loki-default
+                model:
+                  editorMode: builder
+                  expr: count_over_time({app=~"pinner"} | json error="fields.message", level="level" | level =~ `ERROR` [$__interval])
+                  intervalMs: 5000
+                  maxDataPoints: 43200
+                  queryType: range
+                  refId: A
+              - refId: error_count
+                relativeTimeRange:
+                  from: 60
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                          - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: A
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  reducer: last
+                  refId: error_count
+                  type: reduce
+              - refId: error_threshold
+                relativeTimeRange:
+                  from: 60
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  conditions:
+                    - evaluator:
+                        params:
+                          - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                          - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: error_count
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: error_threshold
+                  type: threshold
+            noDataState: OK
+            execErrState: Error
+            for: 30s
+            annotations:
+              description: Check if there are logs with level ERROR in the last 1m for at least 30s.
+              summary: "There's been at least one error on the pinner."
+            isPaused: false
+      - orgId: 1
+        name: pinning_proxy_service_errors
+        folder: service_errors
+        interval: 30s
+        rules:
+          - uid: pinning_proxy_service_errors_alert_rule
+            title: pinning_proxy
+            condition: error_threshold
+            data:
+              - refId: A
+                queryType: range
+                relativeTimeRange:
+                  from: 60
+                  to: 0
+                datasourceUid: loki-default
+                model:
+                  editorMode: builder
+                  expr: count_over_time({app=~"pinning-proxy"} | json error="fields.message", level="label" | level =~ `error` [$__interval])
+                  intervalMs: 5000
+                  maxDataPoints: 43200
+                  queryType: range
+                  refId: A
+              - refId: error_count
+                relativeTimeRange:
+                  from: 60
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                          - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: A
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  reducer: last
+                  refId: error_count
+                  type: reduce
+              - refId: error_threshold
+                relativeTimeRange:
+                  from: 60
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  conditions:
+                    - evaluator:
+                        params:
+                          - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                          - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: error_count
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: error_threshold
+                  type: threshold
+            noDataState: OK
+            execErrState: Error
+            for: 30s
+            annotations:
+              description: Check if there are logs with level ERROR in the last 1m for at least 30s.
+              summary: "There's been at least one error on the pinning-proxy."
+            isPaused: false
+  templates.yaml:
+    apiVersion: 1
+    # use this to delete any template
+    # deleteTemplates:
+    # - orgId: 1
+    #   name: <template_name>
+    templates:
+      - orgID: 1
+        type: alert
+        name: service_errors_alert
+        template: | 
+          {{ `{{ $num_alerts := len .Alerts.Firing }}` }}
+          {{ `{{- range $index, $alert := .Alerts.Firing -}}` }}
+            {{ `{{ if eq $index 0 }}` }}
+            **{{ `{{ toUpper (index .Labels "app") }}` }}**
+            {{ `{{ end }}` }}
+          {{ `{{- end }}` }}
+            {{ `{{ range .Alerts.Firing }}` }}
+              - ` {{ `{{ index .Labels "error" }}` }} `
+            {{ `{{ end }}` }}
   contactpoints.yaml:
     apiVersion: 1
     # use this to delete any alert rule
@@ -150,3 +334,6 @@ alerting:
             settings:
               chatid: "${grafana_telegram_contact_point_chat_id}"
               bottoken: ${grafana_telegram_contact_point_bot_token}
+              message: '{{ `{{ template "service_errors_alert" . }}` }}'
+              parse_mode: Markdown
+              

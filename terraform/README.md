@@ -250,7 +250,7 @@ workspaces and switch between them as needed:
   resources.
 
 When deploying the cluster locally the `default` namespace inside
-`/terraform/local` shoule be enough.
+`/terraform/local` should be enough.
 
 ### A note on the Terraform backend
 
@@ -340,5 +340,5 @@ secret; the user is `admin` while the password can be retrieved with the
 following command:
 
 ```sh
-kubectl get secret --namespace api grafana -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
+kubectl get secret --namespace api monitoring -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
 ```

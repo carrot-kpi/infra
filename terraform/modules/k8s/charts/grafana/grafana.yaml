@@ -1,5 +1,9 @@
+grafana.ini:
+  log:
+    level: debug
 extraLabels:
   indexable_metrics: "true"
+  indexable_logs: "true"
 tolerations:
   - key: "monitoring-service"
     value: "true"
@@ -47,7 +51,7 @@ alerting:
       - orgId: 1
         name: defillama_answerer_service_errors
         folder: service_errors
-        interval: 30s
+        interval: 20s
         rules:
           - uid: defillama_answerer_service_errors_alert_rule
             title: defillama_answerer
@@ -56,7 +60,7 @@ alerting:
               - refId: A
                 queryType: range
                 relativeTimeRange:
-                  from: 60
+                  from: 300
                   to: 0
                 datasourceUid: loki-default
                 model:
@@ -68,7 +72,7 @@ alerting:
                   refId: A
               - refId: error_count
                 relativeTimeRange:
-                  from: 60
+                  from: 300
                   to: 0
                 datasourceUid: __expr__
                 model:
@@ -96,7 +100,7 @@ alerting:
                   type: reduce
               - refId: error_threshold
                 relativeTimeRange:
-                  from: 60
+                  from: 300
                   to: 0
                 datasourceUid: __expr__
                 model:
@@ -124,7 +128,7 @@ alerting:
                   type: threshold
             noDataState: OK
             execErrState: Error
-            for: 30s
+            for: 10s
             annotations:
               description: Check if there are logs with level ERROR in the last 1m for at least 30s.
               summary: "There's been at least one error on the defillama-answerer."
@@ -132,7 +136,7 @@ alerting:
       - orgId: 1
         name: pinner_service_errors
         folder: service_errors
-        interval: 30s
+        interval: 20s
         rules:
           - uid: pinner_service_errors_alert_rule
             title: pinner
@@ -141,7 +145,7 @@ alerting:
               - refId: A
                 queryType: range
                 relativeTimeRange:
-                  from: 60
+                  from: 300
                   to: 0
                 datasourceUid: loki-default
                 model:
@@ -153,7 +157,7 @@ alerting:
                   refId: A
               - refId: error_count
                 relativeTimeRange:
-                  from: 60
+                  from: 300
                   to: 0
                 datasourceUid: __expr__
                 model:
@@ -181,7 +185,7 @@ alerting:
                   type: reduce
               - refId: error_threshold
                 relativeTimeRange:
-                  from: 60
+                  from: 300
                   to: 0
                 datasourceUid: __expr__
                 model:
@@ -209,7 +213,7 @@ alerting:
                   type: threshold
             noDataState: OK
             execErrState: Error
-            for: 30s
+            for: 10s
             annotations:
               description: Check if there are logs with level ERROR in the last 1m for at least 30s.
               summary: "There's been at least one error on the pinner."
@@ -217,7 +221,7 @@ alerting:
       - orgId: 1
         name: pinning_proxy_service_errors
         folder: service_errors
-        interval: 30s
+        interval: 20s
         rules:
           - uid: pinning_proxy_service_errors_alert_rule
             title: pinning_proxy
@@ -226,7 +230,7 @@ alerting:
               - refId: A
                 queryType: range
                 relativeTimeRange:
-                  from: 60
+                  from: 300
                   to: 0
                 datasourceUid: loki-default
                 model:
@@ -238,7 +242,7 @@ alerting:
                   refId: A
               - refId: error_count
                 relativeTimeRange:
-                  from: 60
+                  from: 300
                   to: 0
                 datasourceUid: __expr__
                 model:
@@ -266,7 +270,7 @@ alerting:
                   type: reduce
               - refId: error_threshold
                 relativeTimeRange:
-                  from: 60
+                  from: 300
                   to: 0
                 datasourceUid: __expr__
                 model:
@@ -294,7 +298,7 @@ alerting:
                   type: threshold
             noDataState: OK
             execErrState: Error
-            for: 30s
+            for: 10s
             annotations:
               description: Check if there are logs with level ERROR in the last 1m for at least 30s.
               summary: "There's been at least one error on the pinning-proxy."
@@ -337,4 +341,5 @@ alerting:
               bottoken: ${grafana_telegram_contact_point_bot_token}
               message: '{{ `{{ template "service_errors_alert" . }}` }}'
               parse_mode: Markdown
+            disableResolveMessage: true
               

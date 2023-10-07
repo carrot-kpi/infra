@@ -65,7 +65,7 @@ alerting:
                 datasourceUid: loki-default
                 model:
                   editorMode: builder
-                  expr: count_over_time({app=~"defillama-answerer"} | json error="fields.error", message="fields.message", e="fields.e", level="level" | level =~ `ERROR` [$__interval])
+                  expr: count_over_time({app=~"defillama-answerer"} | json error="fields.error", message="fields.message", e="fields.e", err="fields.err", level="level" | level =~ `ERROR|WARN` [$__interval])
                   intervalMs: 5000
                   maxDataPoints: 43200
                   queryType: range
@@ -95,7 +95,7 @@ alerting:
                   expression: A
                   intervalMs: 1000
                   maxDataPoints: 43200
-                  reducer: last
+                  reducer: count
                   refId: error_count
                   type: reduce
               - refId: error_threshold
@@ -130,7 +130,7 @@ alerting:
             execErrState: Error
             for: 10s
             annotations:
-              description: Check if there are logs with level ERROR in the last 1m for at least 30s.
+              description: Check if there are logs with level ERROR in the last 5m for at least 10s.
               summary: "There's been at least one error on the defillama-answerer."
             isPaused: false
       - orgId: 1
@@ -150,7 +150,7 @@ alerting:
                 datasourceUid: loki-default
                 model:
                   editorMode: builder
-                  expr: count_over_time({app=~"pinner"} | json error="fields.error", message="fields.message", e="fields.e", level="level" | level =~ `ERROR` [$__interval])
+                  expr: count_over_time({app=~"pinner"} | json error="fields.error", message="fields.message", e="fields.e", err="fields.err", level="level" | level =~ `ERROR|WARN` [$__interval])
                   intervalMs: 5000
                   maxDataPoints: 43200
                   queryType: range
@@ -180,7 +180,7 @@ alerting:
                   expression: A
                   intervalMs: 1000
                   maxDataPoints: 43200
-                  reducer: last
+                  reducer: count
                   refId: error_count
                   type: reduce
               - refId: error_threshold
@@ -215,7 +215,7 @@ alerting:
             execErrState: Error
             for: 10s
             annotations:
-              description: Check if there are logs with level ERROR in the last 1m for at least 30s.
+              description: Check if there are logs with level ERROR in the last 5m for at least 10s.
               summary: "There's been at least one error on the pinner."
             isPaused: false
       - orgId: 1
@@ -235,7 +235,7 @@ alerting:
                 datasourceUid: loki-default
                 model:
                   editorMode: builder
-                  expr: count_over_time({app=~"pinning-proxy"} | json error="err.message", level="label" | level =~ `error` [$__interval])
+                  expr: count_over_time({app=~"pinning-proxy"} | json error="err.message", level="label" | level =~ `ERROR|WARN` [$__interval])
                   intervalMs: 5000
                   maxDataPoints: 43200
                   queryType: range
@@ -265,7 +265,7 @@ alerting:
                   expression: A
                   intervalMs: 1000
                   maxDataPoints: 43200
-                  reducer: last
+                  reducer: count
                   refId: error_count
                   type: reduce
               - refId: error_threshold
@@ -300,7 +300,7 @@ alerting:
             execErrState: Error
             for: 10s
             annotations:
-              description: Check if there are logs with level ERROR in the last 1m for at least 30s.
+              description: Check if there are logs with level ERROR in the last 5m for at least 10s.
               summary: "There's been at least one error on the pinning-proxy."
             isPaused: false
   templates.yaml:
@@ -321,8 +321,9 @@ alerting:
             {{ `{{- end }}` }}
           {{ `{{- end }}` }}
             {{ `{{ range .Alerts.Firing }}` }}
+              - severity: {{ `{{ if eq (index .Labels "level") "WARN" }}🟠{{else}}🔴{{end}}` }}
               - occurrences: ` {{ `{{ .Values.error_count }}` }} `
-              - trace: ` {{ `{{ index .Labels "message" }}` }} {{ `{{ index .Labels "error" }}` }} {{ `{{ index .Labels "e" }}` }} `
+              - trace: ` {{ `{{ index .Labels "message" }}` }} {{ `{{ index .Labels "error" }}` }} {{ `{{ index .Labels "e" }}` }} {{ `{{ index .Labels "err" }}` }} `
             {{ `{{ end }}` }}
   contactpoints.yaml:
     apiVersion: 1

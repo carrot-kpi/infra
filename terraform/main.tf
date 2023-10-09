@@ -1,7 +1,3 @@
-provider "aws" {
-  region = "us-east-1"
-}
-
 provider "digitalocean" {
   token             = var.do_token
   spaces_access_id  = var.do_spaces_access_id

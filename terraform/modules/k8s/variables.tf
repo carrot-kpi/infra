@@ -191,12 +191,12 @@ variable "pinning_proxy_jwt_secret" {
 // misc
 variable "ipfs_pinner_web3_storage_api_key" {
   type        = string
-  sensitive   = false
+  sensitive   = true
   description = "A web3.storage API key to let the IPFS pinner back up data on Filecoin."
 }
 variable "defillama_answerer_web3_storage_api_key" {
   type        = string
-  sensitive   = false
+  sensitive   = true
   description = "A web3.storage API key to let the DefiLlama answerer back up data on Filecoin."
 }
 variable "persistent_volume_storage_class" {

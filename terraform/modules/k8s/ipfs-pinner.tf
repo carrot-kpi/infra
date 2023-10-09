@@ -26,10 +26,6 @@ resource "kubernetes_deployment" "ipfs_pinner" {
             name  = "CONFIG_PATH"
             value = "/custom/config.yaml"
           }
-          env {
-            name  = "RUST_LOG"
-            value = "none,defillama-answerer=info"
-          }
           volume_mount {
             name       = "pinner-config"
             mount_path = "/custom"

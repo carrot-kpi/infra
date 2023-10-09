@@ -60,8 +60,8 @@ module "k8s" {
   local                           = false
 
   // do
-  do_spaces_access_id   = var.do_spaces_access_id
-  do_spaces_secret_key  = var.do_spaces_secret_key
+  do_spaces_access_id  = var.do_spaces_access_id
+  do_spaces_secret_key = var.do_spaces_secret_key
 
   // domains
   base_domain                  = var.base_domain
@@ -121,7 +121,8 @@ module "k8s" {
   pinning_proxy_jwt_secret = var.pinning_proxy_jwt_secret
 
   // misc
-  web3_storage_api_key = var.web3_storage_api_key
+  ipfs_pinner_web3_storage_api_key        = var.ipfs_pinner_web3_storage_api_key
+  defillama_answerer_web3_storage_api_key = var.defillama_answerer_web3_storage_api_key
 }
 
 output "backups_enabled" {

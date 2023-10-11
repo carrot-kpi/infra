@@ -48,10 +48,10 @@ module "k8s" {
   prometheus_retention_period    = var.prometheus_retention_period
   prometheus_storage_volume_size = var.prometheus_storage_volume_size
 
-  // ws rpcs
-  ws_rpc_url_sepolia        = var.ws_rpc_url_sepolia
-  ws_rpc_url_gnosis         = var.ws_rpc_url_gnosis
-  ws_rpc_url_scroll_sepolia = var.ws_rpc_url_scroll_sepolia
+  // rpcs
+  rpc_url_sepolia        = var.rpc_url_sepolia
+  rpc_url_gnosis         = var.rpc_url_gnosis
+  rpc_url_scroll_sepolia = var.rpc_url_scroll_sepolia
 
   // defillama answerer
   answerer_private_key_sepolia        = var.answerer_private_key_sepolia

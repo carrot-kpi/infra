@@ -25,7 +25,7 @@ resource "kubernetes_deployment" "defillama_answerer" {
       spec {
         container {
           name              = "defillama-answerer"
-          image             = "luzzif/carrot-kpi-defillama-answerer:v0.6.7"
+          image             = "luzzif/carrot-kpi-defillama-answerer:v0.7.0"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"
@@ -129,13 +129,13 @@ resource "kubernetes_secret" "defillama_answerer_config" {
       web3_storage_api_key        = var.defillama_answerer_web3_storage_api_key,
       defillama_answerer_api_port = local.defillama_answerer_api_port,
 
-      ws_rpc_url_gnosis           = var.ws_rpc_url_gnosis,
+      rpc_url_gnosis              = var.rpc_url_gnosis,
       answerer_private_key_gnosis = var.answerer_private_key_gnosis
 
-      ws_rpc_url_sepolia           = var.ws_rpc_url_sepolia,
+      rpc_url_sepolia              = var.rpc_url_sepolia,
       answerer_private_key_sepolia = var.answerer_private_key_sepolia
 
-      ws_rpc_url_scroll_sepolia           = var.ws_rpc_url_scroll_sepolia
+      rpc_url_scroll_sepolia              = var.rpc_url_scroll_sepolia
       answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
     })
   }

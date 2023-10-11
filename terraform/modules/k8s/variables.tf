@@ -153,15 +153,15 @@ variable "prometheus_storage_volume_size" {
   description = "The size of the storage volume to assign to the prometheus instance."
 }
 
-// ws rpcs
-variable "ws_rpc_url_sepolia" {
-  description = "A websocket RPC URL to index contract events on Sepolia (needed by the IPFS pinner and DefiLlama answerer)."
+// rpcs
+variable "rpc_url_sepolia" {
+  description = "A RPC URL to index contract events on Sepolia (needed by the IPFS pinner and DefiLlama answerer)."
 }
-variable "ws_rpc_url_gnosis" {
-  description = "A websocket RPC URL to index contract events on Gnosis (needed by the IPFS pinner and DefiLlama answerer)."
+variable "rpc_url_gnosis" {
+  description = "A RPC URL to index contract events on Gnosis (needed by the IPFS pinner and DefiLlama answerer)."
 }
-variable "ws_rpc_url_scroll_sepolia" {
-  description = "A websocket RPC URL to index contract events on Scroll Sepolia (needed by the IPFS pinner and DefiLlama answerer)."
+variable "rpc_url_scroll_sepolia" {
+  description = "A RPC URL to index contract events on Scroll Sepolia (needed by the IPFS pinner and DefiLlama answerer)."
 }
 
 // defillama answerer

@@ -8,27 +8,30 @@ api:
 chain_configs:
   # gnosis
   100:
-    ws_rpc_endpoint: "${ws_rpc_url_gnosis}"
+    rpc_endpoint: "${rpc_url_gnosis}"
     answerer_private_key: "${answerer_private_key_gnosis}"
-    logs_blocks_range: 7000
+    logs_blocks_range: 5000
+    blocks_polling_interval_seconds: 30
     template_id: 2
     factory:
       address: "0xD503Bdcc3Cd38D3cEaBa1efA43EFCc03b7Fb1CbA"
       deployment_block: 28680516
   # sepolia
   11155111:
-    ws_rpc_endpoint: "${ws_rpc_url_sepolia}"
+    rpc_endpoint: "${rpc_url_sepolia}"
     answerer_private_key: "${answerer_private_key_sepolia}"
-    logs_blocks_range: 7000
+    logs_blocks_range: 5000
+    blocks_polling_interval_seconds: 30
     template_id: 2
     factory:
       address: "0x44bBb970E534bCE4B42C5a34b15d5B049704417A"
       deployment_block: 3784913
   # scroll sepolia
   # 534351:
-  #   ws_rpc_endpoint: "${ws_rpc_url_scroll_sepolia}"
+  #   rpc_endpoint: "${rpc_url_scroll_sepolia}"
   #   answerer_private_key: "${answerer_private_key_scroll_sepolia}"
   #   logs_blocks_range: 5000
+  #   blocks_polling_interval_seconds: 30
   #   template_id: 1
   #   factory:
   #     address: "0x64a0745EF9d3772d9739D9350873eD3703bE45eC"

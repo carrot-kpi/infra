@@ -50,11 +50,17 @@ resource "digitalocean_record" "vercel_caa" {
   value  = "letsencrypt.org."
 }
 
-
 resource "digitalocean_record" "grafana_dashboard" {
   domain = digitalocean_domain.base.name
   type   = "A"
   name   = local.prod ? "${var.grafana_subdomain}" : "${var.grafana_subdomain}.staging"
+  value  = var.cluster_ingress_ip
+}
+
+resource "digitalocean_record" "kubernetes_dashboard" {
+  domain = digitalocean_domain.base.name
+  type   = "A"
+  name   = local.prod ? "${var.kubernetes_dashboard_subdomain}" : "${var.kubernetes_dashboard_subdomain}.staging"
   value  = var.cluster_ingress_ip
 }
 

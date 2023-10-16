@@ -31,6 +31,10 @@ variable "grafana_subdomain" {
   type        = string
   description = "The subdomain from which the Grafana dashoboard should be exposed (extends the base domain)."
 }
+variable "kubernetes_dashboard_subdomain" {
+  type        = string
+  description = "The subdomain from which the Kuberneted dashoboard should be exposed (extends the base domain)."
+}
 variable "pinning_proxy_subdomain" {
   type        = string
   description = "The subdomain from which the pinning proxy's API should be exposed (extends the base domain)."

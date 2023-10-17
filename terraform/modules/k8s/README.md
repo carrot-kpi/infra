@@ -22,46 +22,51 @@ No modules.
 
 ## Resources
 
-| Name                                                                                                                                                  | Type        |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| [helm_release.cert_manager](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                     | resource    |
-| [helm_release.grafana](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                          | resource    |
-| [helm_release.loki](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                             | resource    |
-| [helm_release.nginx_ingress](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                    | resource    |
-| [helm_release.prometheus](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                       | resource    |
-| [helm_release.promtail](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                         | resource    |
-| [helm_release.velero](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                           | resource    |
-| [kubectl_manifest.letsencrypt_issuer_api](https://registry.terraform.io/providers/gavinbunney/kubectl/latest/docs/resources/manifest)                 | resource    |
-| [kubectl_manifest.letsencrypt_issuer_monitoring](https://registry.terraform.io/providers/gavinbunney/kubectl/latest/docs/resources/manifest)          | resource    |
-| [kubernetes_deployment.defillama_answerer](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/deployment)             | resource    |
-| [kubernetes_deployment.ipfs_pinner](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/deployment)                    | resource    |
-| [kubernetes_deployment.pinning_proxy](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/deployment)                  | resource    |
-| [kubernetes_ingress_v1.defillama_answerer](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1)             | resource    |
-| [kubernetes_ingress_v1.grafana_dashboard](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1)              | resource    |
-| [kubernetes_ingress_v1.ipfs_gateway](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1)                   | resource    |
-| [kubernetes_ingress_v1.pinning_proxy](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1)                  | resource    |
-| [kubernetes_namespace.api](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)                              | resource    |
-| [kubernetes_namespace.backup](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)                           | resource    |
-| [kubernetes_namespace.monitoring](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)                       | resource    |
-| [kubernetes_namespace.nginx](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)                            | resource    |
-| [kubernetes_secret.defillama_answerer_config](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)              | resource    |
-| [kubernetes_secret.ipfs_cluster](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                           | resource    |
-| [kubernetes_secret.ipfs_cluster_init_scripts](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)              | resource    |
-| [kubernetes_secret.kubo_init_scripts](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                      | resource    |
-| [kubernetes_secret.pinner_config](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                          | resource    |
-| [kubernetes_secret.pinning_proxy](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                          | resource    |
-| [kubernetes_secret.postgres](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                               | resource    |
-| [kubernetes_secret.velero_digitalocean_bucket_credentials](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret) | resource    |
-| [kubernetes_service_v1.defillama_answerer](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)             | resource    |
-| [kubernetes_service_v1.ipfs_cluster](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)                   | resource    |
-| [kubernetes_service_v1.ipfs_node_0_swarm](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)              | resource    |
-| [kubernetes_service_v1.ipfs_node_1_swarm](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)              | resource    |
-| [kubernetes_service_v1.pinning_proxy](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)                  | resource    |
-| [kubernetes_service_v1.postgres](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)                       | resource    |
-| [kubernetes_stateful_set.ipfs_node](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/stateful_set)                  | resource    |
-| [kubernetes_stateful_set.postgres](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/stateful_set)                   | resource    |
-| [kubernetes_ingress_v1.main](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/data-sources/ingress_v1)                        | data source |
-| [kubernetes_ingress_v1.pinning_proxy](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/data-sources/ingress_v1)               | data source |
+| Name                                                                                                                                                             | Type        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| [helm_release.cert_manager](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                                | resource    |
+| [helm_release.grafana](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                                     | resource    |
+| [helm_release.kubernetes_dashboard](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                        | resource    |
+| [helm_release.loki](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                                        | resource    |
+| [helm_release.nginx_ingress](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                               | resource    |
+| [helm_release.prometheus](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                                  | resource    |
+| [helm_release.promtail](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                                    | resource    |
+| [helm_release.velero](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release)                                                      | resource    |
+| [kubectl_manifest.letsencrypt_issuer_api](https://registry.terraform.io/providers/gavinbunney/kubectl/latest/docs/resources/manifest)                            | resource    |
+| [kubectl_manifest.letsencrypt_issuer_monitoring](https://registry.terraform.io/providers/gavinbunney/kubectl/latest/docs/resources/manifest)                     | resource    |
+| [kubernetes_cluster_role_binding.kubernetes_admin_user](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/cluster_role_binding) | resource    |
+| [kubernetes_deployment.defillama_answerer](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/deployment)                        | resource    |
+| [kubernetes_deployment.ipfs_pinner](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/deployment)                               | resource    |
+| [kubernetes_deployment.pinning_proxy](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/deployment)                             | resource    |
+| [kubernetes_ingress_v1.defillama_answerer](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1)                        | resource    |
+| [kubernetes_ingress_v1.grafana_dashboard](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1)                         | resource    |
+| [kubernetes_ingress_v1.ipfs_gateway](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1)                              | resource    |
+| [kubernetes_ingress_v1.kubernetes_dashboard](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1)                      | resource    |
+| [kubernetes_ingress_v1.pinning_proxy](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_v1)                             | resource    |
+| [kubernetes_namespace.api](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)                                         | resource    |
+| [kubernetes_namespace.backup](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)                                      | resource    |
+| [kubernetes_namespace.monitoring](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)                                  | resource    |
+| [kubernetes_namespace.nginx](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)                                       | resource    |
+| [kubernetes_secret.defillama_answerer_config](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                         | resource    |
+| [kubernetes_secret.ipfs_cluster](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                                      | resource    |
+| [kubernetes_secret.ipfs_cluster_init_scripts](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                         | resource    |
+| [kubernetes_secret.kubo_init_scripts](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                                 | resource    |
+| [kubernetes_secret.pinner_config](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                                     | resource    |
+| [kubernetes_secret.pinning_proxy](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                                     | resource    |
+| [kubernetes_secret.postgres](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)                                          | resource    |
+| [kubernetes_secret.velero_digitalocean_bucket_credentials](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret)            | resource    |
+| [kubernetes_secret_v1.kubernetes_admin_user_secret](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret_v1)                | resource    |
+| [kubernetes_service_account.kubernetes_admin_user](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_account)           | resource    |
+| [kubernetes_service_v1.defillama_answerer](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)                        | resource    |
+| [kubernetes_service_v1.ipfs_cluster](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)                              | resource    |
+| [kubernetes_service_v1.ipfs_node_0_swarm](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)                         | resource    |
+| [kubernetes_service_v1.ipfs_node_1_swarm](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)                         | resource    |
+| [kubernetes_service_v1.pinning_proxy](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)                             | resource    |
+| [kubernetes_service_v1.postgres](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1)                                  | resource    |
+| [kubernetes_stateful_set.ipfs_node](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/stateful_set)                             | resource    |
+| [kubernetes_stateful_set.postgres](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/stateful_set)                              | resource    |
+| [kubernetes_ingress_v1.main](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/data-sources/ingress_v1)                                   | data source |
+| [kubernetes_ingress_v1.pinning_proxy](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/data-sources/ingress_v1)                          | data source |
 
 ## Inputs
 
@@ -91,6 +96,7 @@ No modules.
 | <a name="input_ipfs_node_1_peer_private_key"></a> [ipfs_node_1_peer_private_key](#input_ipfs_node_1_peer_private_key)                                                 | The peer private key for the second IPFS node in the cluster. This must be a base64-encoded private key you have generated with `ipfs-key` following the short guide below in the readme. Make sure this and `ipfs_node_1_peer_id` are set consistently. | `string`                                                                               | n/a      |   yes    |
 | <a name="input_ipfs_pinner_web3_storage_api_key"></a> [ipfs_pinner_web3_storage_api_key](#input_ipfs_pinner_web3_storage_api_key)                                     | A web3.storage API key to let the IPFS pinner back up data on Filecoin.                                                                                                                                                                                  | `string`                                                                               | n/a      |   yes    |
 | <a name="input_ipfs_storage_volume_size"></a> [ipfs_storage_volume_size](#input_ipfs_storage_volume_size)                                                             | The size of the Kubo (Go IPFS node) storage volume to assign to each IPFS node in the cluster.                                                                                                                                                           | `string`                                                                               | n/a      |   yes    |
+| <a name="input_kubernetes_dashboard_subdomain"></a> [kubernetes_dashboard_subdomain](#input_kubernetes_dashboard_subdomain)                                           | The subdomain from which the Kuberneted dashoboard should be exposed (extends the base domain).                                                                                                                                                          | `string`                                                                               | n/a      |   yes    |
 | <a name="input_local"></a> [local](#input_local)                                                                                                                      | Whether this deployment of the Kubernetes cluster is performed locally or not.                                                                                                                                                                           | `bool`                                                                                 | n/a      |   yes    |
 | <a name="input_loki_digitalocean_log_chunks_bucket_data"></a> [loki_digitalocean_log_chunks_bucket_data](#input_loki_digitalocean_log_chunks_bucket_data)             | A DigitalOcean bucket object that will be used to store Loki log chunks.                                                                                                                                                                                 | <pre>object({<br> name = string<br> region = string<br> endpoint = string<br> })</pre> | n/a      |   yes    |
 | <a name="input_loki_digitalocean_logs_admin_bucket_data"></a> [loki_digitalocean_logs_admin_bucket_data](#input_loki_digitalocean_logs_admin_bucket_data)             | A DigitalOcean bucket object that will be used to store Loki admin data.                                                                                                                                                                                 | <pre>object({<br> name = string<br> region = string<br> endpoint = string<br> })</pre> | n/a      |   yes    |

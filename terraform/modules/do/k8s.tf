@@ -1,5 +1,5 @@
 data "digitalocean_kubernetes_versions" "k8s_version" {
-  version_prefix = "1.26."
+  version_prefix = "1.27."
 }
 
 resource "digitalocean_kubernetes_cluster" "main" {

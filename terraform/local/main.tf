@@ -8,11 +8,12 @@ module "k8s" {
   do_spaces_secret_key            = ""
 
   // domains
-  base_domain                  = var.base_domain
-  defillama_answerer_subdomain = var.defillama_answerer_subdomain
-  ipfs_gateway_subdomain       = var.ipfs_gateway_subdomain
-  grafana_subdomain            = var.grafana_subdomain
-  pinning_proxy_subdomain      = var.pinning_proxy_subdomain
+  base_domain                    = var.base_domain
+  defillama_answerer_subdomain   = var.defillama_answerer_subdomain
+  ipfs_gateway_subdomain         = var.ipfs_gateway_subdomain
+  grafana_subdomain              = var.grafana_subdomain
+  kubernetes_dashboard_subdomain = var.kubernetes_dashboard_subdomain
+  pinning_proxy_subdomain        = var.pinning_proxy_subdomain
 
   // ipfs cluster
   ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id

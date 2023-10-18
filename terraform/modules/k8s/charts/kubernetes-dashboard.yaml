@@ -1,6 +1,10 @@
 app:
   ingress:
     enabled: false
+  tolerations:
+    - key: "monitoring-service"
+      value: "true"
+      effect: "NoSchedule"
 metrics-server:
   enabled: false
 cert-manager:

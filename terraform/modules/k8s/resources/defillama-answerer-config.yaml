@@ -15,7 +15,7 @@ chain_configs:
     template_id: 2
     factory:
       address: "0xF451feb55eeA54EeF90AcB301212b80E03d82819"
-      deployment_block: 30_531_786
+      deployment_block: 30531786
   # sepolia
   11155111:
     rpc_endpoint: "${rpc_url_sepolia}"
@@ -25,7 +25,7 @@ chain_configs:
     template_id: 2
     factory:
       address: "0xB725486e93926101E2E629b6790D27A4729920E5"
-      deployment_block: 4_518_508
+      deployment_block: 4518508
   # scroll sepolia
   # 534351:
   #   rpc_endpoint: "${rpc_url_scroll_sepolia}"

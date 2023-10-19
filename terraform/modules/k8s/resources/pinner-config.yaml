@@ -8,28 +8,28 @@ chain_configs:
     logs_blocks_range: 5000
     logs_polling_interval_seconds: 60
     factory:
-      address: "0xD503Bdcc3Cd38D3cEaBa1efA43EFCc03b7Fb1CbA"
-      deployment_block: 28680516
+      address: "0xF451feb55eeA54EeF90AcB301212b80E03d82819"
+      deployment_block: 30_531_786
     kpi_tokens_manager:
-      address: "0xCd85e0690f85A52D260273E5B51336D1151F2832"
-      deployment_block: 28680518
+      address: "0xAcAFe7928cDd2E02bd508a4827b62649726f9460"
+      deployment_block: 30_531_788
     oracles_manager:
-      address: "0xc9E426B468d334AF6208ef9b3bA5f599d1417c6e"
-      deployment_block: 28680520
+      address: "0x35030D4680C339Dd5a043C23f99Ee45ce66198CA"
+      deployment_block: 30_531_789
   # sepolia
   11155111:
     rpc_endpoint: "${rpc_url_sepolia}"
     logs_blocks_range: 5000
     logs_polling_interval_seconds: 60
     factory:
-      address: "0x44bBb970E534bCE4B42C5a34b15d5B049704417A"
-      deployment_block: 3784913
+      address: "0xB725486e93926101E2E629b6790D27A4729920E5"
+      deployment_block: 4_518_508
     kpi_tokens_manager:
-      address: "0xA4537024597F8B9243AbE105D0Cb297Ea2562ef1"
-      deployment_block: 3784915
+      address: "0xdA985F91931852A92Efe59D4752E0AB090106a74"
+      deployment_block: 4_518_509
     oracles_manager:
-      address: "0x940d1D2F5c5724a37593D323bFde54F81D6f11C0"
-      deployment_block: 3784917
+      address: "0x2CeeDD7B56A36246A8B4C1d5CF4f1B5857c92283"
+      deployment_block: 4_518_510
   # scroll sepolia
   # 534351:
   #   rpc_endpoint: "${rpc_url_scroll_sepolia}"

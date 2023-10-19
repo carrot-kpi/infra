@@ -14,8 +14,8 @@ chain_configs:
     blocks_polling_interval_seconds: 30
     template_id: 2
     factory:
-      address: "0xD503Bdcc3Cd38D3cEaBa1efA43EFCc03b7Fb1CbA"
-      deployment_block: 28680516
+      address: "0xF451feb55eeA54EeF90AcB301212b80E03d82819"
+      deployment_block: 30_531_786
   # sepolia
   11155111:
     rpc_endpoint: "${rpc_url_sepolia}"
@@ -24,8 +24,8 @@ chain_configs:
     blocks_polling_interval_seconds: 30
     template_id: 2
     factory:
-      address: "0x44bBb970E534bCE4B42C5a34b15d5B049704417A"
-      deployment_block: 3784913
+      address: "0xB725486e93926101E2E629b6790D27A4729920E5"
+      deployment_block: 4_518_508
   # scroll sepolia
   # 534351:
   #   rpc_endpoint: "${rpc_url_scroll_sepolia}"

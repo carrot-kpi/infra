@@ -10,9 +10,9 @@ chain_configs:
   100:
     rpc_endpoint: "${rpc_url_gnosis}"
     answerer_private_key: "${answerer_private_key_gnosis}"
-    logs_blocks_range: 5000
+    logs_blocks_range: 1000
     blocks_polling_interval_seconds: 30
-    template_id: 2
+    template_id: 1
     factory:
       address: "0xF451feb55eeA54EeF90AcB301212b80E03d82819"
       deployment_block: 30531786
@@ -20,19 +20,19 @@ chain_configs:
   11155111:
     rpc_endpoint: "${rpc_url_sepolia}"
     answerer_private_key: "${answerer_private_key_sepolia}"
-    logs_blocks_range: 5000
+    logs_blocks_range: 1000
     blocks_polling_interval_seconds: 30
-    template_id: 2
+    template_id: 1
     factory:
       address: "0xB725486e93926101E2E629b6790D27A4729920E5"
       deployment_block: 4518508
   # scroll sepolia
-  # 534351:
-  #   rpc_endpoint: "${rpc_url_scroll_sepolia}"
-  #   answerer_private_key: "${answerer_private_key_scroll_sepolia}"
-  #   logs_blocks_range: 5000
-  #   blocks_polling_interval_seconds: 30
-  #   template_id: 1
-  #   factory:
-  #     address: "0x64a0745EF9d3772d9739D9350873eD3703bE45eC"
-  #     deployment_block: 416670
+  534351:
+    rpc_endpoint: "${rpc_url_scroll_sepolia}"
+    answerer_private_key: "${answerer_private_key_scroll_sepolia}"
+    logs_blocks_range: 1000
+    blocks_polling_interval_seconds: 30
+    template_id: 1
+    factory:
+      address: "0x4A827f3Bf3c38Baa091DdCAb7B801aCee6819759"
+      deployment_block: 1711759

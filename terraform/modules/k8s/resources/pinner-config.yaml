@@ -5,7 +5,7 @@ chain_configs:
   # gnosis
   100:
     rpc_endpoint: "${rpc_url_gnosis}"
-    logs_blocks_range: 5000
+    logs_blocks_range: 1000
     logs_polling_interval_seconds: 30
     factory:
       address: "0xF451feb55eeA54EeF90AcB301212b80E03d82819"
@@ -19,7 +19,7 @@ chain_configs:
   # sepolia
   11155111:
     rpc_endpoint: "${rpc_url_sepolia}"
-    logs_blocks_range: 5000
+    logs_blocks_range: 1000
     logs_polling_interval_seconds: 30
     factory:
       address: "0xB725486e93926101E2E629b6790D27A4729920E5"
@@ -33,7 +33,7 @@ chain_configs:
   # scroll sepolia
   534351:
     rpc_endpoint: "${rpc_url_scroll_sepolia}"
-    logs_blocks_range: 5000
+    logs_blocks_range: 1000
     logs_polling_interval_seconds: 30
     factory:
       address: "0x4A827f3Bf3c38Baa091DdCAb7B801aCee6819759"

@@ -10,7 +10,7 @@ chain_configs:
   100:
     rpc_endpoint: "${rpc_url_gnosis}"
     answerer_private_key: "${answerer_private_key_gnosis}"
-    logs_blocks_range: 5000
+    logs_blocks_range: 1000
     blocks_polling_interval_seconds: 30
     template_id: 1
     factory:
@@ -20,7 +20,7 @@ chain_configs:
   11155111:
     rpc_endpoint: "${rpc_url_sepolia}"
     answerer_private_key: "${answerer_private_key_sepolia}"
-    logs_blocks_range: 5000
+    logs_blocks_range: 1000
     blocks_polling_interval_seconds: 30
     template_id: 1
     factory:
@@ -30,7 +30,7 @@ chain_configs:
   534351:
     rpc_endpoint: "${rpc_url_scroll_sepolia}"
     answerer_private_key: "${answerer_private_key_scroll_sepolia}"
-    logs_blocks_range: 5000
+    logs_blocks_range: 1000
     blocks_polling_interval_seconds: 30
     template_id: 1
     factory:

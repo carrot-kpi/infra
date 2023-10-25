@@ -10,11 +10,14 @@ controller:
     annotations:
       "service.beta.kubernetes.io/do-loadbalancer-name": ${do_loadbalancer_name}
     ports:
+      postgres: 5432
       ipfs-node-0-swarm: 40000
       ipfs-node-1-swarm: 40001
     targetPorts:
+      postgres: 5432
       ipfs-node-0-swarm: 40000
       ipfs-node-1-swarm: 40001
 tcp:
+  5432: "api/postgres:5432"
   40000: "api/ipfs-node-0-swarm:4001"
   40001: "api/ipfs-node-1-swarm:4001"

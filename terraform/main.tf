@@ -28,6 +28,7 @@ module "do" {
   alpha_app_subdomain                         = var.alpha_app_subdomain
   staging_erc20_kpi_token_template_subdomain  = var.staging_erc20_kpi_token_template_subdomain
   staging_defillama_oracle_template_subdomain = var.staging_defillama_oracle_template_subdomain
+  postgres_subdomain                          = var.postgres_subdomain
 
   // misc
   cluster_ingress_ip = module.k8s.cluster_ingress_ip

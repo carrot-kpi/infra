@@ -25,6 +25,13 @@ resource "digitalocean_record" "defillama_answerer" {
   value  = var.cluster_ingress_ip
 }
 
+resource "digitalocean_record" "postgres" {
+  domain = digitalocean_domain.base.name
+  type   = "A"
+  name   = local.prod ? "${var.postgres_subdomain}" : "${var.postgres_subdomain}.staging"
+  value  = var.cluster_ingress_ip
+}
+
 resource "digitalocean_record" "ipfs_dnsaddr_0" {
   domain = digitalocean_domain.base.name
   type   = "TXT"

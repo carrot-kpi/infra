@@ -67,6 +67,10 @@ variable "staging_defillama_oracle_template_subdomain" {
   type        = string
   description = "The subdomain from which the staging version of the DefiLlama oracle template should be exposed (extends the base domain)."
 }
+variable "postgres_subdomain" {
+  type        = string
+  description = "The subdomain from which the Postgres instance should be exposed (extends the base domain)."
+}
 
 // k8s
 variable "cluster_ingress_ip" {

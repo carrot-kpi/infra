@@ -1,7 +1,7 @@
 locals {
   cluster_ingress_ip = data.kubernetes_ingress_v1.main.status.0.load_balancer.0.ingress.0.ip
 
-  ipfs_cluster_replicas_amount = 2
+  ipfs_cluster_replicas_amount = local.prod ? 2 : 1
 
   kubo_init_scripts_volume_name         = "kubo-init-scripts"
   ipfs_cluster_init_scripts_volume_name = "ipfs-cluster-init-scripts"

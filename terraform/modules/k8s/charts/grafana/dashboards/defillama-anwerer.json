@@ -18,7 +18,7 @@
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 0,
-    "id": 7,
+    "id": 5,
     "links": [],
     "liveNow": false,
     "panels": [
@@ -213,7 +213,7 @@
                         "uid": "loki-default"
                     },
                     "editorMode": "builder",
-                    "expr": "count by(level) (rate({app=\"defillama-answerer\"} | json level=\"level\" | level != `` [$__interval]))",
+                    "expr": "sum by(level) (count_over_time({app=\"defillama-answerer\"} | json level=\"level\" | level != `` [$__interval]))",
                     "queryType": "range",
                     "refId": "A"
                 }
@@ -304,7 +304,7 @@
                     }
                 ]
             },
-            "pluginVersion": "10.1.2",
+            "pluginVersion": "10.1.5",
             "targets": [
                 {
                     "datasource": {
@@ -346,13 +346,13 @@
         "list": []
     },
     "time": {
-        "from": "now-6h",
+        "from": "now-15m",
         "to": "now"
     },
     "timepicker": {},
     "timezone": "",
     "title": "Defillama answerer",
     "uid": "d686a1f1-fa92-4265-abeb-251f4146c7a0",
-    "version": 5,
+    "version": 2,
     "weekStart": ""
 }

@@ -49,6 +49,7 @@
                             "tooltip": false,
                             "viz": false
                         },
+                        "insertNulls": false,
                         "lineInterpolation": "smooth",
                         "lineStyle": {
                             "fill": "solid"
@@ -200,7 +201,7 @@
                         "uid": "loki-default"
                     },
                     "editorMode": "builder",
-                    "expr": "count by(api) (count_over_time({app=\"pinning-proxy\"} | json api=\"req.url\" | api != `` [$__interval]))",
+                    "expr": "sum by(api) (count_over_time({app=\"pinning-proxy\"} | json api=\"req.url\" | api != `` [$__interval]))",
                     "queryType": "range",
                     "refId": "A"
                 }
@@ -320,6 +321,6 @@
     "timezone": "",
     "title": "Pinning Proxy",
     "uid": "bc5f048f-d880-4ff6-bf29-f7f60b979adc",
-    "version": 3,
+    "version": 2,
     "weekStart": ""
 }

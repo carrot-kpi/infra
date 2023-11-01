@@ -297,12 +297,12 @@ the local cluster in the following way:
   `cd ./terraform/local`.
 - Run `terraform init`.
 - Let Terraform plan the execution of the creation of the infrastructure using
-  `terraform plan -out tfplan -var-file ../environments/local`. This command
-  will create a binary `tfplan` under `./terraform/local/` that Terraform can
-  use to execute the infrastructure creation in a deterministic way. Carefully
-  examine what Terraform has planned to do by either looking at the terminal
-  (the command should print out the plan) or by converting the more detailed
-  `tfplan` binary file to a human readable format (JSON) using
+  `terraform plan -out tfplan -var-file ../environments/local/terraform.tfvars`.
+  This command will create a binary `tfplan` under `./terraform/local/` that
+  Terraform can use to execute the infrastructure creation in a deterministic
+  way. Carefully examine what Terraform has planned to do by either looking at
+  the terminal (the command should print out the plan) or by converting the more
+  detailed `tfplan` binary file to a human readable format (JSON) using
   `terraform show -json tfplan | jq > tfplan.json` (the output JSON file will be
   put under `./terraform/local/terraform.tfvars`).
 - Once you have confirmed that everything looks right in the Terraform plan, go
@@ -343,5 +343,5 @@ secret; the user is `admin` while the password can be retrieved with the
 following command:
 
 ```sh
-kubectl get secret --namespace api monitoring -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
+kubectl -n monitoring get secret grafana -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
 ```

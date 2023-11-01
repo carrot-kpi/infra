@@ -313,7 +313,7 @@ alerting:
       - orgID: 1
         type: alert
         name: service_errors_alert
-        template: | 
+        template: |
           {{ `{{ $num_alerts := len .Alerts.Firing }}` }}
           {{ `{{- range $index, $alert := .Alerts.Firing -}}` }}
             {{ `{{ if eq $index 0 }}` }}
@@ -343,4 +343,14 @@ alerting:
               message: '{{ `{{ template "service_errors_alert" . }}` }}'
               parse_mode: Markdown
             disableResolveMessage: true
-              
+  notificationpolicies.yaml:
+    apiVersion: 1
+    policies:
+      - orgId: 1
+        receiver: Telegram Channel
+        group_by:
+          - grafana_folder
+          - alertname
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 1h

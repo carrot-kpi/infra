@@ -20,11 +20,15 @@ resource "kubernetes_deployment" "ipfs_pinner" {
       spec {
         container {
           name              = "pinner"
-          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.13.3"
+          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.13.4"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"
             value = "/custom/config.yaml"
+          }
+          env {
+            name  = "RUST_LOG"
+            value = "trace"
           }
           volume_mount {
             name       = "pinner-config"

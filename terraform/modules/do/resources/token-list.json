@@ -413,6 +413,35 @@
             "decimals": 18,
             "chainId": 11155111,
             "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xB4FBF271143F4FBf7B91A5ded31805e42b2208d6/logo.png"
+        },
+        {
+            "name": "A token",
+            "address": "0x87d24272071593B4a7907fd133E74EC30025D4F9",
+            "symbol": "AAA",
+            "decimals": 18,
+            "chainId": 80001
+        },
+        {
+            "name": "B token",
+            "address": "0x1b5baCE1a0400Fb90CF63F30Fd0B83C51E7ea08c",
+            "symbol": "BBB",
+            "decimals": 6,
+            "chainId": 80001
+        },
+        {
+            "name": "C token",
+            "address": "0x729385aA526Aa6f338C5f11b33Da0128d223a950",
+            "symbol": "CCC",
+            "decimals": 0,
+            "chainId": 80001
+        },
+        {
+            "name": "Wrapped Matic",
+            "address": "0x9c3C9283D3e44854697Cd22D3Faa240Cfb032889",
+            "symbol": "WMATIC",
+            "decimals": 18,
+            "chainId": 80001,
+            "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/polygon/assets/0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270/logo.png"
         }
     ]
 }

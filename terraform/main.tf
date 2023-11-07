@@ -113,11 +113,13 @@ module "k8s" {
   rpc_url_sepolia        = var.rpc_url_sepolia
   rpc_url_gnosis         = var.rpc_url_gnosis
   rpc_url_scroll_sepolia = var.rpc_url_scroll_sepolia
+  rpc_url_polygon_mumbai = var.rpc_url_polygon_mumbai
 
   // defillama answerer
   answerer_private_key_sepolia        = var.answerer_private_key_sepolia
   answerer_private_key_gnosis         = var.answerer_private_key_gnosis
   answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
+  answerer_private_key_polygon_mumbai = var.answerer_private_key_polygon_mumbai
 
   // pinning proxy
   pinning_proxy_jwt_secret = var.pinning_proxy_jwt_secret

@@ -44,4 +44,18 @@ chain_configs:
     oracles_manager:
       address: "0xdd6F7A083487d0d86487F7D5E5964110537e5c59"
       deployment_block: 1711766
+  # polygon mumbai
+  80001:
+    rpc_endpoint: "${rpc_url_polygon_mumbai}"
+    logs_blocks_range: 1000
+    logs_polling_interval_seconds: 30
+    factory:
+      address: "0xD6e88c910329fE3597498772eB94991a0630306d"
+      deployment_block: 42107159
+    kpi_tokens_manager:
+      address: "0xe3dA4E4b76C4ed3e4227db20F20d1F25A4507f9b"
+      deployment_block: 42107163
+    oracles_manager:
+      address: "0xe82c4D8b993D613a28600B953e91A3A93Ae69Fd6"
+      deployment_block: 42107167
 

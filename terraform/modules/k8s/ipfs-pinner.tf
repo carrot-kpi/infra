@@ -20,7 +20,7 @@ resource "kubernetes_deployment" "ipfs_pinner" {
       spec {
         container {
           name              = "pinner"
-          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.13.6"
+          image             = "luzzif/carrot-kpi-ipfs-pinner:v0.13.7"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"
@@ -60,6 +60,7 @@ resource "kubernetes_secret" "pinner_config" {
       rpc_url_gnosis             = var.rpc_url_gnosis,
       rpc_url_sepolia            = var.rpc_url_sepolia,
       rpc_url_scroll_sepolia     = var.rpc_url_scroll_sepolia
+      rpc_url_polygon_mumbai     = var.rpc_url_polygon_mumbai
     })
   }
 }

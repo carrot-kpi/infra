@@ -141,6 +141,9 @@ resource "kubernetes_secret" "defillama_answerer_config" {
 
       rpc_url_scroll_sepolia              = var.rpc_url_scroll_sepolia
       answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
+
+      rpc_url_polygon_mumbai              = var.rpc_url_polygon_mumbai
+      answerer_private_key_polygon_mumbai = var.answerer_private_key_polygon_mumbai
     })
   }
 }

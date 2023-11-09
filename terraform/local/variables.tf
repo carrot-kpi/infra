@@ -140,6 +140,9 @@ variable "rpc_url_scroll_sepolia" {
   type        = string
   description = "A RPC URL to index contract events on Scroll Sepolia (needed by the IPFS pinner and DefiLlama answerer)."
 }
+variable "rpc_url_polygon_mumbai" {
+  description = "A RPC URL to index contract events on Polygon Mumbai (needed by the IPFS pinner and DefiLlama answerer)."
+}
 
 // defillama answerer
 variable "answerer_private_key_sepolia" {
@@ -156,6 +159,11 @@ variable "answerer_private_key_scroll_sepolia" {
   type        = string
   sensitive   = true
   description = "A private key that the DefiLlama oracle answerer will use to post transactions on Scroll Sepolia. The private key should give access to a funded account."
+}
+variable "answerer_private_key_polygon_mumbai" {
+  type        = string
+  sensitive   = false
+  description = "A private key that the DefiLlama oracle answerer will use to post transactions on Polygon Mumbai. The private key should give access to a funded account."
 }
 
 // pinning proxy

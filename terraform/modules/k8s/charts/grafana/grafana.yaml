@@ -65,7 +65,7 @@ alerting:
                 datasourceUid: loki-default
                 model:
                   editorMode: builder
-                  expr: count_over_time({app=~"defillama-answerer"} | json error="fields.error", message="fields.message", e="fields.e", err="fields.err", level="level" | level =~ `ERROR|WARN` [$__interval])
+                  expr: count_over_time({app=~"defillama-answerer"} | json error="fields.error", message="fields.message", e="fields.e", err="fields.err", level="level", chain="spans[0].chain_id", chain_2="span.chain_id" | level =~ `ERROR|WARN` [$__interval])
                   intervalMs: 5000
                   maxDataPoints: 43200
                   queryType: range
@@ -150,7 +150,7 @@ alerting:
                 datasourceUid: loki-default
                 model:
                   editorMode: builder
-                  expr: count_over_time({app=~"pinner"} | json error="fields.error", message="fields.message", e="fields.e", err="fields.err", level="level" | level =~ `ERROR|WARN` [$__interval])
+                  expr: count_over_time({app=~"pinner"} | json error="fields.error", message="fields.message", e="fields.e", err="fields.err", level="level", chain="spans[0].chain_id", chain_2="span.chain_id" | level =~ `ERROR|WARN` [$__interval])
                   intervalMs: 5000
                   maxDataPoints: 43200
                   queryType: range
@@ -321,6 +321,7 @@ alerting:
             {{ `{{- end }}` }}
           {{ `{{- end }}` }}
             {{ `{{ range .Alerts.Firing }}` }}
+              - chain: ` {{ `{{ index .Labels "chain" }}` }} {{ `{{ index .Labels "chain_2" }}` }} `
               - severity: {{ `{{ if eq (index .Labels "level") "WARN" }}🟠{{else}}🔴{{end}}` }}
               - occurrences: ` {{ `{{ .Values.error_count }}` }} `
               - trace: ` {{ `{{ index .Labels "message" }}` }} {{ `{{ index .Labels "error" }}` }} {{ `{{ index .Labels "e" }}` }} {{ `{{ index .Labels "err" }}` }} `

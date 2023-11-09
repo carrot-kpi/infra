@@ -321,7 +321,7 @@ alerting:
             {{ `{{- end }}` }}
           {{ `{{- end }}` }}
             {{ `{{ range .Alerts.Firing }}` }}
-              - chain: ` {{ `{{ index .Labels "chain" }}` }} {{ `{{ index .Labels "chain_2" }}` }} `
+              - chain: ` {{ `{{ index .Labels "chain" }}` }}{{ `{{ index .Labels "chain_2" }}` }} `
               - severity: {{ `{{ if eq (index .Labels "level") "WARN" }}🟠{{else}}🔴{{end}}` }}
               - occurrences: ` {{ `{{ .Values.error_count }}` }} `
               - trace: ` {{ `{{ index .Labels "message" }}` }} {{ `{{ index .Labels "error" }}` }} {{ `{{ index .Labels "e" }}` }} {{ `{{ index .Labels "err" }}` }} `

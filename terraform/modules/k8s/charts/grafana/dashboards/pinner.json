@@ -106,7 +106,7 @@
                         "uid": "loki-default"
                     },
                     "editorMode": "builder",
-                    "expr": "count by(chain) (rate({app=\"pinner\"} |= `pinned cids` | json level=\"level\", chain=\"span.chain_id\" | level = `INFO` [$__interval]))",
+                    "expr": "count by(cid) (rate({app=\"pinner\"} |= `pinning cid` | json level=\"level\", cid=\"span.cid\" | level = `INFO` [$__interval]))",
                     "queryType": "range",
                     "refId": "A"
                 }
@@ -169,6 +169,36 @@
                                 "id": "color",
                                 "value": {
                                     "fixedColor": "red",
+                                    "mode": "fixed"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "{level=\"DEBUG\"}"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "fixedColor": "blue",
+                                    "mode": "fixed"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "{level=\"TRACE\"}"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "fixedColor": "purple",
                                     "mode": "fixed"
                                 }
                             }
@@ -465,6 +495,6 @@
     "timezone": "",
     "title": "IPFS Pinner",
     "uid": "d686a1f1-fa92-4265-abeb-251f4146c7a3",
-    "version": 4,
+    "version": 6,
     "weekStart": ""
 }

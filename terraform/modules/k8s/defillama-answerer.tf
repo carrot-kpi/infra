@@ -25,15 +25,11 @@ resource "kubernetes_deployment" "defillama_answerer" {
       spec {
         container {
           name              = "defillama-answerer"
-          image             = "luzzif/carrot-kpi-defillama-answerer:v0.11.5"
+          image             = "luzzif/carrot-kpi-defillama-answerer:v0.11.6"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"
             value = "/custom/config.yaml"
-          }
-          env {
-            name  = "RUST_LOG"
-            value = "trace"
           }
           volume_mount {
             name       = "defillama-answerer-config"

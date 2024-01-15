@@ -1,5 +1,4 @@
 node_modules
-.turbo
 .compose
 terraform
 build

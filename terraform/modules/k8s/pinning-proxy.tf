@@ -24,7 +24,7 @@ resource "kubernetes_deployment" "pinning_proxy" {
       spec {
         container {
           name              = "pinning-proxy"
-          image             = "luzzif/carrot-kpi-pinning-proxy:v0.7.0"
+          image             = "luzzif/carrot-kpi-pinning-proxy:v0.8.0"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "HOST"

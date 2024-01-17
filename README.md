@@ -17,10 +17,11 @@
     <img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3">
 </p>
 
-# Carrot API
+# Carrot infra
 
-This repository is a formal definition of the Carrot API.
+This repository is a formal definition of the infrastructure needed to run
+Carrot.
 
 Under the `./terraform` folder you can find the Terraform files used to
-bootstrap the needed infrastructure to run Carrot's APIs. Read the `README`
+bootstrap the needed infrastructure to run Carrot's infra. Read the `README`
 under the folder to know more about that.

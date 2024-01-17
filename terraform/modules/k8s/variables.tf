@@ -200,6 +200,18 @@ variable "pinning_proxy_jwt_secret" {
   description = "A random value used to issue and check JWT tokens for the pinning proxy API. A reasonably secure value can be generated using `od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'`."
 }
 
+// w3up uploader
+variable "w3up_principal_key" {
+  type        = string
+  sensitive   = true
+  description = "A private key identifying a principal that has been delegated store/upload capabilities on a web3.storage space. To get this value check out [this](https://github.com/web3-storage/w3up/tree/main/packages/w3up-client#bringing-your-own-agent-and-delegation) documentation snippet from the w3up team."
+}
+variable "w3up_delegation_proof" {
+  type        = string
+  sensitive   = true
+  description = "A Base64-encoded proof that proves that a web3.storage space owner has delegated upload/store capabilities to the principal identified by the `w3up_principal_key` above. To get this value check out [this](https://github.com/web3-storage/w3up/tree/main/packages/w3up-client#bringing-your-own-agent-and-delegation) documentation snippet from the w3up team."
+}
+
 // misc
 variable "ipfs_pinner_web3_storage_api_key" {
   type        = string

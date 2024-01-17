@@ -124,6 +124,10 @@ module "k8s" {
   // pinning proxy
   pinning_proxy_jwt_secret = var.pinning_proxy_jwt_secret
 
+  // w3up uploader
+  w3up_principal_key    = var.w3up_principal_key
+  w3up_delegation_proof = var.w3up_delegation_proof
+
   // misc
   ipfs_pinner_web3_storage_api_key        = var.ipfs_pinner_web3_storage_api_key
   defillama_answerer_web3_storage_api_key = var.defillama_answerer_web3_storage_api_key

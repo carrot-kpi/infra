@@ -22,7 +22,9 @@ No modules.
 
 | Name                                                                                                                                                                                    | Type        |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| [digitalocean_cdn.ipfs_data](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/cdn)                                                               | resource    |
 | [digitalocean_cdn.static_assets](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/cdn)                                                           | resource    |
+| [digitalocean_certificate.ipfs_data](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/certificate)                                               | resource    |
 | [digitalocean_certificate.static_assets](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/certificate)                                           | resource    |
 | [digitalocean_domain.base](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/domain)                                                              | resource    |
 | [digitalocean_kubernetes_cluster.main](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/kubernetes_cluster)                                      | resource    |
@@ -47,11 +49,13 @@ No modules.
 | [digitalocean_record.ui](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                                | resource    |
 | [digitalocean_record.vercel_caa](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                        | resource    |
 | [digitalocean_spaces_bucket.backups](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                             | resource    |
+| [digitalocean_spaces_bucket.ipfs_data](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                           | resource    |
 | [digitalocean_spaces_bucket.log_chunks](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                          | resource    |
 | [digitalocean_spaces_bucket.logs_admin](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                          | resource    |
 | [digitalocean_spaces_bucket.logs_ruler](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                          | resource    |
 | [digitalocean_spaces_bucket.static_assets](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                       | resource    |
 | [digitalocean_spaces_bucket.tf_state](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                            | resource    |
+| [digitalocean_spaces_bucket_cors_configuration.ipfs_data](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket_cors_configuration)     | resource    |
 | [digitalocean_spaces_bucket_cors_configuration.static_assets](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket_cors_configuration) | resource    |
 | [digitalocean_spaces_bucket_object.featured_blacklisted_tokens](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket_object)           | resource    |
 | [digitalocean_spaces_bucket_object.hero_video_mp4](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket_object)                        | resource    |

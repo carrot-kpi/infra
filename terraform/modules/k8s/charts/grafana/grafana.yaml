@@ -219,12 +219,12 @@ alerting:
               summary: "There's been at least one error on the pinner."
             isPaused: false
       - orgId: 1
-        name: pinning_proxy_service_errors
+        name: data_uploader_service_errors
         folder: service_errors
         interval: 20s
         rules:
-          - uid: pinning_proxy_service_errors_alert_rule
-            title: pinning_proxy
+          - uid: data_uploader_service_errors_alert_rule
+            title: data_uploader
             condition: error_threshold
             data:
               - refId: A
@@ -235,7 +235,7 @@ alerting:
                 datasourceUid: loki-default
                 model:
                   editorMode: builder
-                  expr: count_over_time({app=~"pinning-proxy"} | json error="err.message", level="label" | level =~ `ERROR|WARN` [$__interval])
+                  expr: count_over_time({app=~"data-uploader"} | json error="err.message", level="label" | level =~ `ERROR|WARN` [$__interval])
                   intervalMs: 5000
                   maxDataPoints: 43200
                   queryType: range
@@ -301,7 +301,7 @@ alerting:
             for: 10s
             annotations:
               description: Check if there are logs with level ERROR in the last 5m for at least 10s.
-              summary: "There's been at least one error on the pinning-proxy."
+              summary: "There's been at least one error on the data-uploader."
             isPaused: false
   templates.yaml:
     apiVersion: 1

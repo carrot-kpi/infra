@@ -35,9 +35,9 @@ variable "kubernetes_dashboard_subdomain" {
   type        = string
   description = "The subdomain from which the Kuberneted dashoboard should be exposed (extends the base domain)."
 }
-variable "pinning_proxy_subdomain" {
+variable "data_uploader_subdomain" {
   type        = string
-  description = "The subdomain from which the pinning proxy's API should be exposed (extends the base domain)."
+  description = "The subdomain from which the data uploader's API should be exposed (extends the base domain)."
 }
 variable "ui_lib_subdomain" {
   type        = string

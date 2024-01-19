@@ -4,8 +4,8 @@ locals {
   log_chunks_bucket_name    = local.prod ? "prod-carrot-log-chunks" : "staging-carrot-log-chunks"
   logs_ruler_bucket_name    = local.prod ? "prod-carrot-logs-ruler" : "staging-carrot-logs-ruler"
   logs_admin_bucket_name    = local.prod ? "prod-carrot-logs-admin" : "staging-carrot-logs-admin"
-  ipfs_data_bucket_name     = local.prod ? "prod-carrot-ipfs-data" : "staging-carrot-ipfs-data"
-  ipfs_data_cdn_domain      = local.prod ? "ipfs.${var.base_domain}" : "ipfs.staging.${var.base_domain}"
+  data_bucket_name          = local.prod ? "prod-carrot-data" : "staging-carrot-data"
+  data_cdn_domain           = local.prod ? "data.${var.base_domain}" : "data.staging.${var.base_domain}"
   static_assets_bucket_name = local.prod ? "prod-carrot-static-assets" : "staging-carrot-static-assets"
   static_assets_cdn_domain  = local.prod ? "static.${var.base_domain}" : "static.staging.${var.base_domain}"
 
@@ -138,14 +138,14 @@ resource "digitalocean_spaces_bucket_object" "token_list_logo" {
   etag         = filemd5(local.token_list_logo_path)
 }
 
-resource "digitalocean_spaces_bucket" "ipfs_data" {
-  name   = local.ipfs_data_bucket_name
+resource "digitalocean_spaces_bucket" "data" {
+  name   = local.data_bucket_name
   region = "nyc3"
   acl    = "public-read"
 }
 
-resource "digitalocean_spaces_bucket_cors_configuration" "ipfs_data" {
-  bucket = digitalocean_spaces_bucket.ipfs_data.name
+resource "digitalocean_spaces_bucket_cors_configuration" "data" {
+  bucket = digitalocean_spaces_bucket.data.name
   region = "nyc3"
 
   cors_rule {
@@ -156,14 +156,14 @@ resource "digitalocean_spaces_bucket_cors_configuration" "ipfs_data" {
   }
 }
 
-resource "digitalocean_certificate" "ipfs_data" {
-  name    = local.prod ? "prod-ipfs-data-cdn" : "staging-ipfs-data-cdn"
+resource "digitalocean_certificate" "data" {
+  name    = local.prod ? "prod-data-cdn" : "staging-data-cdn"
   type    = "lets_encrypt"
-  domains = [local.ipfs_data_cdn_domain]
+  domains = [local.data_cdn_domain]
 }
 
-resource "digitalocean_cdn" "ipfs_data" {
-  origin           = digitalocean_spaces_bucket.ipfs_data.bucket_domain_name
-  custom_domain    = local.ipfs_data_cdn_domain
-  certificate_name = digitalocean_certificate.ipfs_data.name
+resource "digitalocean_cdn" "data" {
+  origin           = digitalocean_spaces_bucket.data.bucket_domain_name
+  custom_domain    = local.data_cdn_domain
+  certificate_name = digitalocean_certificate.data.name
 }

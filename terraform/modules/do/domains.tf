@@ -11,10 +11,10 @@ resource "digitalocean_record" "ipfs_gateway" {
   value  = var.cluster_ingress_ip
 }
 
-resource "digitalocean_record" "pinning_proxy" {
+resource "digitalocean_record" "data_uploader" {
   domain = digitalocean_domain.base.name
   type   = "A"
-  name   = local.prod ? "${var.pinning_proxy_subdomain}.api" : "${var.pinning_proxy_subdomain}.api.staging"
+  name   = local.prod ? "${var.data_uploader_subdomain}.api" : "${var.data_uploader_subdomain}.api.staging"
   value  = var.cluster_ingress_ip
 }
 

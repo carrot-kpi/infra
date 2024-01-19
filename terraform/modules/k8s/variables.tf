@@ -31,9 +31,9 @@ variable "kubernetes_dashboard_subdomain" {
   type        = string
   description = "The subdomain from which the Kuberneted dashoboard should be exposed (extends the base domain)."
 }
-variable "pinning_proxy_subdomain" {
+variable "data_uploader_subdomain" {
   type        = string
-  description = "The subdomain from which the pinning proxy's API should be exposed (extends the base domain)."
+  description = "The subdomain from which the data uploader's API should be exposed (extends the base domain)."
 }
 
 // ipfs cluster
@@ -193,23 +193,29 @@ variable "answerer_private_key_polygon_mumbai" {
   description = "A private key that the DefiLlama oracle answerer will use to post transactions on Polygon Mumbai. The private key should give access to a funded account."
 }
 
-// pinning proxy
-variable "pinning_proxy_jwt_secret" {
+// data uploader
+variable "data_uploader_jwt_secret" {
   type        = string
   sensitive   = false
-  description = "A random value used to issue and check JWT tokens for the pinning proxy API. A reasonably secure value can be generated using `od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'`."
+  description = "A random value used to issue and check JWT tokens for the data uploader API. A reasonably secure value can be generated using `od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'`."
 }
-
-// w3up uploader
-variable "w3up_principal_key" {
+variable "data_uploader_w3up_principal_key" {
   type        = string
   sensitive   = true
   description = "A private key identifying a principal that has been delegated store/upload capabilities on a web3.storage space. To get this value check out [this](https://github.com/web3-storage/w3up/tree/main/packages/w3up-client#bringing-your-own-agent-and-delegation) documentation snippet from the w3up team."
 }
-variable "w3up_delegation_proof" {
+variable "data_uploader_w3up_delegation_proof" {
   type        = string
   sensitive   = true
   description = "A Base64-encoded proof that proves that a web3.storage space owner has delegated upload/store capabilities to the principal identified by the `w3up_principal_key` above. To get this value check out [this](https://github.com/web3-storage/w3up/tree/main/packages/w3up-client#bringing-your-own-agent-and-delegation) documentation snippet from the w3up team."
+}
+variable "data_uploader_digitalocean_data_bucket_data" {
+  type = object({
+    name     = string
+    region   = string
+    endpoint = string
+  })
+  description = "A DigitalOcean bucket object that will be used to store generic data by the data uploader service."
 }
 
 // misc

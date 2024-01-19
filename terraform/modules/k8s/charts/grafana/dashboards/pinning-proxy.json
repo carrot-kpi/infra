@@ -15,7 +15,7 @@
             }
         ]
     },
-    "description": "Series of charts that visualize metrics about the performances and usage of the pinning-proxy service.",
+    "description": "Series of charts that visualize metrics about the performances and usage of the data-uploader service.",
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 0,
@@ -111,7 +111,7 @@
                         "uid": "loki-default"
                     },
                     "editorMode": "builder",
-                    "expr": "avg_over_time({app=\"pinning-proxy\"} | json response=\"responseTime\", api=\"req.url\" | label_format executionTime=response | label_format path=api | unwrap executionTime [$__interval]) by (path)",
+                    "expr": "avg_over_time({app=\"data-uploader\"} | json response=\"responseTime\", api=\"req.url\" | label_format executionTime=response | label_format path=api | unwrap executionTime [$__interval]) by (path)",
                     "queryType": "range",
                     "refId": "A"
                 }
@@ -201,7 +201,7 @@
                         "uid": "loki-default"
                     },
                     "editorMode": "builder",
-                    "expr": "sum by(api) (count_over_time({app=\"pinning-proxy\"} | json api=\"req.url\" | api != `` [$__interval]))",
+                    "expr": "sum by(api) (count_over_time({app=\"data-uploader\"} | json api=\"req.url\" | api != `` [$__interval]))",
                     "queryType": "range",
                     "refId": "A"
                 }
@@ -297,7 +297,7 @@
                         "uid": "loki-default"
                     },
                     "editorMode": "builder",
-                    "expr": "count by(level) (rate({app=\"pinning-proxy\"} | json level=\"label\", api=\"req.url\" | api != `` [$__interval]))",
+                    "expr": "count by(level) (rate({app=\"data-uploader\"} | json level=\"label\", api=\"req.url\" | api != `` [$__interval]))",
                     "queryType": "range",
                     "refId": "A"
                 }
@@ -309,7 +309,7 @@
     "refresh": "",
     "schemaVersion": 38,
     "style": "dark",
-    "tags": ["pinning-proxy", "service"],
+    "tags": ["data-uploader", "service"],
     "templating": {
         "list": []
     },
@@ -319,7 +319,7 @@
     },
     "timepicker": {},
     "timezone": "",
-    "title": "Pinning Proxy",
+    "title": "Data uploader",
     "uid": "bc5f048f-d880-4ff6-bf29-f7f60b979adc",
     "version": 2,
     "weekStart": ""

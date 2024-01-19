@@ -20,7 +20,7 @@ module "do" {
   ipfs_gateway_subdomain                      = var.ipfs_gateway_subdomain
   grafana_subdomain                           = var.grafana_subdomain
   kubernetes_dashboard_subdomain              = var.kubernetes_dashboard_subdomain
-  pinning_proxy_subdomain                     = var.pinning_proxy_subdomain
+  data_uploader_subdomain                     = var.data_uploader_subdomain
   ui_lib_subdomain                            = var.ui_lib_subdomain
   app_subdomain                               = var.app_subdomain
   documentation_subdomain                     = var.documentation_subdomain
@@ -70,7 +70,7 @@ module "k8s" {
   ipfs_gateway_subdomain         = var.ipfs_gateway_subdomain
   grafana_subdomain              = var.grafana_subdomain
   kubernetes_dashboard_subdomain = var.kubernetes_dashboard_subdomain
-  pinning_proxy_subdomain        = var.pinning_proxy_subdomain
+  data_uploader_subdomain        = var.data_uploader_subdomain
 
   // ipfs cluster
   ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id
@@ -121,12 +121,11 @@ module "k8s" {
   answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
   answerer_private_key_polygon_mumbai = var.answerer_private_key_polygon_mumbai
 
-  // pinning proxy
-  pinning_proxy_jwt_secret = var.pinning_proxy_jwt_secret
-
-  // w3up uploader
-  w3up_principal_key    = var.w3up_principal_key
-  w3up_delegation_proof = var.w3up_delegation_proof
+  // data uploader
+  data_uploader_jwt_secret                    = var.data_uploader_jwt_secret
+  data_uploader_w3up_principal_key            = var.data_uploader_w3up_principal_key
+  data_uploader_w3up_delegation_proof         = var.data_uploader_w3up_delegation_proof
+  data_uploader_digitalocean_data_bucket_data = module.do.data_bucket_data
 
   // misc
   ipfs_pinner_web3_storage_api_key        = var.ipfs_pinner_web3_storage_api_key

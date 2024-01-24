@@ -22,7 +22,7 @@ variable "log_retention_days" {
 // domains
 variable "base_domain" {
   type        = string
-  description = "The base domain from which the user facing -services will be accessible on the internet through subdomains."
+  description = "The base domain from which the user facing services will be accessible on the internet through subdomains."
 }
 variable "defillama_answerer_subdomain" {
   type        = string

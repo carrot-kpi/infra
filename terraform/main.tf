@@ -1,7 +1,18 @@
+provider "aws" {
+  region  = "us-east-1"
+  profile = terraform.workspace
+}
+
 provider "digitalocean" {
   token             = var.do_token
   spaces_access_id  = var.do_spaces_access_id
   spaces_secret_key = var.do_spaces_secret_key
+}
+
+module "aws" {
+  source = "./modules/aws"
+
+  base_domain = var.base_domain
 }
 
 module "do" {
@@ -9,6 +20,10 @@ module "do" {
 
   // spaces
   log_retention_days = var.log_retention_days
+
+  // aws
+  aws_data_bucket_cdn_dns_records = module.aws.data_bucket_cdn_dns_records
+  aws_data_bucket_cdn_domain      = module.aws.data_bucket_cdn_domain
 
   // ipfs
   ipfs_node_0_peer_id = var.ipfs_node_0_peer_id
@@ -125,7 +140,7 @@ module "k8s" {
   data_uploader_jwt_secret                    = var.data_uploader_jwt_secret
   data_uploader_w3up_principal_key            = var.data_uploader_w3up_principal_key
   data_uploader_w3up_delegation_proof         = var.data_uploader_w3up_delegation_proof
-  data_uploader_digitalocean_data_bucket_data = module.do.data_bucket_data
+  data_uploader_digitalocean_data_bucket_data = module.aws.data_bucket_data
 
   // misc
   ipfs_pinner_web3_storage_api_key        = var.ipfs_pinner_web3_storage_api_key

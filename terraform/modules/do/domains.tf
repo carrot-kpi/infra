@@ -71,6 +71,38 @@ resource "digitalocean_record" "landing_page" {
   value  = "76.76.21.21"
 }
 
+resource "digitalocean_record" "amazon_caa" {
+  domain = var.base_domain
+  type   = "CAA"
+  name   = local.prod ? "@" : "staging"
+  flags  = 0
+  tag    = "issue"
+  value  = "amazon.com."
+}
+
+resource "digitalocean_record" "certificate_verification" {
+  for_each = {
+    for dvo in var.aws_data_bucket_cdn_dns_records : dvo.domain_name => {
+      type  = dvo.resource_record_type
+      name  = dvo.resource_record_name
+      value = dvo.resource_record_value
+    }
+  }
+
+  domain = var.base_domain
+  type   = each.value.type
+  name   = each.value.name
+  value  = each.value.value
+  ttl    = 30
+}
+
+resource "digitalocean_record" "data_bucket" {
+  domain = digitalocean_domain.base.name
+  type   = "CNAME"
+  name   = local.prod ? "data" : "data.staging"
+  value  = "${var.aws_data_bucket_cdn_domain}."
+}
+
 resource "digitalocean_record" "landing_page_www" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"

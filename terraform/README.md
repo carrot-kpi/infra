@@ -36,6 +36,12 @@ resources of its own.
 If you want more in depth documentation on each submodule, `terraform-docs` is
 employed to automatically generate a `README.md` file in all the submodules.
 
+### aws
+
+This module's role is to create all the needed infrastructure resources on
+Amazon AWS. These mainly include the data S3 bucket and the CDN from which its
+data is served.
+
 ### do
 
 This module's role is to create all the needed infrastructure resources on
@@ -106,6 +112,7 @@ these more involved variables.
 | Name                                                                              | Version   |
 | --------------------------------------------------------------------------------- | --------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement_terraform)          | 1.5.7     |
+| <a name="requirement_aws"></a> [aws](#requirement_aws)                            | >= 5.33.0 |
 | <a name="requirement_digitalocean"></a> [digitalocean](#requirement_digitalocean) | >= 2.4.0  |
 | <a name="requirement_helm"></a> [helm](#requirement_helm)                         | >= 2.9.0  |
 | <a name="requirement_kubectl"></a> [kubectl](#requirement_kubectl)                | >= 1.14.0 |
@@ -119,6 +126,7 @@ No providers.
 
 | Name                                         | Source        | Version |
 | -------------------------------------------- | ------------- | ------- |
+| <a name="module_aws"></a> [aws](#module_aws) | ./modules/aws | n/a     |
 | <a name="module_do"></a> [do](#module_do)    | ./modules/do  | n/a     |
 | <a name="module_k8s"></a> [k8s](#module_k8s) | ./modules/k8s | n/a     |
 
@@ -136,7 +144,7 @@ No resources.
 | <a name="input_answerer_private_key_scroll_sepolia"></a> [answerer_private_key_scroll_sepolia](#input_answerer_private_key_scroll_sepolia)                            | A private key that the DefiLlama oracle answerer will use to post transactions on Scroll Sepolia. The private key should give access to a funded account.                                                                                                                                                                                                          | `string` | n/a     |   yes    |
 | <a name="input_answerer_private_key_sepolia"></a> [answerer_private_key_sepolia](#input_answerer_private_key_sepolia)                                                 | A private key that the DefiLlama oracle answerer will use to post transactions on Sepolia. The private key should give access to a funded account.                                                                                                                                                                                                                 | `string` | n/a     |   yes    |
 | <a name="input_app_subdomain"></a> [app_subdomain](#input_app_subdomain)                                                                                              | The subdomain from which the main app should be exposed (extends the base domain).                                                                                                                                                                                                                                                                                 | `string` | n/a     |   yes    |
-| <a name="input_base_domain"></a> [base_domain](#input_base_domain)                                                                                                    | The base domain from which the user facing -services will be accessible on the internet through subdomains.                                                                                                                                                                                                                                                        | `string` | n/a     |   yes    |
+| <a name="input_base_domain"></a> [base_domain](#input_base_domain)                                                                                                    | The base domain from which the user facing services will be accessible on the internet through subdomains.                                                                                                                                                                                                                                                         | `string` | n/a     |   yes    |
 | <a name="input_data_uploader_jwt_secret"></a> [data_uploader_jwt_secret](#input_data_uploader_jwt_secret)                                                             | A random value used to issue and check JWT tokens for the data uploader API. See the [generating secure secrets](#generating-secure-secrets) section.                                                                                                                                                                                                              | `string` | n/a     |   yes    |
 | <a name="input_data_uploader_subdomain"></a> [data_uploader_subdomain](#input_data_uploader_subdomain)                                                                | The subdomain from which the data uploader's API should be exposed (extends the base domain).                                                                                                                                                                                                                                                                      | `string` | n/a     |   yes    |
 | <a name="input_data_uploader_w3up_delegation_proof"></a> [data_uploader_w3up_delegation_proof](#input_data_uploader_w3up_delegation_proof)                            | A Base64-encoded proof that proves that a web3.storage space owner has delegated upload/store capabilities to the principal identified by the `w3up_principal_key` above. To get this value check out [this](https://github.com/web3-storage/w3up/tree/main/packages/w3up-client#bringing-your-own-agent-and-delegation) documentation snippet from the w3up team. | `string` | n/a     |   yes    |

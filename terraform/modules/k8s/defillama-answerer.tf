@@ -25,7 +25,7 @@ resource "kubernetes_deployment" "defillama_answerer" {
       spec {
         container {
           name              = "defillama-answerer"
-          image             = "luzzif/carrot-kpi-defillama-answerer:v0.11.6"
+          image             = "luzzif/carrot-kpi-defillama-answerer:v0.12.0"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"
@@ -126,7 +126,10 @@ resource "kubernetes_secret" "defillama_answerer_config" {
       prod = local.prod
 
       postgres_connection_string  = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/defillama-answerer"
-      web3_storage_api_key        = var.defillama_answerer_web3_storage_api_key,
+      ipfs_gateway_endpoint       = var.answerer_ipfs_gateway_endpoint,
+      data_cdn_endpoint           = var.data_cdn_domain,
+      data_manager_endpoint       = "https://${local.data_manager_domain}",
+      data_manager_api_key        = var.answerer_data_manager_api_key,
       defillama_answerer_api_port = local.defillama_answerer_api_port,
 
       rpc_url_gnosis              = var.rpc_url_gnosis,

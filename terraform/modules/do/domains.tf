@@ -11,10 +11,10 @@ resource "digitalocean_record" "ipfs_gateway" {
   value  = var.cluster_ingress_ip
 }
 
-resource "digitalocean_record" "data_uploader" {
+resource "digitalocean_record" "data_manager" {
   domain = digitalocean_domain.base.name
   type   = "A"
-  name   = local.prod ? "${var.data_uploader_subdomain}.api" : "${var.data_uploader_subdomain}.api.staging"
+  name   = local.prod ? "${var.data_manager_subdomain}.api" : "${var.data_manager_subdomain}.api.staging"
   value  = var.cluster_ingress_ip
 }
 
@@ -82,7 +82,7 @@ resource "digitalocean_record" "amazon_caa" {
 
 resource "digitalocean_record" "certificate_verification" {
   for_each = {
-    for dvo in var.aws_data_bucket_cdn_dns_records : dvo.domain_name => {
+    for dvo in var.data_bucket_cdn_dns_records : dvo.domain_name => {
       type  = dvo.resource_record_type
       name  = dvo.resource_record_name
       value = dvo.resource_record_value
@@ -100,7 +100,7 @@ resource "digitalocean_record" "data_bucket" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
   name   = local.prod ? "data" : "data.staging"
-  value  = "${var.aws_data_bucket_cdn_domain}."
+  value  = "${var.data_bucket_cdn_domain}."
 }
 
 resource "digitalocean_record" "landing_page_www" {

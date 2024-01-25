@@ -51,13 +51,13 @@ resource "aws_s3_bucket_lifecycle_configuration" "delete_limbo_data" {
   }
 }
 
-resource "aws_s3_bucket_policy" "data_uploader_user_and_cloudfront_access" {
+resource "aws_s3_bucket_policy" "data_manager_user_and_cloudfront_access" {
   bucket = aws_s3_bucket.data.id
   policy = data.aws_iam_policy_document.data_bucket_access_policy.json
 }
 
 data "aws_iam_policy_document" "data_bucket_access_policy" {
-  // allow the data-uploader iam user to perform operations on the bucket
+  // allow the data-manager iam user to perform operations on the bucket
   statement {
     actions = [
       "s3:GetObject",
@@ -69,12 +69,10 @@ data "aws_iam_policy_document" "data_bucket_access_policy" {
     resources = [aws_s3_bucket.data.arn, "${aws_s3_bucket.data.arn}/*"]
     principals {
       type        = "AWS"
-      identifiers = [aws_iam_user.data_uploader.arn]
+      identifiers = [aws_iam_user.data_manager.arn]
     }
   }
 
-  // TODO: uncomment once cloudfront service creation works again
-  // allow the cloudfront service to get objects from the bucket
   # statement {
   #   actions   = ["s3:GetObject"]
   #   resources = ["${aws_s3_bucket.data.arn}/*"]

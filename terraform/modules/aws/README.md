@@ -28,11 +28,11 @@ No modules.
 | [aws_cloudfront_origin_access_control.data](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudfront_origin_access_control)                | resource    |
 | [aws_cloudfront_response_headers_policy.cors](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudfront_response_headers_policy)            | resource    |
 | [aws_iam_group.services](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_group)                                                          | resource    |
-| [aws_iam_group_membership.data_uploader_services](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_group_membership)                      | resource    |
-| [aws_iam_user.data_uploader](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_user)                                                       | resource    |
+| [aws_iam_group_membership.data_manager_services](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_group_membership)                       | resource    |
+| [aws_iam_user.data_manager](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_user)                                                        | resource    |
 | [aws_s3_bucket.data](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket)                                                              | resource    |
 | [aws_s3_bucket_lifecycle_configuration.delete_limbo_data](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_lifecycle_configuration) | resource    |
-| [aws_s3_bucket_policy.data_uploader_user_and_cloudfront_access](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_policy)            | resource    |
+| [aws_s3_bucket_policy.data_manager_user_and_cloudfront_access](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_policy)             | resource    |
 | [aws_s3_bucket_public_access_block.deny_public_access](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_public_access_block)        | resource    |
 | [aws_iam_policy_document.data_bucket_access_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document)                  | data source |
 

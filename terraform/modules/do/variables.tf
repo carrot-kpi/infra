@@ -5,10 +5,10 @@ variable "log_retention_days" {
 }
 
 // aws
-variable "aws_data_bucket_cdn_dns_records" {
+variable "data_bucket_cdn_dns_records" {
   description = "The DNS records to add to the base domain so that AWS can verify it and issue a certificate for it."
 }
-variable "aws_data_bucket_cdn_domain" {
+variable "data_bucket_cdn_domain" {
   description = "The domain name for the CDN that will serve the data bucket content."
 }
 
@@ -43,9 +43,9 @@ variable "kubernetes_dashboard_subdomain" {
   type        = string
   description = "The subdomain from which the Kuberneted dashoboard should be exposed (extends the base domain)."
 }
-variable "data_uploader_subdomain" {
+variable "data_manager_subdomain" {
   type        = string
-  description = "The subdomain from which the data uploader's API should be exposed (extends the base domain)."
+  description = "The subdomain from which the data manager's API should be exposed (extends the base domain)."
 }
 variable "ui_lib_subdomain" {
   type        = string

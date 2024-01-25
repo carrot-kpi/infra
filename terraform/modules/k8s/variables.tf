@@ -15,6 +15,10 @@ variable "base_domain" {
   type        = string
   description = "The base domain from which the user facing services will be accessible on the internet through subdomains."
 }
+variable "data_cdn_domain" {
+  type        = string
+  description = "The domain from which data from the data S3 bucket is served."
+}
 variable "defillama_answerer_subdomain" {
   type        = string
   description = "The subdomain from which the DefiLlama answerer's API should be exposed (extends the base domain)."
@@ -31,9 +35,9 @@ variable "kubernetes_dashboard_subdomain" {
   type        = string
   description = "The subdomain from which the Kuberneted dashoboard should be exposed (extends the base domain)."
 }
-variable "data_uploader_subdomain" {
+variable "data_manager_subdomain" {
   type        = string
-  description = "The subdomain from which the data uploader's API should be exposed (extends the base domain)."
+  description = "The subdomain from which the data manager's API should be exposed (extends the base domain)."
 }
 
 // ipfs cluster
@@ -88,7 +92,6 @@ variable "ipfs_node_1_peer_private_key" {
   sensitive   = true
   description = "The peer private key for the second IPFS node in the cluster. This must be a base64-encoded private key you have generated with `ipfs-key` following the short guide below in the readme. Make sure this and `ipfs_node_1_peer_id` are set consistently."
 }
-
 
 // postgres
 variable "postgres_user" {
@@ -171,6 +174,13 @@ variable "rpc_url_polygon_mumbai" {
   description = "A RPC URL to index contract events on Polygon Mumbai (needed by the IPFS pinner and DefiLlama answerer)."
 }
 
+// ipfs pinner
+variable "ipfs_pinner_data_manager_api_key" {
+  type        = string
+  sensitive   = true
+  description = "A `data-manager` API key to let the IPFS pinner persist data through the service."
+}
+
 // defillama answerer
 variable "answerer_private_key_sepolia" {
   type        = string
@@ -192,43 +202,53 @@ variable "answerer_private_key_polygon_mumbai" {
   sensitive   = false
   description = "A private key that the DefiLlama oracle answerer will use to post transactions on Polygon Mumbai. The private key should give access to a funded account."
 }
-
-// data uploader
-variable "data_uploader_jwt_secret" {
+variable "answerer_ipfs_gateway_endpoint" {
   type        = string
   sensitive   = false
-  description = "A random value used to issue and check JWT tokens for the data uploader API. A reasonably secure value can be generated using `od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'`."
+  description = "An IPFS gateway URL that the DefiLlama oracle answerer will use to fetch data from IPFS."
 }
-variable "data_uploader_w3up_principal_key" {
+variable "answerer_data_manager_api_key" {
+  type        = string
+  sensitive   = true
+  description = "A `data-manager` API key to let the DefiLlama answerer persist data through the service."
+}
+
+// data manager
+variable "data_manager_jwt_secret" {
+  type        = string
+  sensitive   = false
+  description = "A random value used to issue and check JWT tokens for the data manager API. A reasonably secure value can be generated using `od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'`."
+}
+variable "data_manager_w3up_principal_key" {
   type        = string
   sensitive   = true
   description = "A private key identifying a principal that has been delegated store/upload capabilities on a web3.storage space. To get this value check out [this](https://github.com/web3-storage/w3up/tree/main/packages/w3up-client#bringing-your-own-agent-and-delegation) documentation snippet from the w3up team."
 }
-variable "data_uploader_w3up_delegation_proof" {
+variable "data_manager_w3up_delegation_proof" {
   type        = string
   sensitive   = true
   description = "A Base64-encoded proof that proves that a web3.storage space owner has delegated upload/store capabilities to the principal identified by the `w3up_principal_key` above. To get this value check out [this](https://github.com/web3-storage/w3up/tree/main/packages/w3up-client#bringing-your-own-agent-and-delegation) documentation snippet from the w3up team."
 }
-variable "data_uploader_digitalocean_data_bucket_data" {
+variable "data_manager_data_bucket_data" {
   type = object({
     name     = string
     region   = string
     endpoint = string
   })
-  description = "A DigitalOcean bucket object that will be used to store generic data by the data uploader service."
+  description = "A DigitalOcean bucket object that will be used to store generic data by the data manager service."
+}
+variable "data_manager_iam_access_key" {
+  type        = string
+  sensitive   = true
+  description = "An AWS access key that gives access to the `data-manager` AWS account that has authorization to perform actions on the AWS data bucket."
+}
+variable "data_manager_iam_secret_access_key" {
+  type        = string
+  sensitive   = true
+  description = "An AWS secret access key that gives access to the `data-manager` AWS account that has authorization to perform actions on the AWS data bucket."
 }
 
 // misc
-variable "ipfs_pinner_web3_storage_api_key" {
-  type        = string
-  sensitive   = true
-  description = "A web3.storage API key to let the IPFS pinner back up data on Filecoin."
-}
-variable "defillama_answerer_web3_storage_api_key" {
-  type        = string
-  sensitive   = true
-  description = "A web3.storage API key to let the DefiLlama answerer back up data on Filecoin."
-}
 variable "persistent_volume_storage_class" {
   type        = string
   description = "The storage class to use for persistent volumes."

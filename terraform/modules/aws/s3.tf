@@ -73,17 +73,17 @@ data "aws_iam_policy_document" "data_bucket_access_policy" {
     }
   }
 
-  # statement {
-  #   actions   = ["s3:GetObject"]
-  #   resources = ["${aws_s3_bucket.data.arn}/*"]
-  #   principals {
-  #     type        = "Service"
-  #     identifiers = ["cloudfront.amazonaws.com"]
-  #   }
-  #   condition {
-  #     test     = "StringEquals"
-  #     variable = "AWS:SourceArn"
-  #     values   = [aws_cloudfront_distribution.main.arn]
-  #   }
-  # }
+  statement {
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.data.arn}/*"]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "AWS:SourceArn"
+      values   = [aws_cloudfront_distribution.main.arn]
+    }
+  }
 }

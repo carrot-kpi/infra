@@ -25,7 +25,6 @@ resource "digitalocean_project_resources" "resources" {
     digitalocean_domain.base.urn,
     digitalocean_kubernetes_cluster.main.urn,
     digitalocean_spaces_bucket.static_assets.urn,
-    digitalocean_spaces_bucket.data.urn,
     digitalocean_spaces_bucket.backups.0.urn,
     digitalocean_spaces_bucket.log_chunks.urn,
     digitalocean_spaces_bucket.logs_ruler.urn,
@@ -34,7 +33,6 @@ resource "digitalocean_project_resources" "resources" {
     digitalocean_domain.base.urn,
     digitalocean_kubernetes_cluster.main.urn,
     digitalocean_spaces_bucket.static_assets.urn,
-    digitalocean_spaces_bucket.data.urn,
     digitalocean_spaces_bucket.log_chunks.urn,
     digitalocean_spaces_bucket.logs_ruler.urn,
     digitalocean_spaces_bucket.logs_admin.urn

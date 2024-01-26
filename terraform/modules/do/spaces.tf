@@ -4,8 +4,6 @@ locals {
   log_chunks_bucket_name    = local.prod ? "prod-carrot-log-chunks" : "staging-carrot-log-chunks"
   logs_ruler_bucket_name    = local.prod ? "prod-carrot-logs-ruler" : "staging-carrot-logs-ruler"
   logs_admin_bucket_name    = local.prod ? "prod-carrot-logs-admin" : "staging-carrot-logs-admin"
-  data_bucket_name          = local.prod ? "prod-carrot-data" : "staging-carrot-data"
-  data_cdn_domain           = local.prod ? "data.${var.base_domain}" : "data.staging.${var.base_domain}"
   static_assets_bucket_name = local.prod ? "prod-carrot-static-assets" : "staging-carrot-static-assets"
   static_assets_cdn_domain  = local.prod ? "static.${var.base_domain}" : "static.staging.${var.base_domain}"
 
@@ -136,34 +134,4 @@ resource "digitalocean_spaces_bucket_object" "token_list_logo" {
   source       = local.token_list_logo_path
   content_type = "image/png"
   etag         = filemd5(local.token_list_logo_path)
-}
-
-resource "digitalocean_spaces_bucket" "data" {
-  name   = local.data_bucket_name
-  region = "nyc3"
-  acl    = "public-read"
-}
-
-resource "digitalocean_spaces_bucket_cors_configuration" "data" {
-  bucket = digitalocean_spaces_bucket.data.name
-  region = "nyc3"
-
-  cors_rule {
-    allowed_headers = ["*"]
-    allowed_methods = ["GET"]
-    allowed_origins = ["*"]
-    max_age_seconds = 3000
-  }
-}
-
-resource "digitalocean_certificate" "data" {
-  name    = local.prod ? "prod-data-cdn" : "staging-data-cdn"
-  type    = "lets_encrypt"
-  domains = [local.data_cdn_domain]
-}
-
-resource "digitalocean_cdn" "data" {
-  origin           = digitalocean_spaces_bucket.data.bucket_domain_name
-  custom_domain    = local.data_cdn_domain
-  certificate_name = digitalocean_certificate.data.name
 }

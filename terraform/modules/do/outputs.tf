@@ -44,11 +44,3 @@ output "logs_admin_bucket_data" {
   }
 }
 
-output "data_bucket_data" {
-  description = "Generic data regarding the created data bucket."
-  value = {
-    name     = digitalocean_spaces_bucket.data.name
-    region   = digitalocean_spaces_bucket.data.region
-    endpoint = digitalocean_spaces_bucket.data.endpoint
-  }
-}

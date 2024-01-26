@@ -1,7 +1,18 @@
+provider "aws" {
+  region  = "us-east-1"
+  profile = terraform.workspace
+}
+
 provider "digitalocean" {
   token             = var.do_token
   spaces_access_id  = var.do_spaces_access_id
   spaces_secret_key = var.do_spaces_secret_key
+}
+
+module "aws" {
+  source = "./modules/aws"
+
+  base_domain = var.base_domain
 }
 
 module "do" {
@@ -10,17 +21,21 @@ module "do" {
   // spaces
   log_retention_days = var.log_retention_days
 
+  // aws
+  data_bucket_cdn_dns_records = module.aws.data_bucket_cdn_dns_records
+  data_bucket_cdn_domain      = module.aws.data_bucket_cdn_domain
+
   // ipfs
-  ipfs_node_0_peer_id = var.ipfs_node_0_peer_id
-  ipfs_node_1_peer_id = var.ipfs_node_1_peer_id
+  # ipfs_node_0_peer_id = var.ipfs_node_0_peer_id
+  # ipfs_node_1_peer_id = var.ipfs_node_1_peer_id
 
   // domains
   base_domain                                 = var.base_domain
   defillama_answerer_subdomain                = var.defillama_answerer_subdomain
-  ipfs_gateway_subdomain                      = var.ipfs_gateway_subdomain
+  # ipfs_gateway_subdomain                      = var.ipfs_gateway_subdomain
   grafana_subdomain                           = var.grafana_subdomain
   kubernetes_dashboard_subdomain              = var.kubernetes_dashboard_subdomain
-  data_uploader_subdomain                     = var.data_uploader_subdomain
+  data_manager_subdomain                      = var.data_manager_subdomain
   ui_lib_subdomain                            = var.ui_lib_subdomain
   app_subdomain                               = var.app_subdomain
   documentation_subdomain                     = var.documentation_subdomain
@@ -66,25 +81,26 @@ module "k8s" {
 
   // domains
   base_domain                    = var.base_domain
+  data_cdn_domain                = module.aws.data_bucket_cdn_domain
   defillama_answerer_subdomain   = var.defillama_answerer_subdomain
-  ipfs_gateway_subdomain         = var.ipfs_gateway_subdomain
+  # ipfs_gateway_subdomain         = var.ipfs_gateway_subdomain
   grafana_subdomain              = var.grafana_subdomain
   kubernetes_dashboard_subdomain = var.kubernetes_dashboard_subdomain
-  data_uploader_subdomain        = var.data_uploader_subdomain
+  data_manager_subdomain         = var.data_manager_subdomain
 
   // ipfs cluster
-  ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id
-  ipfs_cluster_bootstrap_peer_private_key      = var.ipfs_cluster_bootstrap_peer_private_key
-  ipfs_cluster_secret                          = var.ipfs_cluster_secret
-  ipfs_cluster_rest_api_basic_auth_credentials = var.ipfs_cluster_rest_api_basic_auth_credentials
-  ipfs_cluster_storage_volume_size             = var.ipfs_cluster_storage_volume_size
+  # ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id
+  # ipfs_cluster_bootstrap_peer_private_key      = var.ipfs_cluster_bootstrap_peer_private_key
+  # ipfs_cluster_secret                          = var.ipfs_cluster_secret
+  # ipfs_cluster_rest_api_basic_auth_credentials = var.ipfs_cluster_rest_api_basic_auth_credentials
+  # ipfs_cluster_storage_volume_size             = var.ipfs_cluster_storage_volume_size
 
   // ipfs
-  ipfs_storage_volume_size     = var.ipfs_storage_volume_size
-  ipfs_node_0_peer_id          = var.ipfs_node_0_peer_id
-  ipfs_node_0_peer_private_key = var.ipfs_node_0_peer_private_key
-  ipfs_node_1_peer_id          = var.ipfs_node_1_peer_id
-  ipfs_node_1_peer_private_key = var.ipfs_node_1_peer_private_key
+  # ipfs_storage_volume_size     = var.ipfs_storage_volume_size
+  # ipfs_node_0_peer_id          = var.ipfs_node_0_peer_id
+  # ipfs_node_0_peer_private_key = var.ipfs_node_0_peer_private_key
+  # ipfs_node_1_peer_id          = var.ipfs_node_1_peer_id
+  # ipfs_node_1_peer_private_key = var.ipfs_node_1_peer_private_key
 
   // postgres
   postgres_user                = var.postgres_user
@@ -115,21 +131,24 @@ module "k8s" {
   rpc_url_scroll_sepolia = var.rpc_url_scroll_sepolia
   rpc_url_polygon_mumbai = var.rpc_url_polygon_mumbai
 
+  // ipfs pinner
+  ipfs_pinner_data_manager_api_key = var.ipfs_pinner_data_manager_api_key
+
   // defillama answerer
   answerer_private_key_sepolia        = var.answerer_private_key_sepolia
   answerer_private_key_gnosis         = var.answerer_private_key_gnosis
   answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
   answerer_private_key_polygon_mumbai = var.answerer_private_key_polygon_mumbai
+  answerer_ipfs_gateway_endpoint      = var.answerer_ipfs_gateway_endpoint
+  answerer_data_manager_api_key       = var.answerer_data_manager_api_key
 
-  // data uploader
-  data_uploader_jwt_secret                    = var.data_uploader_jwt_secret
-  data_uploader_w3up_principal_key            = var.data_uploader_w3up_principal_key
-  data_uploader_w3up_delegation_proof         = var.data_uploader_w3up_delegation_proof
-  data_uploader_digitalocean_data_bucket_data = module.do.data_bucket_data
-
-  // misc
-  ipfs_pinner_web3_storage_api_key        = var.ipfs_pinner_web3_storage_api_key
-  defillama_answerer_web3_storage_api_key = var.defillama_answerer_web3_storage_api_key
+  // data manager
+  data_manager_jwt_secret            = var.data_manager_jwt_secret
+  data_manager_w3up_principal_key    = var.data_manager_w3up_principal_key
+  data_manager_w3up_delegation_proof = var.data_manager_w3up_delegation_proof
+  data_manager_data_bucket_data      = module.aws.data_bucket_data
+  data_manager_iam_access_key        = var.data_manager_iam_access_key
+  data_manager_iam_secret_access_key = var.data_manager_iam_secret_access_key
 }
 
 output "backups_enabled" {

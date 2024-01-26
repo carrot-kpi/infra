@@ -1,7 +1,7 @@
 // domains
 variable "base_domain" {
   type        = string
-  description = "The base domain from which the user facing -services will be accessible on the internet through subdomains."
+  description = "The base domain from which the user facing services will be accessible on the internet through subdomains."
 }
 variable "ipfs_gateway_subdomain" {
   type        = string
@@ -19,9 +19,9 @@ variable "kubernetes_dashboard_subdomain" {
   type        = string
   description = "The subdomain from which the Kuberneted dashoboard should be exposed (extends the base domain)."
 }
-variable "data_uploader_subdomain" {
+variable "data_manager_subdomain" {
   type        = string
-  description = "The subdomain from which the data uploader's API should be exposed (extends the base domain)."
+  description = "The subdomain from which the data manager's API should be exposed (extends the base domain)."
 }
 
 // ipfs cluster
@@ -166,31 +166,19 @@ variable "answerer_private_key_polygon_mumbai" {
   description = "A private key that the DefiLlama oracle answerer will use to post transactions on Polygon Mumbai. The private key should give access to a funded account."
 }
 
-// data uploader
-variable "data_uploader_jwt_secret" {
+// data manager
+variable "data_manager_jwt_secret" {
   type        = string
   sensitive   = true
-  description = "A random value used to issue and check JWT tokens for the data uploader API. See the [generating secure secrets](#generating-secure-secrets) section."
+  description = "A random value used to issue and check JWT tokens for the data manager API. See the [generating secure secrets](#generating-secure-secrets) section."
 }
-variable "data_uploader_w3up_principal_key" {
+variable "data_manager_w3up_principal_key" {
   type        = string
   sensitive   = true
   description = "A private key identifying a principal that has been delegated store/upload capabilities on a web3.storage space. To get this value check out [this](https://github.com/web3-storage/w3up/tree/main/packages/w3up-client#bringing-your-own-agent-and-delegation) documentation snippet from the w3up team."
 }
-variable "data_uploader_w3up_delegation_proof" {
+variable "data_manager_w3up_delegation_proof" {
   type        = string
   sensitive   = true
   description = "A Base64-encoded proof that proves that a web3.storage space owner has delegated upload/store capabilities to the principal identified by the `w3up_principal_key` above. To get this value check out [this](https://github.com/web3-storage/w3up/tree/main/packages/w3up-client#bringing-your-own-agent-and-delegation) documentation snippet from the w3up team."
-}
-
-// misc
-variable "ipfs_pinner_web3_storage_api_key" {
-  type        = string
-  sensitive   = true
-  description = "A web3.storage API key to let the IPFS pinner back up data on Filecoin."
-}
-variable "defillama_answerer_web3_storage_api_key" {
-  type        = string
-  sensitive   = true
-  description = "A web3.storage API key to let the DefiLlama answerer back up data on Filecoin."
 }

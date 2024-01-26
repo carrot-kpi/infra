@@ -24,54 +24,10 @@ variable "base_domain" {
   type        = string
   description = "The base domain from which the user facing services will be accessible on the internet through subdomains."
 }
-variable "defillama_answerer_subdomain" {
-  type        = string
-  description = "The subdomain from which the DefiLlama answerer's API should be exposed (extends the base domain)."
-}
 # variable "ipfs_gateway_subdomain" {
 #   type        = string
 #   description = "The subdomain from which the IPFS gateway should be exposed (extends the base domain)."
 # }
-variable "grafana_subdomain" {
-  type        = string
-  description = "The subdomain from which the Grafana dashoboard should be exposed (extends the base domain)."
-}
-variable "kubernetes_dashboard_subdomain" {
-  type        = string
-  description = "The subdomain from which the Kuberneted dashoboard should be exposed (extends the base domain)."
-}
-variable "data_manager_subdomain" {
-  type        = string
-  description = "The subdomain from which the data manager's API should be exposed (extends the base domain)."
-}
-variable "ui_lib_subdomain" {
-  type        = string
-  description = "The subdomain from which the UI library documentation should be exposed (extends the base domain)."
-}
-variable "app_subdomain" {
-  type        = string
-  description = "The subdomain from which the main app should be exposed (extends the base domain)."
-}
-variable "documentation_subdomain" {
-  type        = string
-  description = "The subdomain from which the documentation portal should be exposed (extends the base domain)."
-}
-variable "teaser_subdomain" {
-  type        = string
-  description = "The subdomain from which the teaser page should be exposed (extends the base domain)."
-}
-variable "alpha_app_subdomain" {
-  type        = string
-  description = "The subdomain from which the alpha app should be exposed (extends the base domain)."
-}
-variable "staging_erc20_kpi_token_template_subdomain" {
-  type        = string
-  description = "The subdomain from which the staging version of the ERC20 KPI token template should be exposed (extends the base domain)."
-}
-variable "staging_defillama_oracle_template_subdomain" {
-  type        = string
-  description = "The subdomain from which the staging version of the DefiLlama oracle template should be exposed (extends the base domain)."
-}
 
 // ipfs cluster
 # variable "ipfs_cluster_bootstrap_peer_id" {

@@ -23,10 +23,10 @@ variable "defillama_answerer_subdomain" {
   type        = string
   description = "The subdomain from which the DefiLlama answerer's API should be exposed (extends the base domain)."
 }
-variable "ipfs_gateway_subdomain" {
-  type        = string
-  description = "The subdomain from which the IPFS gateway should be exposed (extends the base domain)."
-}
+# variable "ipfs_gateway_subdomain" {
+#   type        = string
+#   description = "The subdomain from which the IPFS gateway should be exposed (extends the base domain)."
+# }
 variable "grafana_subdomain" {
   type        = string
   description = "The subdomain from which the Grafana dashoboard should be exposed (extends the base domain)."
@@ -41,57 +41,57 @@ variable "data_manager_subdomain" {
 }
 
 // ipfs cluster
-variable "ipfs_cluster_bootstrap_peer_id" {
-  type        = string
-  description = "The peer id for the IPFS cluster bootstrap node. This can be generated using `ipfs-key`, through the process described below in the readme."
-}
-variable "ipfs_cluster_bootstrap_peer_private_key" {
-  type        = string
-  sensitive   = true
-  description = "The private key for the IPFS cluster bootstrap node. This can be generated using `ipfs-key`, through the process described below in the readme."
-}
-variable "ipfs_cluster_secret" {
-  type        = string
-  sensitive   = true
-  description = "The secret used by all peers in the IPFS cluster to communicate among themselves. A reasonably secure value can be generated using the following command: `od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'`"
-}
-variable "ipfs_cluster_rest_api_basic_auth_credentials" {
-  type        = string
-  sensitive   = true
-  description = "Basic auth credentials used to authenticate use of the IPFS cluster REST API. A reasonably secure value for the password can be generated using `od -vN 64 -An -tx1 /dev/urandom | tr -d ' \n'`"
-}
-variable "ipfs_cluster_storage_volume_size" {
-  type        = string
-  description = "The size of the cluster sidecar storage volume to assign to each IPFS node in the cluster."
-}
+# variable "ipfs_cluster_bootstrap_peer_id" {
+#   type        = string
+#   description = "The peer id for the IPFS cluster bootstrap node. This can be generated using `ipfs-key`, through the process described below in the readme."
+# }
+# variable "ipfs_cluster_bootstrap_peer_private_key" {
+#   type        = string
+#   sensitive   = true
+#   description = "The private key for the IPFS cluster bootstrap node. This can be generated using `ipfs-key`, through the process described below in the readme."
+# }
+# variable "ipfs_cluster_secret" {
+#   type        = string
+#   sensitive   = true
+#   description = "The secret used by all peers in the IPFS cluster to communicate among themselves. A reasonably secure value can be generated using the following command: `od -vN 32 -An -tx1 /dev/urandom | tr -d ' \n'`"
+# }
+# variable "ipfs_cluster_rest_api_basic_auth_credentials" {
+#   type        = string
+#   sensitive   = true
+#   description = "Basic auth credentials used to authenticate use of the IPFS cluster REST API. A reasonably secure value for the password can be generated using `od -vN 64 -An -tx1 /dev/urandom | tr -d ' \n'`"
+# }
+# variable "ipfs_cluster_storage_volume_size" {
+#   type        = string
+#   description = "The size of the cluster sidecar storage volume to assign to each IPFS node in the cluster."
+# }
 
 // ipfs shared
-variable "ipfs_storage_volume_size" {
-  type        = string
-  description = "The size of the Kubo (Go IPFS node) storage volume to assign to each IPFS node in the cluster."
-}
+# variable "ipfs_storage_volume_size" {
+#   type        = string
+#   description = "The size of the Kubo (Go IPFS node) storage volume to assign to each IPFS node in the cluster."
+# }
 
 // ipfs node 0
-variable "ipfs_node_0_peer_id" {
-  type        = string
-  description = "An identifier for the first IPFS node in the cluster."
-}
-variable "ipfs_node_0_peer_private_key" {
-  type        = string
-  sensitive   = true
-  description = "The peer private key for the first IPFS node in the cluster. This must be a base64-encoded private key you have generated with `ipfs-key` following the short guide below in the readme. Make sure this and `ipfs_node_0_peer_id` are set consistently."
-}
+# variable "ipfs_node_0_peer_id" {
+#   type        = string
+#   description = "An identifier for the first IPFS node in the cluster."
+# }
+# variable "ipfs_node_0_peer_private_key" {
+#   type        = string
+#   sensitive   = true
+#   description = "The peer private key for the first IPFS node in the cluster. This must be a base64-encoded private key you have generated with `ipfs-key` following the short guide below in the readme. Make sure this and `ipfs_node_0_peer_id` are set consistently."
+# }
 
 // ipfs node 1
-variable "ipfs_node_1_peer_id" {
-  type        = string
-  description = "An identifier for the second IPFS node in the cluster."
-}
-variable "ipfs_node_1_peer_private_key" {
-  type        = string
-  sensitive   = true
-  description = "The peer private key for the second IPFS node in the cluster. This must be a base64-encoded private key you have generated with `ipfs-key` following the short guide below in the readme. Make sure this and `ipfs_node_1_peer_id` are set consistently."
-}
+# variable "ipfs_node_1_peer_id" {
+#   type        = string
+#   description = "An identifier for the second IPFS node in the cluster."
+# }
+# variable "ipfs_node_1_peer_private_key" {
+#   type        = string
+#   sensitive   = true
+#   description = "The peer private key for the second IPFS node in the cluster. This must be a base64-encoded private key you have generated with `ipfs-key` following the short guide below in the readme. Make sure this and `ipfs_node_1_peer_id` are set consistently."
+# }
 
 // postgres
 variable "postgres_user" {

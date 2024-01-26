@@ -13,14 +13,14 @@ variable "data_bucket_cdn_domain" {
 }
 
 // ipfs
-variable "ipfs_node_0_peer_id" {
-  type        = string
-  description = "An identifier for the first IPFS node in the cluster."
-}
-variable "ipfs_node_1_peer_id" {
-  type        = string
-  description = "An identifier for the second IPFS node in the cluster."
-}
+# variable "ipfs_node_0_peer_id" {
+#   type        = string
+#   description = "An identifier for the first IPFS node in the cluster."
+# }
+# variable "ipfs_node_1_peer_id" {
+#   type        = string
+#   description = "An identifier for the second IPFS node in the cluster."
+# }
 
 // domains
 variable "base_domain" {
@@ -31,10 +31,10 @@ variable "defillama_answerer_subdomain" {
   type        = string
   description = "The subdomain from which the DefiLlama answerer's API should be exposed (extends the base domain)."
 }
-variable "ipfs_gateway_subdomain" {
-  type        = string
-  description = "The subdomain from which the IPFS gateway should be exposed (extends the base domain)."
-}
+# variable "ipfs_gateway_subdomain" {
+#   type        = string
+#   description = "The subdomain from which the IPFS gateway should be exposed (extends the base domain)."
+# }
 variable "grafana_subdomain" {
   type        = string
   description = "The subdomain from which the Grafana dashoboard should be exposed (extends the base domain)."

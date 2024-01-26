@@ -4,12 +4,12 @@ resource "digitalocean_domain" "base" {
 
 // api related stuff
 
-resource "digitalocean_record" "ipfs_gateway" {
-  domain = digitalocean_domain.base.name
-  type   = "A"
-  name   = local.prod ? "${var.ipfs_gateway_subdomain}.api" : "${var.ipfs_gateway_subdomain}.api.staging"
-  value  = var.cluster_ingress_ip
-}
+# resource "digitalocean_record" "ipfs_gateway" {
+#   domain = digitalocean_domain.base.name
+#   type   = "A"
+#   name   = local.prod ? "${var.ipfs_gateway_subdomain}.api" : "${var.ipfs_gateway_subdomain}.api.staging"
+#   value  = var.cluster_ingress_ip
+# }
 
 resource "digitalocean_record" "data_manager" {
   domain = digitalocean_domain.base.name
@@ -25,19 +25,19 @@ resource "digitalocean_record" "defillama_answerer" {
   value  = var.cluster_ingress_ip
 }
 
-resource "digitalocean_record" "ipfs_dnsaddr_0" {
-  domain = digitalocean_domain.base.name
-  type   = "TXT"
-  name   = local.prod ? "_dnsaddr.api.ipfs-0" : "_dnsaddr.api.staging.ipfs-0"
-  value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40000/ws/p2p/${var.ipfs_node_0_peer_id}"
-}
+# resource "digitalocean_record" "ipfs_dnsaddr_0" {
+#   domain = digitalocean_domain.base.name
+#   type   = "TXT"
+#   name   = local.prod ? "_dnsaddr.api.ipfs-0" : "_dnsaddr.api.staging.ipfs-0"
+#   value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40000/ws/p2p/${var.ipfs_node_0_peer_id}"
+# }
 
-resource "digitalocean_record" "ipfs_dnsaddr_1" {
-  domain = digitalocean_domain.base.name
-  type   = "TXT"
-  name   = local.prod ? "_dnsaddr.api.ipfs-1" : "_dnsaddr.api.staging.ipfs-1"
-  value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40001/ws/p2p/${var.ipfs_node_1_peer_id}"
-}
+# resource "digitalocean_record" "ipfs_dnsaddr_1" {
+#   domain = digitalocean_domain.base.name
+#   type   = "TXT"
+#   name   = local.prod ? "_dnsaddr.api.ipfs-1" : "_dnsaddr.api.staging.ipfs-1"
+#   value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40001/ws/p2p/${var.ipfs_node_1_peer_id}"
+# }
 
 // app and frontend related stuff
 

@@ -26,13 +26,13 @@ module "do" {
   data_bucket_cdn_domain      = module.aws.data_bucket_cdn_domain
 
   // ipfs
-  ipfs_node_0_peer_id = var.ipfs_node_0_peer_id
-  ipfs_node_1_peer_id = var.ipfs_node_1_peer_id
+  # ipfs_node_0_peer_id = var.ipfs_node_0_peer_id
+  # ipfs_node_1_peer_id = var.ipfs_node_1_peer_id
 
   // domains
   base_domain                                 = var.base_domain
   defillama_answerer_subdomain                = var.defillama_answerer_subdomain
-  ipfs_gateway_subdomain                      = var.ipfs_gateway_subdomain
+  # ipfs_gateway_subdomain                      = var.ipfs_gateway_subdomain
   grafana_subdomain                           = var.grafana_subdomain
   kubernetes_dashboard_subdomain              = var.kubernetes_dashboard_subdomain
   data_manager_subdomain                      = var.data_manager_subdomain
@@ -83,24 +83,24 @@ module "k8s" {
   base_domain                    = var.base_domain
   data_cdn_domain                = module.aws.data_bucket_cdn_domain
   defillama_answerer_subdomain   = var.defillama_answerer_subdomain
-  ipfs_gateway_subdomain         = var.ipfs_gateway_subdomain
+  # ipfs_gateway_subdomain         = var.ipfs_gateway_subdomain
   grafana_subdomain              = var.grafana_subdomain
   kubernetes_dashboard_subdomain = var.kubernetes_dashboard_subdomain
   data_manager_subdomain         = var.data_manager_subdomain
 
   // ipfs cluster
-  ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id
-  ipfs_cluster_bootstrap_peer_private_key      = var.ipfs_cluster_bootstrap_peer_private_key
-  ipfs_cluster_secret                          = var.ipfs_cluster_secret
-  ipfs_cluster_rest_api_basic_auth_credentials = var.ipfs_cluster_rest_api_basic_auth_credentials
-  ipfs_cluster_storage_volume_size             = var.ipfs_cluster_storage_volume_size
+  # ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id
+  # ipfs_cluster_bootstrap_peer_private_key      = var.ipfs_cluster_bootstrap_peer_private_key
+  # ipfs_cluster_secret                          = var.ipfs_cluster_secret
+  # ipfs_cluster_rest_api_basic_auth_credentials = var.ipfs_cluster_rest_api_basic_auth_credentials
+  # ipfs_cluster_storage_volume_size             = var.ipfs_cluster_storage_volume_size
 
   // ipfs
-  ipfs_storage_volume_size     = var.ipfs_storage_volume_size
-  ipfs_node_0_peer_id          = var.ipfs_node_0_peer_id
-  ipfs_node_0_peer_private_key = var.ipfs_node_0_peer_private_key
-  ipfs_node_1_peer_id          = var.ipfs_node_1_peer_id
-  ipfs_node_1_peer_private_key = var.ipfs_node_1_peer_private_key
+  # ipfs_storage_volume_size     = var.ipfs_storage_volume_size
+  # ipfs_node_0_peer_id          = var.ipfs_node_0_peer_id
+  # ipfs_node_0_peer_private_key = var.ipfs_node_0_peer_private_key
+  # ipfs_node_1_peer_id          = var.ipfs_node_1_peer_id
+  # ipfs_node_1_peer_private_key = var.ipfs_node_1_peer_private_key
 
   // postgres
   postgres_user                = var.postgres_user

@@ -1,3 +1,16 @@
+locals {
+  defillama_answerer_subdomain                = "defillama-answerer"
+  grafana_subdomain                           = "grafana"
+  kubernetes_dashboard_subdomain              = "k8s"
+  data_manager_subdomain                      = "data-manager"
+  ui_lib_subdomain                            = "ui"
+  app_subdomain                               = "app"
+  documentation_subdomain                     = "docs"
+  alpha_app_subdomain                         = "alpha"
+  staging_erc20_kpi_token_template_subdomain  = "erc20-kpi-token-template"
+  staging_defillama_oracle_template_subdomain = "defillama-oracle-template"
+}
+
 resource "digitalocean_domain" "base" {
   name = var.base_domain
 }
@@ -14,14 +27,14 @@ resource "digitalocean_domain" "base" {
 resource "digitalocean_record" "data_manager" {
   domain = digitalocean_domain.base.name
   type   = "A"
-  name   = local.prod ? "${var.data_manager_subdomain}.api" : "${var.data_manager_subdomain}.api.staging"
+  name   = local.prod ? "${local.data_manager_subdomain}.api" : "${local.data_manager_subdomain}.api.staging"
   value  = var.cluster_ingress_ip
 }
 
 resource "digitalocean_record" "defillama_answerer" {
   domain = digitalocean_domain.base.name
   type   = "A"
-  name   = local.prod ? "${var.defillama_answerer_subdomain}.api" : "${var.defillama_answerer_subdomain}.api.staging"
+  name   = local.prod ? "${local.defillama_answerer_subdomain}.api" : "${local.defillama_answerer_subdomain}.api.staging"
   value  = var.cluster_ingress_ip
 }
 
@@ -53,14 +66,14 @@ resource "digitalocean_record" "vercel_caa" {
 resource "digitalocean_record" "grafana_dashboard" {
   domain = digitalocean_domain.base.name
   type   = "A"
-  name   = local.prod ? "${var.grafana_subdomain}" : "${var.grafana_subdomain}.staging"
+  name   = local.prod ? "${local.grafana_subdomain}" : "${local.grafana_subdomain}.staging"
   value  = var.cluster_ingress_ip
 }
 
 resource "digitalocean_record" "kubernetes_dashboard" {
   domain = digitalocean_domain.base.name
   type   = "A"
-  name   = local.prod ? "${var.kubernetes_dashboard_subdomain}" : "${var.kubernetes_dashboard_subdomain}.staging"
+  name   = local.prod ? "${local.kubernetes_dashboard_subdomain}" : "${local.kubernetes_dashboard_subdomain}.staging"
   value  = var.cluster_ingress_ip
 }
 
@@ -113,35 +126,28 @@ resource "digitalocean_record" "landing_page_www" {
 resource "digitalocean_record" "ui" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = local.prod ? var.ui_lib_subdomain : "${var.ui_lib_subdomain}.staging"
+  name   = local.prod ? local.ui_lib_subdomain : "${local.ui_lib_subdomain}.staging"
   value  = "cname.vercel-dns.com."
 }
 
 resource "digitalocean_record" "app" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = local.prod ? var.app_subdomain : "${var.app_subdomain}.staging"
+  name   = local.prod ? local.app_subdomain : "${local.app_subdomain}.staging"
   value  = "cname.vercel-dns.com."
 }
 
 resource "digitalocean_record" "docs" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = local.prod ? var.documentation_subdomain : "${var.documentation_subdomain}.staging"
-  value  = "cname.vercel-dns.com."
-}
-
-resource "digitalocean_record" "teaser" {
-  domain = digitalocean_domain.base.name
-  type   = "CNAME"
-  name   = local.prod ? var.teaser_subdomain : "${var.teaser_subdomain}.staging"
+  name   = local.prod ? local.documentation_subdomain : "${local.documentation_subdomain}.staging"
   value  = "cname.vercel-dns.com."
 }
 
 resource "digitalocean_record" "alpha" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = local.prod ? var.alpha_app_subdomain : "${var.alpha_app_subdomain}.staging"
+  name   = local.prod ? local.alpha_app_subdomain : "${local.alpha_app_subdomain}.staging"
   value  = "cname.vercel-dns.com."
 }
 
@@ -150,7 +156,7 @@ resource "digitalocean_record" "erc20_kpi_token_staging" {
 
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = "${var.staging_erc20_kpi_token_template_subdomain}.staging"
+  name   = "${local.staging_erc20_kpi_token_template_subdomain}.staging"
   value  = "cname.vercel-dns.com."
 }
 
@@ -159,7 +165,7 @@ resource "digitalocean_record" "defillama_oracle_staging" {
 
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = "${var.staging_defillama_oracle_template_subdomain}.staging"
+  name   = "${local.staging_defillama_oracle_template_subdomain}.staging"
   value  = "cname.vercel-dns.com."
 }
 

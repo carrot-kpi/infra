@@ -1,3 +1,23 @@
+output "defillama_answerer_subdomain" {
+  description = "The subdomain from which the DefiLlama answerer is exposed."
+  value       = local.defillama_answerer_subdomain
+}
+
+output "grafana_subdomain" {
+  description = "The subdomain from which Grafana is exposed."
+  value       = local.grafana_subdomain
+}
+
+output "kubernetes_dashboard_subdomain" {
+  description = "The subdomain from which the Kubernetes dashboard is exposed."
+  value       = local.kubernetes_dashboard_subdomain
+}
+
+output "data_manager_subdomain" {
+  description = "The subdomain from which the data manager service is exposed."
+  value       = local.data_manager_subdomain
+}
+
 output "k8s_cluster_credentials" {
   description = "The credentials that can be used to connect to the created Kubernetes cluster."
   sensitive   = true

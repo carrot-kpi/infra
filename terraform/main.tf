@@ -9,6 +9,26 @@ provider "digitalocean" {
   spaces_secret_key = var.do_spaces_secret_key
 }
 
+provider "kubernetes" {
+  host                   = module.do.k8s_cluster_credentials.endpoint
+  token                  = module.do.k8s_cluster_credentials.token
+  cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
+}
+
+provider "kubectl" {
+  host                   = module.do.k8s_cluster_credentials.endpoint
+  token                  = module.do.k8s_cluster_credentials.token
+  cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
+}
+
+provider "helm" {
+  kubernetes {
+    host                   = module.do.k8s_cluster_credentials.endpoint
+    token                  = module.do.k8s_cluster_credentials.token
+    cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
+  }
+}
+
 module "aws" {
   source = "./modules/aws"
 
@@ -30,42 +50,10 @@ module "do" {
   # ipfs_node_1_peer_id = var.ipfs_node_1_peer_id
 
   // domains
-  base_domain                                 = var.base_domain
-  defillama_answerer_subdomain                = var.defillama_answerer_subdomain
-  # ipfs_gateway_subdomain                      = var.ipfs_gateway_subdomain
-  grafana_subdomain                           = var.grafana_subdomain
-  kubernetes_dashboard_subdomain              = var.kubernetes_dashboard_subdomain
-  data_manager_subdomain                      = var.data_manager_subdomain
-  ui_lib_subdomain                            = var.ui_lib_subdomain
-  app_subdomain                               = var.app_subdomain
-  documentation_subdomain                     = var.documentation_subdomain
-  teaser_subdomain                            = var.teaser_subdomain
-  alpha_app_subdomain                         = var.alpha_app_subdomain
-  staging_erc20_kpi_token_template_subdomain  = var.staging_erc20_kpi_token_template_subdomain
-  staging_defillama_oracle_template_subdomain = var.staging_defillama_oracle_template_subdomain
+  base_domain = var.base_domain
 
   // misc
   cluster_ingress_ip = module.k8s.cluster_ingress_ip
-}
-
-provider "kubernetes" {
-  host                   = module.do.k8s_cluster_credentials.endpoint
-  token                  = module.do.k8s_cluster_credentials.token
-  cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
-}
-
-provider "kubectl" {
-  host                   = module.do.k8s_cluster_credentials.endpoint
-  token                  = module.do.k8s_cluster_credentials.token
-  cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
-}
-
-provider "helm" {
-  kubernetes {
-    host                   = module.do.k8s_cluster_credentials.endpoint
-    token                  = module.do.k8s_cluster_credentials.token
-    cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
-  }
 }
 
 module "k8s" {
@@ -82,11 +70,11 @@ module "k8s" {
   // domains
   base_domain                    = var.base_domain
   data_cdn_domain                = module.aws.data_bucket_cdn_domain
-  defillama_answerer_subdomain   = var.defillama_answerer_subdomain
-  # ipfs_gateway_subdomain         = var.ipfs_gateway_subdomain
-  grafana_subdomain              = var.grafana_subdomain
-  kubernetes_dashboard_subdomain = var.kubernetes_dashboard_subdomain
-  data_manager_subdomain         = var.data_manager_subdomain
+  defillama_answerer_subdomain   = module.do.defillama_answerer_subdomain
+  grafana_subdomain              = module.do.grafana_subdomain
+  kubernetes_dashboard_subdomain = module.do.kubernetes_dashboard_subdomain
+  data_manager_subdomain         = module.do.data_manager_subdomain
+  # ipfs_gateway_subdomain         = local.ipfs_gateway_subdomain
 
   // ipfs cluster
   # ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id

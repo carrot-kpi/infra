@@ -29,8 +29,6 @@ provider "helm" {
   }
 }
 
-
-
 module "aws" {
   source = "./modules/aws"
 

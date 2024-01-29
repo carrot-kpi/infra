@@ -1,5 +1,6 @@
 locals {
   defillama_answerer_subdomain                = "defillama-answerer"
+  prometheus_subdomain                        = "prometheus"
   grafana_subdomain                           = "grafana"
   kubernetes_dashboard_subdomain              = "k8s"
   data_manager_subdomain                      = "data-manager"
@@ -23,6 +24,13 @@ resource "digitalocean_domain" "base" {
 #   name   = local.prod ? "${var.ipfs_gateway_subdomain}.api" : "${var.ipfs_gateway_subdomain}.api.staging"
 #   value  = var.cluster_ingress_ip
 # }
+
+resource "digitalocean_record" "prometheus" {
+  domain = digitalocean_domain.base.name
+  type   = "A"
+  name   = local.prod ? local.prometheus_subdomain : "${local.prometheus_subdomain}.staging"
+  value  = var.cluster_ingress_ip
+}
 
 resource "digitalocean_record" "data_manager" {
   domain = digitalocean_domain.base.name
@@ -54,13 +62,22 @@ resource "digitalocean_record" "defillama_answerer" {
 
 // app and frontend related stuff
 
-resource "digitalocean_record" "vercel_caa" {
+resource "digitalocean_record" "letsencrypt_caa" {
   domain = digitalocean_domain.base.name
   type   = "CAA"
-  name   = local.prod ? "@" : "staging"
+  name   = "@"
   flags  = 0
   tag    = "issue"
   value  = "letsencrypt.org."
+}
+
+resource "digitalocean_record" "amazon_caa" {
+  domain = var.base_domain
+  type   = "CAA"
+  name   = "@"
+  flags  = 0
+  tag    = "issue"
+  value  = "amazon.com."
 }
 
 resource "digitalocean_record" "grafana_dashboard" {
@@ -82,15 +99,6 @@ resource "digitalocean_record" "landing_page" {
   type   = "A"
   name   = local.prod ? "@" : "staging"
   value  = "76.76.21.21"
-}
-
-resource "digitalocean_record" "amazon_caa" {
-  domain = var.base_domain
-  type   = "CAA"
-  name   = local.prod ? "@" : "staging"
-  flags  = 0
-  tag    = "issue"
-  value  = "amazon.com."
 }
 
 resource "digitalocean_record" "certificate_verification" {

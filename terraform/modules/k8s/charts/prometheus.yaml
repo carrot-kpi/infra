@@ -2,8 +2,8 @@ server:
   podLabels:
     indexable_metrics: "true"
   global:
-    scrape_interval: 30s
-    evaluation_interval: 30s
+    scrape_interval: 2m
+    evaluation_interval: 2m
   persistentVolume:
     size: ${prometheus_storage_volume_size}
   retention: ${prometheus_retention_period}

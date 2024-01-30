@@ -127,7 +127,7 @@ resource "kubernetes_secret" "defillama_answerer_config" {
 
       postgres_connection_string  = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/defillama-answerer"
       ipfs_gateway_endpoint       = var.answerer_ipfs_gateway_endpoint,
-      data_cdn_endpoint           = var.data_cdn_domain
+      data_cdn_endpoint           = "https://${var.data_cdn_domain}"
       data_manager_endpoint       = "https://${local.data_manager_domain}",
       data_manager_api_key        = var.answerer_data_manager_api_key,
       defillama_answerer_api_port = local.defillama_answerer_api_port,

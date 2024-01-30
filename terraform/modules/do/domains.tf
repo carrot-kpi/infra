@@ -54,13 +54,22 @@ resource "digitalocean_record" "defillama_answerer" {
 
 // app and frontend related stuff
 
-resource "digitalocean_record" "vercel_caa" {
+resource "digitalocean_record" "letsencrypt_caa" {
   domain = digitalocean_domain.base.name
   type   = "CAA"
-  name   = local.prod ? "@" : "staging"
+  name   = "@"
   flags  = 0
   tag    = "issue"
   value  = "letsencrypt.org."
+}
+
+resource "digitalocean_record" "amazon_caa" {
+  domain = var.base_domain
+  type   = "CAA"
+  name   = "@"
+  flags  = 0
+  tag    = "issue"
+  value  = "amazon.com."
 }
 
 resource "digitalocean_record" "grafana_dashboard" {
@@ -82,15 +91,6 @@ resource "digitalocean_record" "landing_page" {
   type   = "A"
   name   = local.prod ? "@" : "staging"
   value  = "76.76.21.21"
-}
-
-resource "digitalocean_record" "amazon_caa" {
-  domain = var.base_domain
-  type   = "CAA"
-  name   = local.prod ? "@" : "staging"
-  flags  = 0
-  tag    = "issue"
-  value  = "amazon.com."
 }
 
 resource "digitalocean_record" "certificate_verification" {

@@ -4,28 +4,28 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.33.0"
+      version = "5.33.0"
     }
     digitalocean = {
       source  = "digitalocean/digitalocean"
-      version = ">= 2.4.0"
+      version = "2.34.1"
     }
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = ">= 2.9.0"
+      version = "2.25.2"
     }
     kubectl = {
       source  = "gavinbunney/kubectl"
-      version = ">= 1.14.0"
+      version = "1.14.0"
     }
     helm = {
       source  = "hashicorp/helm"
-      version = ">= 2.9.0"
+      version = "2.12.1"
     }
   }
 
   backend "s3" {
-    shared_credentials_file     = "~/.digitalocean/credentials"
+    profile                     = "do"
     endpoint                    = "https://nyc3.digitaloceanspaces.com"
     region                      = "us-east-1" # unused, but necessary
     bucket                      = "carrot-tf-state"

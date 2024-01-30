@@ -1,15 +1,4 @@
 server:
-  ingress:
-    enabled: true
-    ingressClassName: nginx
-    annotations:
-      cert-manager.io/issuer: letsencrypt
-    hosts:
-      - prometheus.staging.carrot.community
-    tls:
-      - secretName: prometheus-server-tls
-        hosts:
-          - prometheus.staging.carrot.community
   podLabels:
     indexable_metrics: "true"
   global:
@@ -22,16 +11,6 @@ server:
     - key: "monitoring-service"
       value: "true"
       effect: "NoSchedule"
-extraScrapeConfigs: |
-  - job_name: 'kubernetes-pods-extra'
-    relabel_configs:
-      - source_labels: [__meta_kubernetes_pod_label_indexable_metrics]
-        action: keep
-        regex: "^true$"
-    metric_relabel_configs:
-      - source_labels: [__name__]
-        action: drop
-        regex: "(container_memory_working_set_bytes|machine_memory_bytes|container_cpu_usage_seconds_total|machine_cpu_cores|container_fs_usage_bytes|container_fs_limit_bytes)"
 alertmanager:
   enabled: false
   persistence:

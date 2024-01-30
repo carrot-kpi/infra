@@ -58,10 +58,12 @@ resource "helm_release" "loki" {
 }
 
 resource "helm_release" "prometheus" {
-  name       = "prometheus"
-  repository = "https://prometheus-community.github.io/helm-charts"
-  chart      = "prometheus"
-  namespace  = kubernetes_namespace.monitoring.metadata.0.name
+  name              = "prometheus"
+  repository        = "https://prometheus-community.github.io/helm-charts"
+  chart             = "prometheus"
+  version           = "25.10.0"
+  namespace         = kubernetes_namespace.monitoring.metadata.0.name
+  dependency_update = true
 
   values = [
     templatefile("${path.module}/charts/prometheus.yaml", {

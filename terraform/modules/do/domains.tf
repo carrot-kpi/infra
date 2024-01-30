@@ -1,6 +1,5 @@
 locals {
   defillama_answerer_subdomain                = "defillama-answerer"
-  prometheus_subdomain                        = "prometheus"
   grafana_subdomain                           = "grafana"
   kubernetes_dashboard_subdomain              = "k8s"
   data_manager_subdomain                      = "data-manager"
@@ -24,13 +23,6 @@ resource "digitalocean_domain" "base" {
 #   name   = local.prod ? "${var.ipfs_gateway_subdomain}.api" : "${var.ipfs_gateway_subdomain}.api.staging"
 #   value  = var.cluster_ingress_ip
 # }
-
-resource "digitalocean_record" "prometheus" {
-  domain = digitalocean_domain.base.name
-  type   = "A"
-  name   = local.prod ? local.prometheus_subdomain : "${local.prometheus_subdomain}.staging"
-  value  = var.cluster_ingress_ip
-}
 
 resource "digitalocean_record" "data_manager" {
   domain = digitalocean_domain.base.name

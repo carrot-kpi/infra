@@ -6,6 +6,14 @@ resource "aws_s3_bucket" "data" {
   bucket = local.data_bucket_name
 }
 
+resource "aws_s3_bucket_versioning" "versioning" {
+  bucket = aws_s3_bucket.data.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
 resource "aws_s3_bucket_public_access_block" "deny_public_access" {
   bucket = aws_s3_bucket.data.id
 
@@ -24,6 +32,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "delete_limbo_data" {
     expiration {
       days = 14
     }
+    noncurrent_version_expiration {
+      noncurrent_days = 14
+    }
     filter {
       and {
         tags = {
@@ -39,6 +50,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "delete_limbo_data" {
     status = "Enabled"
     expiration {
       days = 1
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 1
     }
     filter {
       and {

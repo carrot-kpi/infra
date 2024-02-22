@@ -1,21 +1,21 @@
-output "defillama_answerer_subdomain" {
+output "defillama_answerer_domain" {
   description = "The subdomain from which the DefiLlama answerer is exposed."
-  value       = local.defillama_answerer_subdomain
+  value       = join(".", [local.defillama_answerer_subdomain, var.base_domain])
 }
 
-output "grafana_subdomain" {
+output "grafana_domain" {
   description = "The subdomain from which Grafana is exposed."
-  value       = local.grafana_subdomain
+  value       = join(".", [local.grafana_dashboard_subdomain, var.base_domain])
 }
 
-output "kubernetes_dashboard_subdomain" {
+output "kubernetes_dashboard_domain" {
   description = "The subdomain from which the Kubernetes dashboard is exposed."
-  value       = local.kubernetes_dashboard_subdomain
+  value       = join(".", [local.k8s_dashboard_subdomain, var.base_domain])
 }
 
-output "data_manager_subdomain" {
+output "data_manager_domain" {
   description = "The subdomain from which the data manager service is exposed."
-  value       = local.data_manager_subdomain
+  value       = join(".", [local.data_manager_subdomain, var.base_domain])
 }
 
 output "k8s_cluster_credentials" {

@@ -1,5 +1,5 @@
 locals {
-  data_bucket_name = local.prod ? "prod-carrot-data" : "staging-carrot-data"
+  data_bucket_name = "${terraform.workspace}-carrot-data"
 }
 
 resource "aws_s3_bucket" "data" {

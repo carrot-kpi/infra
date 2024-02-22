@@ -109,14 +109,13 @@ these more involved variables.
 
 ## Requirements
 
-| Name                                                                              | Version   |
-| --------------------------------------------------------------------------------- | --------- |
-| <a name="requirement_terraform"></a> [terraform](#requirement_terraform)          | 1.5.7     |
-| <a name="requirement_aws"></a> [aws](#requirement_aws)                            | >= 5.33.0 |
-| <a name="requirement_digitalocean"></a> [digitalocean](#requirement_digitalocean) | >= 2.4.0  |
-| <a name="requirement_helm"></a> [helm](#requirement_helm)                         | >= 2.9.0  |
-| <a name="requirement_kubectl"></a> [kubectl](#requirement_kubectl)                | >= 1.14.0 |
-| <a name="requirement_kubernetes"></a> [kubernetes](#requirement_kubernetes)       | >= 2.9.0  |
+| Name                                                                              | Version |
+| --------------------------------------------------------------------------------- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement_terraform)          | 1.5.7   |
+| <a name="requirement_aws"></a> [aws](#requirement_aws)                            | 5.33.0  |
+| <a name="requirement_digitalocean"></a> [digitalocean](#requirement_digitalocean) | 2.34.1  |
+| <a name="requirement_helm"></a> [helm](#requirement_helm)                         | 2.12.1  |
+| <a name="requirement_kubernetes"></a> [kubernetes](#requirement_kubernetes)       | 2.25.2  |
 
 ## Providers
 
@@ -220,12 +219,12 @@ to:
 ## Deploying remotely or locally
 
 To start, the advice here would be to create a `terraform.tfvars` file under
-either `./terraform/environments/local`, `./terraform/environments/staging` or
-`./terraform/environments/production` (depending on where you want to perform
-the deployment) containing the definitions for the variables above in the format
-`variable_name="value_as_string"` or `variable_name=value_as_boolean`. In order
-to apply the various files you can use the `-var-files` flag when executing
-various Terraform commands.
+either `./terraform/environments/local`, `./terraform/environments/dev`,
+`./terraform/environments/staging` or `./terraform/environments/prod` (depending
+on where you want to perform the deployment) containing the definitions for the
+variables above in the format `variable_name="value_as_string"` or
+`variable_name=value_as_boolean`. In order to apply the various files you can
+use the `-var-files` flag when executing various Terraform commands.
 
 > **Warning** Absolutely make sure the `tfvars` files are not included in
 > version control as they contain sensitive data. A `.gitignore` rule should
@@ -243,6 +242,8 @@ workspaces and switch between them as needed:
 - `prod`: executing `apply` while in this workspace will deploy production grade
   resources.
 - `staging`: executing `apply` while in this workspace will deploy staging grade
+  resources.
+- `dev`: executing `apply` while in this workspace will deploy development grade
   resources.
 
 When deploying the cluster locally the `default` namespace inside

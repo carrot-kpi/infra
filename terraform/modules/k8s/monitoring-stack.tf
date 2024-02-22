@@ -1,6 +1,4 @@
 locals {
-  grafana_dashboard_domain    = local.prod ? "${var.grafana_subdomain}.${var.base_domain}" : "${var.grafana_subdomain}.staging.${var.base_domain}"
-  kubernetes_dashboard_domain = local.prod ? "${var.kubernetes_dashboard_subdomain}.${var.base_domain}" : "${var.kubernetes_dashboard_subdomain}.staging.${var.base_domain}"
   grafana_storage_volume_name = "grafana"
   loki_storage_volume_name    = "storage-loki"
 }
@@ -58,6 +56,8 @@ resource "helm_release" "loki" {
 }
 
 resource "helm_release" "prometheus" {
+  count = local.prod || local.staging ? 1 : 0
+
   name              = "prometheus"
   repository        = "https://prometheus-community.github.io/helm-charts"
   chart             = "prometheus"
@@ -105,11 +105,11 @@ resource "kubernetes_ingress_v1" "grafana_dashboard" {
   spec {
     ingress_class_name = "nginx"
     tls {
-      hosts       = [local.grafana_dashboard_domain]
+      hosts       = [var.grafana_dashboard_domain]
       secret_name = "grafana-dashboard-ingress-tls"
     }
     rule {
-      host = local.grafana_dashboard_domain
+      host = var.grafana_dashboard_domain
       http {
         path {
           path      = "/"
@@ -143,11 +143,11 @@ resource "kubernetes_ingress_v1" "kubernetes_dashboard" {
   spec {
     ingress_class_name = "nginx"
     tls {
-      hosts       = [local.kubernetes_dashboard_domain]
+      hosts       = [var.k8s_dashboard_domain]
       secret_name = "kubernetes-dashboard-ingress-tls"
     }
     rule {
-      host = local.kubernetes_dashboard_domain
+      host = var.k8s_dashboard_domain
       http {
         path {
           path      = "/"

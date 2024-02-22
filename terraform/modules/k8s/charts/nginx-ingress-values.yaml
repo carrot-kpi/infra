@@ -9,12 +9,3 @@ controller:
   service:
     annotations:
       "service.beta.kubernetes.io/do-loadbalancer-name": ${do_loadbalancer_name}
-    ports:
-      ipfs-node-0-swarm: 40000
-      ipfs-node-1-swarm: 40001
-    targetPorts:
-      ipfs-node-0-swarm: 40000
-      ipfs-node-1-swarm: 40001
-tcp:
-  40000: "api/ipfs-node-0-swarm:4001"
-  40001: "api/ipfs-node-1-swarm:4001"

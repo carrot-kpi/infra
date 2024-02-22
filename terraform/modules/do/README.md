@@ -29,7 +29,6 @@ No modules.
 | [digitalocean_kubernetes_node_pool.monitoring](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/kubernetes_node_pool)                            | resource    |
 | [digitalocean_project.project](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/project)                                                         | resource    |
 | [digitalocean_project_resources.resources](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/project_resources)                                   | resource    |
-| [digitalocean_record.alpha](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                             | resource    |
 | [digitalocean_record.amazon_caa](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                        | resource    |
 | [digitalocean_record.app](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                               | resource    |
 | [digitalocean_record.certificate_verification](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                          | resource    |
@@ -40,11 +39,11 @@ No modules.
 | [digitalocean_record.docs](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                              | resource    |
 | [digitalocean_record.erc20_kpi_token_staging](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                           | resource    |
 | [digitalocean_record.grafana_dashboard](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                 | resource    |
-| [digitalocean_record.kubernetes_dashboard](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                              | resource    |
+| [digitalocean_record.k8s_dashboard](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                     | resource    |
 | [digitalocean_record.landing_page](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                      | resource    |
 | [digitalocean_record.landing_page_www](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                  | resource    |
+| [digitalocean_record.letsencrypt_caa](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                   | resource    |
 | [digitalocean_record.ui](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                                | resource    |
-| [digitalocean_record.vercel_caa](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/record)                                                        | resource    |
 | [digitalocean_spaces_bucket.backups](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                             | resource    |
 | [digitalocean_spaces_bucket.log_chunks](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                          | resource    |
 | [digitalocean_spaces_bucket.logs_admin](https://registry.terraform.io/providers/digitalocean/digitalocean/latest/docs/resources/spaces_bucket)                                          | resource    |
@@ -71,16 +70,16 @@ No modules.
 
 ## Outputs
 
-| Name                                                                                                                          | Description                                                                                                 |
-| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| <a name="output_backups_bucket_data"></a> [backups_bucket_data](#output_backups_bucket_data)                                  | Generic data regarding the created backups bucket. Will be null in case no backups bucket has been created. |
-| <a name="output_data_manager_subdomain"></a> [data_manager_subdomain](#output_data_manager_subdomain)                         | The subdomain from which the data manager service is exposed.                                               |
-| <a name="output_defillama_answerer_subdomain"></a> [defillama_answerer_subdomain](#output_defillama_answerer_subdomain)       | The subdomain from which the DefiLlama answerer is exposed.                                                 |
-| <a name="output_grafana_subdomain"></a> [grafana_subdomain](#output_grafana_subdomain)                                        | The subdomain from which Grafana is exposed.                                                                |
-| <a name="output_k8s_cluster_credentials"></a> [k8s_cluster_credentials](#output_k8s_cluster_credentials)                      | The credentials that can be used to connect to the created Kubernetes cluster.                              |
-| <a name="output_kubernetes_dashboard_subdomain"></a> [kubernetes_dashboard_subdomain](#output_kubernetes_dashboard_subdomain) | The subdomain from which the Kubernetes dashboard is exposed.                                               |
-| <a name="output_log_chunks_bucket_data"></a> [log_chunks_bucket_data](#output_log_chunks_bucket_data)                         | Generic data regarding the created log chunks bucket.                                                       |
-| <a name="output_logs_admin_bucket_data"></a> [logs_admin_bucket_data](#output_logs_admin_bucket_data)                         | Generic data regarding the created logs admin bucket.                                                       |
-| <a name="output_logs_ruler_bucket_data"></a> [logs_ruler_bucket_data](#output_logs_ruler_bucket_data)                         | Generic data regarding the created logs ruler bucket.                                                       |
+| Name                                                                                                                 | Description                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| <a name="output_backups_bucket_data"></a> [backups_bucket_data](#output_backups_bucket_data)                         | Generic data regarding the created backups bucket. Will be null in case no backups bucket has been created. |
+| <a name="output_data_manager_domain"></a> [data_manager_domain](#output_data_manager_domain)                         | The subdomain from which the data manager service is exposed.                                               |
+| <a name="output_defillama_answerer_domain"></a> [defillama_answerer_domain](#output_defillama_answerer_domain)       | The subdomain from which the DefiLlama answerer is exposed.                                                 |
+| <a name="output_grafana_domain"></a> [grafana_domain](#output_grafana_domain)                                        | The subdomain from which Grafana is exposed.                                                                |
+| <a name="output_k8s_cluster_credentials"></a> [k8s_cluster_credentials](#output_k8s_cluster_credentials)             | The credentials that can be used to connect to the created Kubernetes cluster.                              |
+| <a name="output_kubernetes_dashboard_domain"></a> [kubernetes_dashboard_domain](#output_kubernetes_dashboard_domain) | The subdomain from which the Kubernetes dashboard is exposed.                                               |
+| <a name="output_log_chunks_bucket_data"></a> [log_chunks_bucket_data](#output_log_chunks_bucket_data)                | Generic data regarding the created log chunks bucket.                                                       |
+| <a name="output_logs_admin_bucket_data"></a> [logs_admin_bucket_data](#output_logs_admin_bucket_data)                | Generic data regarding the created logs admin bucket.                                                       |
+| <a name="output_logs_ruler_bucket_data"></a> [logs_ruler_bucket_data](#output_logs_ruler_bucket_data)                | Generic data regarding the created logs ruler bucket.                                                       |
 
 <!-- END_TF_DOCS -->

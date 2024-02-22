@@ -1,58 +1,26 @@
 locals {
-  defillama_answerer_subdomain                = "defillama-answerer"
-  grafana_subdomain                           = "grafana"
-  kubernetes_dashboard_subdomain              = "k8s"
-  data_manager_subdomain                      = "data-manager"
-  ui_lib_subdomain                            = "ui"
-  app_subdomain                               = "app"
-  documentation_subdomain                     = "docs"
-  alpha_app_subdomain                         = "alpha"
-  staging_erc20_kpi_token_template_subdomain  = "erc20-kpi-token-template"
-  staging_defillama_oracle_template_subdomain = "defillama-oracle-template"
+  // apis
+  data_manager_subdomain       = join(".", ["data-manager", "api", terraform.workspace])
+  defillama_answerer_subdomain = join(".", ["defillama-answerer", "api", terraform.workspace])
+  data_bucket_subdomain        = join(".", ["data", terraform.workspace])
+
+  // frontends
+  grafana_dashboard_subdomain         = join(".", ["grafana", terraform.workspace])
+  k8s_dashboard_subdomain             = join(".", ["k8s", terraform.workspace])
+  landing_page_subdomain              = local.prod ? "@" : terraform.workspace
+  landing_page_www_subdomain          = local.prod ? "www" : join(".", ["www", terraform.workspace])
+  ui_lib_subdomain                    = join(".", ["ui", terraform.workspace])
+  app_subdomain                       = join(".", ["app", terraform.workspace])
+  documentation_subdomain             = join(".", ["docs", terraform.workspace])
+  erc20_kpi_token_template_subdomain  = local.prod ? "" : join(".", ["erc20-kpi-token-template", terraform.workspace])
+  defillama_oracle_template_subdomain = local.prod ? "" : join(".", ["defillama-oracle-template", terraform.workspace])
 }
 
 resource "digitalocean_domain" "base" {
   name = var.base_domain
 }
 
-// api related stuff
-
-# resource "digitalocean_record" "ipfs_gateway" {
-#   domain = digitalocean_domain.base.name
-#   type   = "A"
-#   name   = local.prod ? "${var.ipfs_gateway_subdomain}.api" : "${var.ipfs_gateway_subdomain}.api.staging"
-#   value  = var.cluster_ingress_ip
-# }
-
-resource "digitalocean_record" "data_manager" {
-  domain = digitalocean_domain.base.name
-  type   = "A"
-  name   = local.prod ? "${local.data_manager_subdomain}.api" : "${local.data_manager_subdomain}.api.staging"
-  value  = var.cluster_ingress_ip
-}
-
-resource "digitalocean_record" "defillama_answerer" {
-  domain = digitalocean_domain.base.name
-  type   = "A"
-  name   = local.prod ? "${local.defillama_answerer_subdomain}.api" : "${local.defillama_answerer_subdomain}.api.staging"
-  value  = var.cluster_ingress_ip
-}
-
-# resource "digitalocean_record" "ipfs_dnsaddr_0" {
-#   domain = digitalocean_domain.base.name
-#   type   = "TXT"
-#   name   = local.prod ? "_dnsaddr.api.ipfs-0" : "_dnsaddr.api.staging.ipfs-0"
-#   value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40000/ws/p2p/${var.ipfs_node_0_peer_id}"
-# }
-
-# resource "digitalocean_record" "ipfs_dnsaddr_1" {
-#   domain = digitalocean_domain.base.name
-#   type   = "TXT"
-#   name   = local.prod ? "_dnsaddr.api.ipfs-1" : "_dnsaddr.api.staging.ipfs-1"
-#   value  = "dnsaddr=/ip4/${var.cluster_ingress_ip}/tcp/40001/ws/p2p/${var.ipfs_node_1_peer_id}"
-# }
-
-// app and frontend related stuff
+// allow certificate authorities
 
 resource "digitalocean_record" "letsencrypt_caa" {
   domain = digitalocean_domain.base.name
@@ -72,27 +40,6 @@ resource "digitalocean_record" "amazon_caa" {
   value  = "amazon.com."
 }
 
-resource "digitalocean_record" "grafana_dashboard" {
-  domain = digitalocean_domain.base.name
-  type   = "A"
-  name   = local.prod ? "${local.grafana_subdomain}" : "${local.grafana_subdomain}.staging"
-  value  = var.cluster_ingress_ip
-}
-
-resource "digitalocean_record" "kubernetes_dashboard" {
-  domain = digitalocean_domain.base.name
-  type   = "A"
-  name   = local.prod ? "${local.kubernetes_dashboard_subdomain}" : "${local.kubernetes_dashboard_subdomain}.staging"
-  value  = var.cluster_ingress_ip
-}
-
-resource "digitalocean_record" "landing_page" {
-  domain = digitalocean_domain.base.name
-  type   = "A"
-  name   = local.prod ? "@" : "staging"
-  value  = "76.76.21.21"
-}
-
 resource "digitalocean_record" "certificate_verification" {
   for_each = {
     for dvo in var.data_bucket_cdn_dns_records : dvo.domain_name => {
@@ -109,45 +56,77 @@ resource "digitalocean_record" "certificate_verification" {
   ttl    = 30
 }
 
+// apis
+
+resource "digitalocean_record" "data_manager" {
+  domain = digitalocean_domain.base.name
+  type   = "A"
+  name   = local.data_manager_subdomain
+  value  = var.cluster_ingress_ip
+}
+
+resource "digitalocean_record" "defillama_answerer" {
+  domain = digitalocean_domain.base.name
+  type   = "A"
+  name   = local.defillama_answerer_subdomain
+  value  = var.cluster_ingress_ip
+}
+
+// frontends
+
+resource "digitalocean_record" "grafana_dashboard" {
+  domain = digitalocean_domain.base.name
+  type   = "A"
+  name   = local.grafana_dashboard_subdomain
+  value  = var.cluster_ingress_ip
+}
+
+resource "digitalocean_record" "k8s_dashboard" {
+  domain = digitalocean_domain.base.name
+  type   = "A"
+  name   = local.k8s_dashboard_subdomain
+  value  = var.cluster_ingress_ip
+}
+
+resource "digitalocean_record" "landing_page" {
+  domain = digitalocean_domain.base.name
+  type   = "A"
+  name   = local.landing_page_subdomain
+  value  = "76.76.21.21"
+}
+
 resource "digitalocean_record" "data_bucket" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = local.prod ? "data" : "data.staging"
+  name   = local.data_bucket_subdomain
   value  = "${var.data_bucket_cdn_domain}."
 }
 
 resource "digitalocean_record" "landing_page_www" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = local.prod ? "www" : "www.staging"
+  name   = local.landing_page_www_subdomain
   value  = "cname.vercel-dns.com."
 }
 
 resource "digitalocean_record" "ui" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = local.prod ? local.ui_lib_subdomain : "${local.ui_lib_subdomain}.staging"
+  name   = local.ui_lib_subdomain
   value  = "cname.vercel-dns.com."
 }
 
 resource "digitalocean_record" "app" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = local.prod ? local.app_subdomain : "${local.app_subdomain}.staging"
+  name   = local.app_subdomain
   value  = "cname.vercel-dns.com."
 }
 
 resource "digitalocean_record" "docs" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = local.prod ? local.documentation_subdomain : "${local.documentation_subdomain}.staging"
-  value  = "cname.vercel-dns.com."
-}
-
-resource "digitalocean_record" "alpha" {
-  domain = digitalocean_domain.base.name
-  type   = "CNAME"
-  name   = local.prod ? local.alpha_app_subdomain : "${local.alpha_app_subdomain}.staging"
+  name   = local.documentation_subdomain
   value  = "cname.vercel-dns.com."
 }
 
@@ -156,7 +135,7 @@ resource "digitalocean_record" "erc20_kpi_token_staging" {
 
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = "${local.staging_erc20_kpi_token_template_subdomain}.staging"
+  name   = local.erc20_kpi_token_template_subdomain
   value  = "cname.vercel-dns.com."
 }
 
@@ -165,7 +144,7 @@ resource "digitalocean_record" "defillama_oracle_staging" {
 
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = "${local.staging_defillama_oracle_template_subdomain}.staging"
+  name   = local.defillama_oracle_template_subdomain
   value  = "cname.vercel-dns.com."
 }
 

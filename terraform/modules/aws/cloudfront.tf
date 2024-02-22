@@ -1,5 +1,5 @@
 locals {
-  data_bucket_domain    = local.prod ? "data.${var.base_domain}" : "data.staging.${var.base_domain}"
+  data_bucket_domain    = local.prod ? "data.${var.base_domain}" : "data.${terraform.workspace}.${var.base_domain}"
   data_bucket_origin_id = "${local.data_bucket_name}-origin"
 }
 
@@ -34,7 +34,7 @@ resource "aws_cloudfront_distribution" "main" {
   enabled         = true
   is_ipv6_enabled = true
   aliases         = [local.data_bucket_domain]
-  price_class     = local.prod ? "PriceClass_All" : "PriceClass_200"
+  price_class     = "PriceClass_100"
 
   default_cache_behavior {
     allowed_methods  = ["HEAD", "GET", "OPTIONS"]

@@ -20,7 +20,7 @@ resource "kubernetes_deployment" "data_manager" {
       spec {
         container {
           name              = "data-manager"
-          image             = "luzzif/carrot-kpi-data-manager:v0.3.0"
+          image             = "luzzif/carrot-kpi-data-manager:v0.4.0"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "HOST"
@@ -47,6 +47,10 @@ resource "kubernetes_deployment" "data_manager" {
                 key  = "postgres_connection_string"
               }
             }
+          }
+          env {
+            name  = "DISABLE_IPFS_PERSISTENCE"
+            value = terraform.workspace == "dev"
           }
           env {
             name = "W3UP_PRINCIPAL_KEY"

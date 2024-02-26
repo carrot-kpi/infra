@@ -74,18 +74,11 @@ variable "prometheus_storage_volume_size" {
 // rpcs
 variable "rpc_url_sepolia" {
   type        = string
-  description = "A RPC URL to index contract events on Sepolia (needed by the IPFS pinner and DefiLlama answerer)."
+  description = "A RPC URL to index contract events on Sepolia."
 }
-variable "rpc_url_gnosis" {
+variable "rpc_url_arbitrum_sepolia" {
   type        = string
-  description = "A RPC URL to index contract events on Gnosis (needed by the IPFS pinner and DefiLlama answerer)."
-}
-variable "rpc_url_scroll_sepolia" {
-  type        = string
-  description = "A RPC URL to index contract events on Scroll Sepolia (needed by the IPFS pinner and DefiLlama answerer)."
-}
-variable "rpc_url_polygon_mumbai" {
-  description = "A RPC URL to index contract events on Polygon Mumbai (needed by the IPFS pinner and DefiLlama answerer)."
+  description = "A RPC URL to index contract events on Arbitrum Sepolia."
 }
 
 // ipfs pinner
@@ -101,20 +94,10 @@ variable "answerer_private_key_sepolia" {
   sensitive   = true
   description = "A private key that the DefiLlama oracle answerer will use to post transactions on Sepolia. The private key should give access to a funded account."
 }
-variable "answerer_private_key_gnosis" {
+variable "answerer_private_key_arbitrum_sepolia" {
   type        = string
   sensitive   = true
-  description = "A private key that the DefiLlama oracle answerer will use to post transactions on Gnosis. The private key should give access to a funded account."
-}
-variable "answerer_private_key_scroll_sepolia" {
-  type        = string
-  sensitive   = true
-  description = "A private key that the DefiLlama oracle answerer will use to post transactions on Scroll Sepolia. The private key should give access to a funded account."
-}
-variable "answerer_private_key_polygon_mumbai" {
-  type        = string
-  sensitive   = false
-  description = "A private key that the DefiLlama oracle answerer will use to post transactions on Polygon Mumbai. The private key should give access to a funded account."
+  description = "A private key that the DefiLlama oracle answerer will use to post transactions on Arbitrum Sepolia. The private key should give access to a funded account."
 }
 variable "answerer_ipfs_gateway_endpoint" {
   type        = string

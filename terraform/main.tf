@@ -89,21 +89,17 @@ module "k8s" {
   velero_digitalocean_backups_bucket_data = module.do.backups_bucket_data
 
   // rpcs
-  rpc_url_sepolia        = var.rpc_url_sepolia
-  rpc_url_gnosis         = var.rpc_url_gnosis
-  rpc_url_scroll_sepolia = var.rpc_url_scroll_sepolia
-  rpc_url_polygon_mumbai = var.rpc_url_polygon_mumbai
+  rpc_url_sepolia          = var.rpc_url_sepolia
+  rpc_url_arbitrum_sepolia = var.rpc_url_arbitrum_sepolia
 
   // ipfs pinner
   ipfs_pinner_data_manager_api_key = var.ipfs_pinner_data_manager_api_key
 
   // defillama answerer
-  answerer_private_key_sepolia        = var.answerer_private_key_sepolia
-  answerer_private_key_gnosis         = var.answerer_private_key_gnosis
-  answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
-  answerer_private_key_polygon_mumbai = var.answerer_private_key_polygon_mumbai
-  answerer_ipfs_gateway_endpoint      = var.answerer_ipfs_gateway_endpoint
-  answerer_data_manager_api_key       = var.answerer_data_manager_api_key
+  answerer_private_key_sepolia          = var.answerer_private_key_sepolia
+  answerer_private_key_arbitrum_sepolia = var.answerer_private_key_arbitrum_sepolia
+  answerer_ipfs_gateway_endpoint        = var.answerer_ipfs_gateway_endpoint
+  answerer_data_manager_api_key         = var.answerer_data_manager_api_key
 
   // data manager
   data_manager_jwt_secret            = var.data_manager_jwt_secret

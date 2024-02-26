@@ -50,14 +50,15 @@ resource "kubernetes_secret" "pinner_config" {
 
   data = {
     "config.yaml" = templatefile("${path.module}/resources/pinner-config.yaml", {
-      prod                       = local.prod
+      dev     = terraform.workspace == "dev"
+      staging = local.staging
+
       postgres_connection_string = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/ipfs-pinner",
       data_manager_endpoint      = "https://${var.data_manager_domain}",
       data_manager_api_key       = var.ipfs_pinner_data_manager_api_key,
-      rpc_url_gnosis             = var.rpc_url_gnosis,
-      rpc_url_sepolia            = var.rpc_url_sepolia,
-      rpc_url_scroll_sepolia     = var.rpc_url_scroll_sepolia
-      rpc_url_polygon_mumbai     = var.rpc_url_polygon_mumbai
+
+      rpc_url_sepolia          = var.rpc_url_sepolia,
+      rpc_url_arbitrum_sepolia = var.rpc_url_arbitrum_sepolia,
     })
   }
 }

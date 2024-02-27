@@ -1,7 +1,3 @@
-locals {
-  data_manager_domain = local.prod ? "${var.data_manager_subdomain}.api.${var.base_domain}" : "${var.data_manager_subdomain}.api.staging.${var.base_domain}"
-}
-
 resource "kubernetes_deployment" "data_manager" {
   metadata {
     name      = "data-manager"
@@ -24,7 +20,7 @@ resource "kubernetes_deployment" "data_manager" {
       spec {
         container {
           name              = "data-manager"
-          image             = "luzzif/carrot-kpi-data-manager:v0.2.0"
+          image             = "luzzif/carrot-kpi-data-manager:v0.4.0"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "HOST"
@@ -51,6 +47,10 @@ resource "kubernetes_deployment" "data_manager" {
                 key  = "postgres_connection_string"
               }
             }
+          }
+          env {
+            name  = "DISABLE_IPFS_PERSISTENCE"
+            value = terraform.workspace == "dev"
           }
           env {
             name = "W3UP_PRINCIPAL_KEY"
@@ -143,11 +143,11 @@ resource "kubernetes_ingress_v1" "data_manager" {
   spec {
     ingress_class_name = "nginx"
     tls {
-      hosts       = [local.data_manager_domain]
+      hosts       = [var.data_manager_domain]
       secret_name = "data-manager-ingress-tls"
     }
     rule {
-      host = local.data_manager_domain
+      host = var.data_manager_domain
       http {
         path {
           path      = "/"

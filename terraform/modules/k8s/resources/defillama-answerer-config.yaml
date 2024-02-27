@@ -9,16 +9,19 @@ api:
   host: "0.0.0.0"
   port: ${defillama_answerer_api_port}
 chain_configs:
-  # gnosis
-  100:
-    rpc_endpoint: "${rpc_url_gnosis}"
-    answerer_private_key: "${answerer_private_key_gnosis}"
+  %{ if dev }
+  # arbitrum sepolia
+  421614:
+    rpc_endpoint: "${rpc_url_arbitrum_sepolia}"
+    answerer_private_key: "${answerer_private_key_arbitrum_sepolia}"
     logs_blocks_range: 1000
     logs_polling_interval_seconds: 30
     template_id: 1
     factory:
-      address: "0xF451feb55eeA54EeF90AcB301212b80E03d82819"
-      deployment_block: 30531786
+      address: "0xD6e88c910329fE3597498772eB94991a0630306d"
+      deployment_block: 17609984
+  %{ endif }
+  %{ if staging }
   # sepolia
   11155111:
     rpc_endpoint: "${rpc_url_sepolia}"
@@ -29,23 +32,5 @@ chain_configs:
     factory:
       address: "0xB725486e93926101E2E629b6790D27A4729920E5"
       deployment_block: 4518508
-  # scroll sepolia
-  534351:
-    rpc_endpoint: "${rpc_url_scroll_sepolia}"
-    answerer_private_key: "${answerer_private_key_scroll_sepolia}"
-    logs_blocks_range: 1000
-    logs_polling_interval_seconds: 30
-    template_id: 1
-    factory:
-      address: "0x4A827f3Bf3c38Baa091DdCAb7B801aCee6819759"
-      deployment_block: 1711759
-  # polygon mumbai
-  80001:
-    rpc_endpoint: "${rpc_url_polygon_mumbai}"
-    answerer_private_key: "${answerer_private_key_polygon_mumbai}"
-    logs_blocks_range: 1000
-    logs_polling_interval_seconds: 30
-    template_id: 1
-    factory:
-      address: "0xD6e88c910329fE3597498772eB94991a0630306d"
-      deployment_block: 42107159
+  %{ endif }
+

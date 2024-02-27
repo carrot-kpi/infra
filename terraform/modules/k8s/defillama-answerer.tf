@@ -1,5 +1,4 @@
 locals {
-  defillama_answerer_domain   = local.prod ? "${var.defillama_answerer_subdomain}.api.${var.base_domain}" : "${var.defillama_answerer_subdomain}.api.staging.${var.base_domain}"
   defillama_answerer_api_port = 2223
 }
 
@@ -25,7 +24,7 @@ resource "kubernetes_deployment" "defillama_answerer" {
       spec {
         container {
           name              = "defillama-answerer"
-          image             = "luzzif/carrot-kpi-defillama-answerer:v0.12.0"
+          image             = "luzzif/carrot-kpi-defillama-answerer:v0.12.2"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "CONFIG_PATH"
@@ -92,11 +91,11 @@ resource "kubernetes_ingress_v1" "defillama_answerer" {
   spec {
     ingress_class_name = "nginx"
     tls {
-      hosts       = [local.defillama_answerer_domain]
+      hosts       = [var.defillama_answerer_domain]
       secret_name = "defillama-answerer-ingress-tls"
     }
     rule {
-      host = local.defillama_answerer_domain
+      host = var.defillama_answerer_domain
       http {
         path {
           path      = "/"
@@ -123,26 +122,21 @@ resource "kubernetes_secret" "defillama_answerer_config" {
 
   data = {
     "config.yaml" = templatefile("${path.module}/resources/defillama-answerer-config.yaml", {
-      prod = local.prod
+      dev     = terraform.workspace == "dev"
+      staging = local.staging
 
       postgres_connection_string  = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/defillama-answerer"
       ipfs_gateway_endpoint       = var.answerer_ipfs_gateway_endpoint,
       data_cdn_endpoint           = "https://${var.data_cdn_domain}"
-      data_manager_endpoint       = "https://${local.data_manager_domain}",
+      data_manager_endpoint       = "https://${var.data_manager_domain}",
       data_manager_api_key        = var.answerer_data_manager_api_key,
       defillama_answerer_api_port = local.defillama_answerer_api_port,
-
-      rpc_url_gnosis              = var.rpc_url_gnosis,
-      answerer_private_key_gnosis = var.answerer_private_key_gnosis
 
       rpc_url_sepolia              = var.rpc_url_sepolia,
       answerer_private_key_sepolia = var.answerer_private_key_sepolia
 
-      rpc_url_scroll_sepolia              = var.rpc_url_scroll_sepolia
-      answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
-
-      rpc_url_polygon_mumbai              = var.rpc_url_polygon_mumbai
-      answerer_private_key_polygon_mumbai = var.answerer_private_key_polygon_mumbai
+      rpc_url_arbitrum_sepolia              = var.rpc_url_arbitrum_sepolia,
+      answerer_private_key_arbitrum_sepolia = var.answerer_private_key_arbitrum_sepolia
     })
   }
 }

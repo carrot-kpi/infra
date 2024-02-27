@@ -12,7 +12,7 @@ resource "helm_release" "nginx_ingress" {
 
   values = [
     templatefile("${path.module}/charts/nginx-ingress-values.yaml", {
-      do_loadbalancer_name = local.prod ? "prod-k8s-ingress" : "staging-k8s-ingress"
+      do_loadbalancer_name = "${terraform.workspace}-k8s-ingress"
     })
   ]
 }
@@ -32,18 +32,18 @@ resource "helm_release" "cert_manager" {
   }
 }
 
-resource "kubectl_manifest" "letsencrypt_issuer_monitoring" {
+resource "kubernetes_manifest" "letsencrypt_issuer_monitoring" {
   count = var.local ? 0 : 1
 
-  yaml_body = templatefile("${path.module}/resources/cert-issuer.yaml", {
+  manifest = yamldecode(templatefile("${path.module}/resources/cert-issuer.yaml", {
     namespace = kubernetes_namespace.monitoring.metadata.0.name
-  })
+  }))
 }
 
-resource "kubectl_manifest" "letsencrypt_issuer_api" {
+resource "kubernetes_manifest" "letsencrypt_issuer_api" {
   count = var.local ? 0 : 1
 
-  yaml_body = templatefile("${path.module}/resources/cert-issuer.yaml", {
+  manifest = yamldecode(templatefile("${path.module}/resources/cert-issuer.yaml", {
     namespace = kubernetes_namespace.api.metadata.0.name
-  })
+  }))
 }

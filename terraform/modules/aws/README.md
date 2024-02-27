@@ -34,6 +34,7 @@ No modules.
 | [aws_s3_bucket_lifecycle_configuration.delete_limbo_data](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_lifecycle_configuration) | resource    |
 | [aws_s3_bucket_policy.data_manager_user_and_cloudfront_access](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_policy)             | resource    |
 | [aws_s3_bucket_public_access_block.deny_public_access](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_public_access_block)        | resource    |
+| [aws_s3_bucket_versioning.versioning](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_versioning)                                  | resource    |
 | [aws_iam_policy_document.data_bucket_access_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document)                  | data source |
 
 ## Inputs

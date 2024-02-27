@@ -9,14 +9,15 @@ terraform {
 
 
 locals {
-  prod = terraform.workspace == "prod"
+  prod    = terraform.workspace == "prod"
+  staging = terraform.workspace == "staging"
 }
 
 resource "digitalocean_project" "project" {
-  name        = local.prod ? "Production infrastructure" : "Staging infrastructure"
-  description = local.prod ? "The production environment infrastructure for Carrot." : "The staging environment infrastructure for Carrot."
-  environment = local.prod ? "Production" : "Staging"
-  is_default  = !local.prod
+  name        = local.prod ? "Production infrastructure" : local.staging ? "Staging infrastructure" : "Development infrastructure"
+  description = local.prod ? "The production environment infrastructure for Carrot." : local.staging ? "The staging environment infrastructure for Carrot." : "The development environment infrastructure for Carrot"
+  environment = local.prod ? "Production" : local.staging ? "Staging" : "Development"
+  is_default  = !local.prod && !local.staging
 }
 
 resource "digitalocean_project_resources" "resources" {

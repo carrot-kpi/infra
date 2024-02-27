@@ -53,7 +53,7 @@ alerting:
         folder: service_errors
         interval: 20s
         rules:
-          - uid: defillama_answerer_service_errors_alert_rule
+          - uid: defillama_answerer_errors_alert_rule
             title: defillama_answerer
             condition: error_threshold
             data:

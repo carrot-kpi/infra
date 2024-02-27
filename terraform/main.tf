@@ -15,12 +15,6 @@ provider "kubernetes" {
   cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
 }
 
-provider "kubectl" {
-  host                   = module.do.k8s_cluster_credentials.endpoint
-  token                  = module.do.k8s_cluster_credentials.token
-  cluster_ca_certificate = module.do.k8s_cluster_credentials.certificate
-}
-
 provider "helm" {
   kubernetes {
     host                   = module.do.k8s_cluster_credentials.endpoint
@@ -45,10 +39,6 @@ module "do" {
   data_bucket_cdn_dns_records = module.aws.data_bucket_cdn_dns_records
   data_bucket_cdn_domain      = module.aws.data_bucket_cdn_domain
 
-  // ipfs
-  # ipfs_node_0_peer_id = var.ipfs_node_0_peer_id
-  # ipfs_node_1_peer_id = var.ipfs_node_1_peer_id
-
   // domains
   base_domain = var.base_domain
 
@@ -68,27 +58,12 @@ module "k8s" {
   do_spaces_secret_key = var.do_spaces_secret_key
 
   // domains
-  base_domain                    = var.base_domain
-  data_cdn_domain                = module.aws.data_bucket_cdn_domain
-  defillama_answerer_subdomain   = module.do.defillama_answerer_subdomain
-  grafana_subdomain              = module.do.grafana_subdomain
-  kubernetes_dashboard_subdomain = module.do.kubernetes_dashboard_subdomain
-  data_manager_subdomain         = module.do.data_manager_subdomain
-  # ipfs_gateway_subdomain         = local.ipfs_gateway_subdomain
-
-  // ipfs cluster
-  # ipfs_cluster_bootstrap_peer_id               = var.ipfs_cluster_bootstrap_peer_id
-  # ipfs_cluster_bootstrap_peer_private_key      = var.ipfs_cluster_bootstrap_peer_private_key
-  # ipfs_cluster_secret                          = var.ipfs_cluster_secret
-  # ipfs_cluster_rest_api_basic_auth_credentials = var.ipfs_cluster_rest_api_basic_auth_credentials
-  # ipfs_cluster_storage_volume_size             = var.ipfs_cluster_storage_volume_size
-
-  // ipfs
-  # ipfs_storage_volume_size     = var.ipfs_storage_volume_size
-  # ipfs_node_0_peer_id          = var.ipfs_node_0_peer_id
-  # ipfs_node_0_peer_private_key = var.ipfs_node_0_peer_private_key
-  # ipfs_node_1_peer_id          = var.ipfs_node_1_peer_id
-  # ipfs_node_1_peer_private_key = var.ipfs_node_1_peer_private_key
+  base_domain               = var.base_domain
+  data_cdn_domain           = module.aws.data_bucket_cdn_domain
+  defillama_answerer_domain = module.do.defillama_answerer_domain
+  grafana_dashboard_domain  = module.do.grafana_domain
+  k8s_dashboard_domain      = module.do.kubernetes_dashboard_domain
+  data_manager_domain       = module.do.data_manager_domain
 
   // postgres
   postgres_user                = var.postgres_user
@@ -114,21 +89,17 @@ module "k8s" {
   velero_digitalocean_backups_bucket_data = module.do.backups_bucket_data
 
   // rpcs
-  rpc_url_sepolia        = var.rpc_url_sepolia
-  rpc_url_gnosis         = var.rpc_url_gnosis
-  rpc_url_scroll_sepolia = var.rpc_url_scroll_sepolia
-  rpc_url_polygon_mumbai = var.rpc_url_polygon_mumbai
+  rpc_url_sepolia          = var.rpc_url_sepolia
+  rpc_url_arbitrum_sepolia = var.rpc_url_arbitrum_sepolia
 
   // ipfs pinner
   ipfs_pinner_data_manager_api_key = var.ipfs_pinner_data_manager_api_key
 
   // defillama answerer
-  answerer_private_key_sepolia        = var.answerer_private_key_sepolia
-  answerer_private_key_gnosis         = var.answerer_private_key_gnosis
-  answerer_private_key_scroll_sepolia = var.answerer_private_key_scroll_sepolia
-  answerer_private_key_polygon_mumbai = var.answerer_private_key_polygon_mumbai
-  answerer_ipfs_gateway_endpoint      = var.answerer_ipfs_gateway_endpoint
-  answerer_data_manager_api_key       = var.answerer_data_manager_api_key
+  answerer_private_key_sepolia          = var.answerer_private_key_sepolia
+  answerer_private_key_arbitrum_sepolia = var.answerer_private_key_arbitrum_sepolia
+  answerer_ipfs_gateway_endpoint        = var.answerer_ipfs_gateway_endpoint
+  answerer_data_manager_api_key         = var.answerer_data_manager_api_key
 
   // data manager
   data_manager_jwt_secret            = var.data_manager_jwt_secret

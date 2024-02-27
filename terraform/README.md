@@ -109,14 +109,13 @@ these more involved variables.
 
 ## Requirements
 
-| Name                                                                              | Version   |
-| --------------------------------------------------------------------------------- | --------- |
-| <a name="requirement_terraform"></a> [terraform](#requirement_terraform)          | 1.5.7     |
-| <a name="requirement_aws"></a> [aws](#requirement_aws)                            | >= 5.33.0 |
-| <a name="requirement_digitalocean"></a> [digitalocean](#requirement_digitalocean) | >= 2.4.0  |
-| <a name="requirement_helm"></a> [helm](#requirement_helm)                         | >= 2.9.0  |
-| <a name="requirement_kubectl"></a> [kubectl](#requirement_kubectl)                | >= 1.14.0 |
-| <a name="requirement_kubernetes"></a> [kubernetes](#requirement_kubernetes)       | >= 2.9.0  |
+| Name                                                                              | Version |
+| --------------------------------------------------------------------------------- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement_terraform)          | 1.5.7   |
+| <a name="requirement_aws"></a> [aws](#requirement_aws)                            | 5.33.0  |
+| <a name="requirement_digitalocean"></a> [digitalocean](#requirement_digitalocean) | 2.34.1  |
+| <a name="requirement_helm"></a> [helm](#requirement_helm)                         | 2.12.1  |
+| <a name="requirement_kubernetes"></a> [kubernetes](#requirement_kubernetes)       | 2.25.2  |
 
 ## Providers
 
@@ -140,9 +139,7 @@ No resources.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ------- | :------: |
 | <a name="input_answerer_data_manager_api_key"></a> [answerer_data_manager_api_key](#input_answerer_data_manager_api_key)                                  | A `data-manager` API key to let the DefiLlama answerer persist data through the service.                                                                                                                                                                                                                                                                           | `string` | n/a     |   yes    |
 | <a name="input_answerer_ipfs_gateway_endpoint"></a> [answerer_ipfs_gateway_endpoint](#input_answerer_ipfs_gateway_endpoint)                               | An IPFS gateway URL that the DefiLlama oracle answerer will use to fetch data from IPFS.                                                                                                                                                                                                                                                                           | `string` | n/a     |   yes    |
-| <a name="input_answerer_private_key_gnosis"></a> [answerer_private_key_gnosis](#input_answerer_private_key_gnosis)                                        | A private key that the DefiLlama oracle answerer will use to post transactions on Gnosis. The private key should give access to a funded account.                                                                                                                                                                                                                  | `string` | n/a     |   yes    |
-| <a name="input_answerer_private_key_polygon_mumbai"></a> [answerer_private_key_polygon_mumbai](#input_answerer_private_key_polygon_mumbai)                | A private key that the DefiLlama oracle answerer will use to post transactions on Polygon Mumbai. The private key should give access to a funded account.                                                                                                                                                                                                          | `string` | n/a     |   yes    |
-| <a name="input_answerer_private_key_scroll_sepolia"></a> [answerer_private_key_scroll_sepolia](#input_answerer_private_key_scroll_sepolia)                | A private key that the DefiLlama oracle answerer will use to post transactions on Scroll Sepolia. The private key should give access to a funded account.                                                                                                                                                                                                          | `string` | n/a     |   yes    |
+| <a name="input_answerer_private_key_arbitrum_sepolia"></a> [answerer_private_key_arbitrum_sepolia](#input_answerer_private_key_arbitrum_sepolia)          | A private key that the DefiLlama oracle answerer will use to post transactions on Arbitrum Sepolia. The private key should give access to a funded account.                                                                                                                                                                                                        | `string` | n/a     |   yes    |
 | <a name="input_answerer_private_key_sepolia"></a> [answerer_private_key_sepolia](#input_answerer_private_key_sepolia)                                     | A private key that the DefiLlama oracle answerer will use to post transactions on Sepolia. The private key should give access to a funded account.                                                                                                                                                                                                                 | `string` | n/a     |   yes    |
 | <a name="input_base_domain"></a> [base_domain](#input_base_domain)                                                                                        | The base domain from which the user facing services will be accessible on the internet through subdomains.                                                                                                                                                                                                                                                         | `string` | n/a     |   yes    |
 | <a name="input_data_manager_iam_access_key"></a> [data_manager_iam_access_key](#input_data_manager_iam_access_key)                                        | An AWS access key that gives access to the `data-manager` AWS account that has authorization to perform actions on the AWS data bucket.                                                                                                                                                                                                                            | `string` | n/a     |   yes    |
@@ -164,10 +161,8 @@ No resources.
 | <a name="input_postgres_user"></a> [postgres_user](#input_postgres_user)                                                                                  | A string that can be used as the Postgres user                                                                                                                                                                                                                                                                                                                     | `string` | n/a     |   yes    |
 | <a name="input_prometheus_retention_period"></a> [prometheus_retention_period](#input_prometheus_retention_period)                                        | The maximum time for which logs stored by Prometheus are retained before being deleted.                                                                                                                                                                                                                                                                            | `string` | n/a     |   yes    |
 | <a name="input_prometheus_storage_volume_size"></a> [prometheus_storage_volume_size](#input_prometheus_storage_volume_size)                               | The size of the storage volume to assign to the prometheus instance.                                                                                                                                                                                                                                                                                               | `string` | n/a     |   yes    |
-| <a name="input_rpc_url_gnosis"></a> [rpc_url_gnosis](#input_rpc_url_gnosis)                                                                               | A RPC URL to index contract events on Gnosis (needed by the IPFS pinner and DefiLlama answerer).                                                                                                                                                                                                                                                                   | `string` | n/a     |   yes    |
-| <a name="input_rpc_url_polygon_mumbai"></a> [rpc_url_polygon_mumbai](#input_rpc_url_polygon_mumbai)                                                       | A RPC URL to index contract events on Polygon Mumbai (needed by the IPFS pinner and DefiLlama answerer).                                                                                                                                                                                                                                                           | `any`    | n/a     |   yes    |
-| <a name="input_rpc_url_scroll_sepolia"></a> [rpc_url_scroll_sepolia](#input_rpc_url_scroll_sepolia)                                                       | A RPC URL to index contract events on Scroll Sepolia (needed by the IPFS pinner and DefiLlama answerer).                                                                                                                                                                                                                                                           | `string` | n/a     |   yes    |
-| <a name="input_rpc_url_sepolia"></a> [rpc_url_sepolia](#input_rpc_url_sepolia)                                                                            | A RPC URL to index contract events on Sepolia (needed by the IPFS pinner and DefiLlama answerer).                                                                                                                                                                                                                                                                  | `string` | n/a     |   yes    |
+| <a name="input_rpc_url_arbitrum_sepolia"></a> [rpc_url_arbitrum_sepolia](#input_rpc_url_arbitrum_sepolia)                                                 | A RPC URL to index contract events on Arbitrum Sepolia.                                                                                                                                                                                                                                                                                                            | `string` | n/a     |   yes    |
+| <a name="input_rpc_url_sepolia"></a> [rpc_url_sepolia](#input_rpc_url_sepolia)                                                                            | A RPC URL to index contract events on Sepolia.                                                                                                                                                                                                                                                                                                                     | `string` | n/a     |   yes    |
 
 ## Outputs
 
@@ -220,12 +215,12 @@ to:
 ## Deploying remotely or locally
 
 To start, the advice here would be to create a `terraform.tfvars` file under
-either `./terraform/environments/local`, `./terraform/environments/staging` or
-`./terraform/environments/production` (depending on where you want to perform
-the deployment) containing the definitions for the variables above in the format
-`variable_name="value_as_string"` or `variable_name=value_as_boolean`. In order
-to apply the various files you can use the `-var-files` flag when executing
-various Terraform commands.
+either `./terraform/environments/local`, `./terraform/environments/dev`,
+`./terraform/environments/staging` or `./terraform/environments/prod` (depending
+on where you want to perform the deployment) containing the definitions for the
+variables above in the format `variable_name="value_as_string"` or
+`variable_name=value_as_boolean`. In order to apply the various files you can
+use the `-var-files` flag when executing various Terraform commands.
 
 > **Warning** Absolutely make sure the `tfvars` files are not included in
 > version control as they contain sensitive data. A `.gitignore` rule should
@@ -243,6 +238,8 @@ workspaces and switch between them as needed:
 - `prod`: executing `apply` while in this workspace will deploy production grade
   resources.
 - `staging`: executing `apply` while in this workspace will deploy staging grade
+  resources.
+- `dev`: executing `apply` while in this workspace will deploy development grade
   resources.
 
 When deploying the cluster locally the `default` namespace inside

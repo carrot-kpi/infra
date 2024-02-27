@@ -1,11 +1,12 @@
 locals {
   tf_state_bucket_name      = "carrot-tf-state"
   backups_bucket_name       = "prod-carrot-backups"
-  log_chunks_bucket_name    = local.prod ? "prod-carrot-log-chunks" : "staging-carrot-log-chunks"
-  logs_ruler_bucket_name    = local.prod ? "prod-carrot-logs-ruler" : "staging-carrot-logs-ruler"
-  logs_admin_bucket_name    = local.prod ? "prod-carrot-logs-admin" : "staging-carrot-logs-admin"
-  static_assets_bucket_name = local.prod ? "prod-carrot-static-assets" : "staging-carrot-static-assets"
-  static_assets_cdn_domain  = local.prod ? "static.${var.base_domain}" : "static.staging.${var.base_domain}"
+  log_chunks_bucket_name    = "${terraform.workspace}-carrot-log-chunks"
+  logs_ruler_bucket_name    = "${terraform.workspace}-carrot-logs-ruler"
+  logs_admin_bucket_name    = "${terraform.workspace}-carrot-logs-admin"
+  static_assets_bucket_name = "${terraform.workspace}-carrot-static-assets"
+
+  static_assets_cdn_domain = local.prod ? "static.${var.base_domain}" : "static.${terraform.workspace}.${var.base_domain}"
 
   featured_blacklisted_tokens_name = "featured-blacklisted-kpi-tokens.json"
   featured_blacklisted_tokens_path = "${path.module}/resources/${local.featured_blacklisted_tokens_name}"
@@ -26,6 +27,10 @@ locals {
 resource "digitalocean_spaces_bucket" "tf_state" {
   name = local.tf_state_bucket_name
   acl  = "private"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "digitalocean_spaces_bucket" "backups" {
@@ -75,7 +80,7 @@ resource "digitalocean_spaces_bucket_cors_configuration" "static_assets" {
 }
 
 resource "digitalocean_certificate" "static_assets" {
-  name    = local.prod ? "prod-static-assets-cdn" : "staging-static-assets-cdn"
+  name    = "${terraform.workspace}-static-assets-cdn"
   type    = "lets_encrypt"
   domains = [local.static_assets_cdn_domain]
 }

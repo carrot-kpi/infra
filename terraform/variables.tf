@@ -24,63 +24,6 @@ variable "base_domain" {
   type        = string
   description = "The base domain from which the user facing services will be accessible on the internet through subdomains."
 }
-# variable "ipfs_gateway_subdomain" {
-#   type        = string
-#   description = "The subdomain from which the IPFS gateway should be exposed (extends the base domain)."
-# }
-
-// ipfs cluster
-# variable "ipfs_cluster_bootstrap_peer_id" {
-#   type        = string
-#   description = "The peer id for the IPFS cluster bootstrap node. See how to derive this value by checking out the [generating ipfs keys](#generating-ipfs-keys) section below."
-# }
-# variable "ipfs_cluster_bootstrap_peer_private_key" {
-#   type        = string
-#   sensitive   = true
-#   description = "The private key for the IPFS cluster bootstrap node. See how to derive this value by checking out the [generating ipfs keys](#generating-ipfs-keys) section below."
-# }
-# variable "ipfs_cluster_secret" {
-#   type        = string
-#   sensitive   = true
-#   description = "The secret used by all peers in the IPFS cluster to communicate among themselves. See the [generating secure secrets](#generating-secure-secrets) section."
-# }
-# variable "ipfs_cluster_rest_api_basic_auth_credentials" {
-#   type        = string
-#   sensitive   = true
-#   description = "Basic auth credentials used to authenticate use of the IPFS cluster REST API. See the [generating secure secrets](#generating-secure-secrets) section."
-# }
-# variable "ipfs_cluster_storage_volume_size" {
-#   type        = string
-#   description = "The size of the cluster sidecar storage volume to assign to each IPFS node in the cluster."
-# }
-
-// ipfs shared
-# variable "ipfs_storage_volume_size" {
-#   type        = string
-#   description = "The size of the Kubo (Go IPFS node) storage volume to assign to each IPFS node in the cluster."
-# }
-
-// ipfs node 0
-# variable "ipfs_node_0_peer_id" {
-#   type        = string
-#   description = "An identifier for the first IPFS node in the cluster."
-# }
-# variable "ipfs_node_0_peer_private_key" {
-#   type        = string
-#   sensitive   = true
-#   description = "The peer private key for the first IPFS node in the cluster. This must be a base64-encoded private key you have generated with `ipfs-key` following the short guide below in the readme. Make sure this and `ipfs_node_0_peer_id` are set consistently."
-# }
-
-// ipfs node 1
-# variable "ipfs_node_1_peer_id" {
-#   type        = string
-#   description = "An identifier for the second IPFS node in the cluster."
-# }
-# variable "ipfs_node_1_peer_private_key" {
-#   type        = string
-#   sensitive   = true
-#   description = "The peer private key for the second IPFS node in the cluster. This must be a base64-encoded private key you have generated with `ipfs-key` following the short guide below in the readme. Make sure this and `ipfs_node_1_peer_id` are set consistently."
-# }
 
 // postgres
 variable "postgres_user" {
@@ -131,18 +74,11 @@ variable "prometheus_storage_volume_size" {
 // rpcs
 variable "rpc_url_sepolia" {
   type        = string
-  description = "A RPC URL to index contract events on Sepolia (needed by the IPFS pinner and DefiLlama answerer)."
+  description = "A RPC URL to index contract events on Sepolia."
 }
-variable "rpc_url_gnosis" {
+variable "rpc_url_arbitrum_sepolia" {
   type        = string
-  description = "A RPC URL to index contract events on Gnosis (needed by the IPFS pinner and DefiLlama answerer)."
-}
-variable "rpc_url_scroll_sepolia" {
-  type        = string
-  description = "A RPC URL to index contract events on Scroll Sepolia (needed by the IPFS pinner and DefiLlama answerer)."
-}
-variable "rpc_url_polygon_mumbai" {
-  description = "A RPC URL to index contract events on Polygon Mumbai (needed by the IPFS pinner and DefiLlama answerer)."
+  description = "A RPC URL to index contract events on Arbitrum Sepolia."
 }
 
 // ipfs pinner
@@ -158,20 +94,10 @@ variable "answerer_private_key_sepolia" {
   sensitive   = true
   description = "A private key that the DefiLlama oracle answerer will use to post transactions on Sepolia. The private key should give access to a funded account."
 }
-variable "answerer_private_key_gnosis" {
+variable "answerer_private_key_arbitrum_sepolia" {
   type        = string
   sensitive   = true
-  description = "A private key that the DefiLlama oracle answerer will use to post transactions on Gnosis. The private key should give access to a funded account."
-}
-variable "answerer_private_key_scroll_sepolia" {
-  type        = string
-  sensitive   = true
-  description = "A private key that the DefiLlama oracle answerer will use to post transactions on Scroll Sepolia. The private key should give access to a funded account."
-}
-variable "answerer_private_key_polygon_mumbai" {
-  type        = string
-  sensitive   = false
-  description = "A private key that the DefiLlama oracle answerer will use to post transactions on Polygon Mumbai. The private key should give access to a funded account."
+  description = "A private key that the DefiLlama oracle answerer will use to post transactions on Arbitrum Sepolia. The private key should give access to a funded account."
 }
 variable "answerer_ipfs_gateway_endpoint" {
   type        = string

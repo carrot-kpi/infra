@@ -1,19 +1,19 @@
 locals {
   // apis
-  data_manager_subdomain       = join(".", ["data-manager", "api", terraform.workspace])
-  defillama_answerer_subdomain = join(".", ["defillama-answerer", "api", terraform.workspace])
-  data_bucket_subdomain        = join(".", ["data", terraform.workspace])
+  data_manager_subdomain       = "data-manager.api.${terraform.workspace}"
+  defillama_answerer_subdomain = "defillama-answerer.api.${terraform.workspace}"
+  data_bucket_subdomain        = "data.${terraform.workspace}"
 
   // frontends
-  grafana_dashboard_subdomain         = join(".", ["grafana", terraform.workspace])
-  k8s_dashboard_subdomain             = join(".", ["k8s", terraform.workspace])
+  grafana_dashboard_subdomain         = "grafana.${terraform.workspace}"
+  k8s_dashboard_subdomain             = "k8s.${terraform.workspace}"
   landing_page_subdomain              = local.prod ? "@" : terraform.workspace
-  landing_page_www_subdomain          = local.prod ? "www" : join(".", ["www", terraform.workspace])
-  ui_lib_subdomain                    = join(".", ["ui", terraform.workspace])
-  app_subdomain                       = join(".", ["app", terraform.workspace])
-  documentation_subdomain             = join(".", ["docs", terraform.workspace])
-  erc20_kpi_token_template_subdomain  = local.prod ? "" : join(".", ["erc20-kpi-token-template", terraform.workspace])
-  defillama_oracle_template_subdomain = local.prod ? "" : join(".", ["defillama-oracle-template", terraform.workspace])
+  landing_page_www_subdomain          = local.prod ? "www" : "www.${terraform.workspace}"
+  ui_lib_subdomain                    = "ui.${terraform.workspace}"
+  app_subdomain                       = "app.${terraform.workspace}"
+  documentation_subdomain             = "docs.${terraform.workspace}"
+  erc20_kpi_token_template_subdomain  = local.prod ? "" : "erc20-kpi-token-template.${terraform.workspace}"
+  defillama_oracle_template_subdomain = local.prod ? "" : "defillama-oracle-template.${terraform.workspace}"
 }
 
 resource "digitalocean_domain" "base" {

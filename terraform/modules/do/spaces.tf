@@ -18,7 +18,7 @@ locals {
   hero_video_mp4_path = "${path.module}/resources/${local.hero_video_mp4_name}"
 
   token_list_name = "token-list.json"
-  token_list_path = "${path.module}/resources/${local.token_list_name}"
+  token_list_path = "${path.module}/resources/token-list-${terraform.workspace}.json"
 
   token_list_logo_name = "token-list-logo.png"
   token_list_logo_path = "${path.module}/resources/${local.token_list_logo_name}"

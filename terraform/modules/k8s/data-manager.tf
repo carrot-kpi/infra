@@ -20,7 +20,7 @@ resource "kubernetes_deployment" "data_manager" {
       spec {
         container {
           name              = "data-manager"
-          image             = "luzzif/carrot-kpi-data-manager:v0.4.0"
+          image             = "luzzif/carrot-kpi-data-manager:v0.4.1"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "HOST"
@@ -138,6 +138,7 @@ resource "kubernetes_ingress_v1" "data_manager" {
       "cert-manager.io/issuer"                            = "letsencrypt"
       "nginx.ingress.kubernetes.io/limit-rps"             = 20
       "nginx.ingress.kubernetes.io/limit-req-status-code" = 429
+      "nginx.ingress.kubernetes.io/proxy-body-size"       = "5m"
     }
   }
   spec {

@@ -20,7 +20,7 @@ resource "kubernetes_deployment" "data_manager" {
       spec {
         container {
           name              = "data-manager"
-          image             = "luzzif/carrot-kpi-data-manager:v0.4.1"
+          image             = "luzzif/carrot-kpi-data-manager:v0.5.0"
           image_pull_policy = "IfNotPresent"
           env {
             name  = "HOST"

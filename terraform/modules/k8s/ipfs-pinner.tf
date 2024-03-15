@@ -50,9 +50,6 @@ resource "kubernetes_secret" "pinner_config" {
 
   data = {
     "config.yaml" = templatefile("${path.module}/resources/pinner-config.yaml", {
-      dev     = terraform.workspace == "dev"
-      staging = local.staging
-
       postgres_connection_string = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/ipfs-pinner",
       data_manager_endpoint      = "https://${var.data_manager_domain}",
       data_manager_api_key       = var.ipfs_pinner_data_manager_api_key,

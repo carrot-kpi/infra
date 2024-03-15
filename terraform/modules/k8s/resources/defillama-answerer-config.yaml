@@ -9,7 +9,6 @@ api:
   host: "0.0.0.0"
   port: ${defillama_answerer_api_port}
 chain_configs:
-  %{ if dev }
   # arbitrum sepolia
   421614:
     rpc_endpoint: "${rpc_url_arbitrum_sepolia}"
@@ -20,8 +19,6 @@ chain_configs:
     factory:
       address: "0xD6e88c910329fE3597498772eB94991a0630306d"
       deployment_block: 17609984
-  %{ endif }
-  %{ if staging }
   # sepolia
   11155111:
     rpc_endpoint: "${rpc_url_sepolia}"
@@ -32,5 +29,4 @@ chain_configs:
     factory:
       address: "0xB725486e93926101E2E629b6790D27A4729920E5"
       deployment_block: 4518508
-  %{ endif }
 

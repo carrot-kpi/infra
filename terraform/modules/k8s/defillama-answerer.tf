@@ -122,9 +122,6 @@ resource "kubernetes_secret" "defillama_answerer_config" {
 
   data = {
     "config.yaml" = templatefile("${path.module}/resources/defillama-answerer-config.yaml", {
-      dev     = terraform.workspace == "dev"
-      staging = local.staging
-
       postgres_connection_string  = "postgresql://${var.postgres_user}:${var.postgres_password}@postgres.api.svc.cluster.local:5432/defillama-answerer"
       ipfs_gateway_endpoint       = var.answerer_ipfs_gateway_endpoint,
       data_cdn_endpoint           = "https://${var.data_cdn_domain}"

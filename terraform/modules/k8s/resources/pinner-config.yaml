@@ -3,7 +3,6 @@ data_manager:
   endpoint: "${data_manager_endpoint}"
   api_key: "${data_manager_api_key}"
 chain_configs:
-  %{ if dev }
   # arbitrum sepolia
   421614:
     rpc_endpoint: "${rpc_url_arbitrum_sepolia}"
@@ -18,8 +17,6 @@ chain_configs:
     oracles_manager:
       address: "0xe82c4D8b993D613a28600B953e91A3A93Ae69Fd6"
       deployment_block: 17610046
-  %{ endif }
-  %{ if staging }
   # sepolia
   11155111:
     rpc_endpoint: "${rpc_url_sepolia}"
@@ -34,5 +31,3 @@ chain_configs:
     oracles_manager:
       address: "0x2CeeDD7B56A36246A8B4C1d5CF4f1B5857c92283"
       deployment_block: 4518510
-  %{ endif }
-

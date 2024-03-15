@@ -6,11 +6,11 @@ locals {
   featured_blacklisted_tokens_path = "${path.module}/resources/${local.featured_blacklisted_tokens_name}"
 
   token_list_name = "token-list.json"
-  token_list_key  = "static/token-list.json"
-  token_list_path = "${path.module}/resources/token-list.json"
+  token_list_key  = "static/${local.token_list_name}"
+  token_list_path = "${path.module}/resources/${local.token_list_name}"
 
   token_list_logo_name = "token-list-logo.png"
-  token_list_logo_key  = "static/token-list-logo.png"
+  token_list_logo_key  = "static/${local.token_list_logo_name}"
   token_list_logo_path = "${path.module}/resources/${local.token_list_logo_name}"
 }
 

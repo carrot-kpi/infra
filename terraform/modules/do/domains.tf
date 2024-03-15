@@ -2,7 +2,6 @@ locals {
   // apis
   data_manager_subdomain       = "data-manager.api.${terraform.workspace}"
   defillama_answerer_subdomain = "defillama-answerer.api.${terraform.workspace}"
-  data_bucket_subdomain        = "data.${terraform.workspace}"
 
   // frontends
   grafana_dashboard_subdomain         = "grafana.${terraform.workspace}"
@@ -98,7 +97,7 @@ resource "digitalocean_record" "landing_page" {
 resource "digitalocean_record" "data_bucket" {
   domain = digitalocean_domain.base.name
   type   = "CNAME"
-  name   = local.data_bucket_subdomain
+  name   = "data"
   value  = "${var.data_bucket_cdn_domain}."
 }
 

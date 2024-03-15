@@ -7,7 +7,3 @@ terraform {
   }
 }
 
-locals {
-  prod    = terraform.workspace == "prod"
-  staging = terraform.workspace == "staging"
-}

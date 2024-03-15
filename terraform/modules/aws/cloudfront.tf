@@ -1,15 +1,11 @@
 locals {
-  data_bucket_domain    = local.prod ? "data.${var.base_domain}" : "data.${terraform.workspace}.${var.base_domain}"
+  data_bucket_domain    = "data.${var.base_domain}"
   data_bucket_origin_id = "${local.data_bucket_name}-origin"
 }
 
 resource "aws_acm_certificate" "data_bucket_domain" {
   domain_name       = local.data_bucket_domain
   validation_method = "DNS"
-
-  lifecycle {
-    create_before_destroy = true
-  }
 }
 
 resource "aws_acm_certificate_validation" "data_bucket_domain_validation" {
